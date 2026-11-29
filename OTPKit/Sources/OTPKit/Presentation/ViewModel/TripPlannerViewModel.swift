@@ -100,6 +100,10 @@ public class TripPlannerViewModel: ObservableObject {
     /// NotificationCenter object for sending notifications.
     let notificationCenter: NotificationCenter
 
+    private let currentLocationProvider: @MainActor () async -> Location?
+
+    private var resetCount = 0
+
     /// Flag to prevent saving during initialization
     private var isInitializationComplete = false
 
@@ -108,12 +112,16 @@ public class TripPlannerViewModel: ObservableObject {
         config: OTPConfiguration,
         apiService: APIService,
         mapCoordinator: MapCoordinator,
-        notificationCenter: NotificationCenter = NotificationCenter.default
+        notificationCenter: NotificationCenter = NotificationCenter.default,
+        currentLocationProvider: @escaping @MainActor () async -> Location? = {
+            await LocationManager.shared.getCurrentLocation()
+        }
     ) {
         self.config = config
         self.apiService = apiService
         self.mapCoordinator = mapCoordinator
         self.notificationCenter = notificationCenter
+        self.currentLocationProvider = currentLocationProvider
 
         // Set the first *available* transport mode as default, fallback to transit.
         // (Static helper because computed properties aren't usable until init completes.)
@@ -128,16 +136,6 @@ public class TripPlannerViewModel: ObservableObject {
 
         // Mark initialization as complete to enable saving
         self.isInitializationComplete = true
-    }
-
-    /// Sets the current location as the origin for trip planning
-    func setCurrentLocationAsOrigin() async {
-        // Checked after the lookup, which can take seconds: an origin the rider
-        // picked in the meantime wins.
-        guard let currentLocation = await LocationManager.shared.getCurrentLocation(),
-              selectedOrigin == nil else { return }
-        selectedOrigin = currentLocation
-        mapCoordinator.setOrigin(currentLocation)
     }
 
     // MARK: - Computed Properties
@@ -407,6 +405,8 @@ public class TripPlannerViewModel: ObservableObject {
     /// Reset all trip planner state to initial values
     /// Clears locations, itineraries, and returns to clean state
     func resetTripPlanner() {
+        resetCount += 1
+
         // Drop any plan still in flight so its response can't repopulate the cleared state.
         activePlanTask?.cancel()
         activePlanTask = nil
@@ -456,9 +456,21 @@ public class TripPlannerViewModel: ObservableObject {
     }
 }
 
-// MARK: - Ending a Trip
+// MARK: - Current Location & Ending a Trip
 
 extension TripPlannerViewModel {
+    /// Sets the current location as the origin for trip planning
+    func setCurrentLocationAsOrigin() async {
+        let resetCountAtStart = resetCount
+        // Checked after the lookup, which can take seconds: an origin the rider
+        // picked, or a reset, in the meantime wins.
+        guard let currentLocation = await currentLocationProvider(),
+              resetCount == resetCountAtStart,
+              selectedOrigin == nil else { return }
+        selectedOrigin = currentLocation
+        mapCoordinator.setOrigin(currentLocation)
+    }
+
     func endTrip() async {
         resetTripPlanner()
         await setCurrentLocationAsOrigin()
