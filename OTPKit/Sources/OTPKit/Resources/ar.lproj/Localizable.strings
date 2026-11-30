@@ -105,7 +105,7 @@
 /* Bottom Controls */
 "bottom.from" = "من";
 "bottom.to" = "إلى";
-"bottom.current_location" = "الموقع الحالي";
+"bottom.choose_origin" = "اختر نقطة البداية";
 "bottom.choose_destination" = "اختر الوجهة";
 "bottom.options" = "الخيارات";
 "bottom.advanced_options" = "خيارات الرحلة";

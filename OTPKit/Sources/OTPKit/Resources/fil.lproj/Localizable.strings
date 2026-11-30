@@ -105,7 +105,7 @@
 /* Bottom Controls */
 "bottom.from" = "Mula";
 "bottom.to" = "Patungo";
-"bottom.current_location" = "Kasalukuyang lokasyon";
+"bottom.choose_origin" = "Piliin ang Simula";
 "bottom.choose_destination" = "Pumili ng destinasyon";
 "bottom.options" = "Mga Opsyon";
 "bottom.advanced_options" = "Mga Opsyon sa Biyahe";

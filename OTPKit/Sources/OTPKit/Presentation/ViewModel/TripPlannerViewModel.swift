@@ -142,7 +142,7 @@ public class TripPlannerViewModel: ObservableObject {
 
     /// Title for the selected origin or a placeholder if it is nil
     var selectedOriginTitle: String {
-        selectedOrigin?.title ?? OTPLoc("bottom.current_location", comment: "Placeholder when no origin is chosen")
+        selectedOrigin?.title ?? OTPLoc("bottom.choose_origin", comment: "Placeholder when no origin is chosen")
     }
 
     /// Title for the selected destination or a placeholder if it is nil

@@ -141,6 +141,25 @@ struct TripPlannerViewModelTests {
 
     // MARK: - Computed Properties Tests
 
+    @Test("selectedOriginTitle prompts to choose an origin when nil")
+    func selectedOriginTitleWhenNil() {
+        let viewModel = createViewModel()
+
+        #expect(viewModel.selectedOriginTitle == OTPLoc("bottom.choose_origin", comment: ""))
+        #expect(viewModel.selectedOriginTitle != OTPLoc("location_picker.current_location_title", comment: ""))
+    }
+
+    @Test("selectedOriginTitle returns the selected origin's title when set")
+    func selectedOriginTitleWhenSet() {
+        let viewModel = createViewModel()
+
+        viewModel.selectedOrigin = Location.currentLocation(from: CLLocationCoordinate2D(latitude: 47.6062, longitude: -122.3321))
+        #expect(viewModel.selectedOriginTitle == OTPLoc("location_picker.current_location_title", comment: ""))
+
+        viewModel.selectedOrigin = TestHelpers.location(title: "Pike Place Market")
+        #expect(viewModel.selectedOriginTitle == "Pike Place Market")
+    }
+
     @Test("canPlanTrip returns false when origin is nil")
     func canPlanTripWithoutOrigin() {
         let viewModel = createViewModel()
@@ -793,6 +812,7 @@ struct TripPlannerViewModelTests {
         await viewModel.endTrip()
 
         #expect(viewModel.selectedOrigin == nil)
+        #expect(viewModel.selectedOriginTitle == OTPLoc("bottom.choose_origin", comment: ""))
     }
 
     @Test("endTrip keeps an origin chosen while the location lookup was in flight")

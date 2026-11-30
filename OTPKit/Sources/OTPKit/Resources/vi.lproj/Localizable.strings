@@ -105,7 +105,7 @@
 /* Bottom Controls */
 "bottom.from" = "Từ";
 "bottom.to" = "Đến";
-"bottom.current_location" = "Vị trí hiện tại";
+"bottom.choose_origin" = "Chọn điểm đi";
 "bottom.choose_destination" = "Chọn điểm đến";
 "bottom.options" = "Tùy chọn";
 "bottom.advanced_options" = "Tùy chọn chuyến đi";
