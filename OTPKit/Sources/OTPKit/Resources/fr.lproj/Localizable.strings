@@ -105,7 +105,7 @@
 /* Bottom Controls */
 "bottom.from" = "De";
 "bottom.to" = "À";
-"bottom.current_location" = "Position actuelle";
+"bottom.choose_origin" = "Choisir le départ";
 "bottom.choose_destination" = "Choisir une destination";
 "bottom.options" = "Options";
 "bottom.advanced_options" = "Options du trajet";

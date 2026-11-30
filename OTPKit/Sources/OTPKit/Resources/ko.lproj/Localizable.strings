@@ -105,7 +105,7 @@
 /* Bottom Controls */
 "bottom.from" = "출발지";
 "bottom.to" = "도착지";
-"bottom.current_location" = "현재 위치";
+"bottom.choose_origin" = "출발지 선택";
 "bottom.choose_destination" = "도착지 선택";
 "bottom.options" = "옵션";
 "bottom.advanced_options" = "경로 옵션";

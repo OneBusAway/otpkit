@@ -105,7 +105,7 @@
 /* Bottom Controls */
 "bottom.from" = "從";
 "bottom.to" = "到";
-"bottom.current_location" = "目前位置";
+"bottom.choose_origin" = "選擇起點";
 "bottom.choose_destination" = "選擇目的地";
 "bottom.options" = "選項";
 "bottom.advanced_options" = "行程選項";

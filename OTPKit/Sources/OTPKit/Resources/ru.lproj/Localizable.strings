@@ -105,7 +105,7 @@
 /* Bottom Controls */
 "bottom.from" = "Откуда";
 "bottom.to" = "Куда";
-"bottom.current_location" = "Текущее местоположение";
+"bottom.choose_origin" = "Выберите начало";
 "bottom.choose_destination" = "Выберите пункт назначения";
 "bottom.options" = "Параметры";
 "bottom.advanced_options" = "Параметры поездки";
