@@ -25,6 +25,11 @@ struct LocationManagerTests {
 
     private static let referenceDate = Date(timeIntervalSince1970: 1_700_000_000)
 
+    /// For tests that hold a request open and deliver the fix by hand. The timeout is wall-clock,
+    /// and CI has stalled the main actor for over a minute, so a short timeout can resolve a
+    /// waiter with nil before the test delivers its fix.
+    private static let neverTimesOut: TimeInterval = 3600
+
     private func makeCLLocation(
         lat: Double,
         lon: Double,
@@ -256,7 +261,7 @@ struct LocationManagerTests {
         let manager = LocationManager(
             authorizationStatus: .authorizedWhenInUse,
             maxLocationAge: 30,
-            requestTimeout: 5,
+            requestTimeout: Self.neverTimesOut,
             now: { Self.referenceDate },
             requestLocationAction: { requestCount += 1 }
         )
@@ -307,7 +312,7 @@ struct LocationManagerTests {
         let manager = LocationManager(
             authorizationStatus: .authorizedWhenInUse,
             maxLocationAge: 30,
-            requestTimeout: 5,
+            requestTimeout: Self.neverTimesOut,
             now: { Self.referenceDate },
             requestLocationAction: { requestCount += 1 }
         )
