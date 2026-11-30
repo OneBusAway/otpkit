@@ -1,0 +1,328 @@
+{
+  "data": {
+    "plan": {
+      "date": 1796070747000,
+      "from": {
+        "name": "Origin",
+        "lon": -71.119,
+        "lat": 42.3736,
+        "vertexType": "NORMAL"
+      },
+      "to": {
+        "name": "Destination",
+        "lon": -71.0552,
+        "lat": 42.3523,
+        "vertexType": "NORMAL"
+      },
+      "routingErrors": [],
+      "itineraries": [
+        {
+          "duration": 1082,
+          "startTime": 1796070753000,
+          "endTime": 1796071835000,
+          "walkTime": 242,
+          "waitingTime": 0,
+          "walkDistance": 297.0,
+          "elevationLost": 0.0,
+          "elevationGained": 0.0,
+          "numberOfTransfers": 0,
+          "legs": [
+            {
+              "startTime": 1796070753000,
+              "endTime": 1796070900000,
+              "mode": "WALK",
+              "route": null,
+              "from": {
+                "name": "Origin",
+                "lon": -71.119,
+                "lat": 42.3736,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Harvard",
+                "lon": -71.118814,
+                "lat": 42.374663,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "mbta-ma-us:70067",
+                  "code": "70067"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "absaGbmaqLB@LJFDHJ@@DLDW@KEC?K?A@C????B]WGGNYL??iBSaBI",
+                "length": 22
+              },
+              "distance": 178.27,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 147.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 31.65,
+                  "streetName": "sidewalk",
+                  "relativeDirection": "DEPART",
+                  "lon": -71.1190528,
+                  "lat": 42.3736169
+                },
+                {
+                  "distance": 27.02,
+                  "streetName": "sidewalk",
+                  "relativeDirection": "UTURN_LEFT",
+                  "lon": -71.119113,
+                  "lat": 42.3733519
+                },
+                {
+                  "distance": 0.7,
+                  "streetName": "steps",
+                  "relativeDirection": "CONTINUE",
+                  "lon": -71.1190084,
+                  "lat": 42.3733798
+                },
+                {
+                  "distance": 0.0,
+                  "streetName": "Harvard Square",
+                  "relativeDirection": "ENTER_STATION",
+                  "lon": -71.1190005,
+                  "lat": 42.3733775
+                },
+                {
+                  "distance": 57.94,
+                  "streetName": "pathway",
+                  "relativeDirection": "LEFT",
+                  "lon": -71.119004,
+                  "lat": 42.373371
+                },
+                {
+                  "distance": 44.5,
+                  "streetName": "Inbound to Boston",
+                  "relativeDirection": "FOLLOW_SIGNS",
+                  "lon": -71.11897,
+                  "lat": 42.373649
+                },
+                {
+                  "distance": 16.46,
+                  "streetName": "Red Line - Ashmont/Braintree",
+                  "relativeDirection": "FOLLOW_SIGNS",
+                  "lon": -71.118869,
+                  "lat": 42.37417
+                }
+              ]
+            },
+            {
+              "startTime": 1796070900000,
+              "endTime": 1796071740000,
+              "mode": "SUBWAY",
+              "route": {
+                "shortName": null,
+                "longName": "Red Line",
+                "type": 1,
+                "color": "DA291C",
+                "textColor": "FFFFFF",
+                "agency": {
+                  "name": "MBTA"
+                }
+              },
+              "from": {
+                "name": "Harvard",
+                "lon": -71.118814,
+                "lat": 42.374663,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "mbta-ma-us:70067",
+                  "code": "70067"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "South Station",
+                "lon": -71.055171,
+                "lat": 42.352547,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "mbta-ma-us:70079",
+                  "code": "70079"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "mhsaGljaqLj@JtAP|@J^@JCLMHULa@vCyNBILOvG_IdCiD`@e@Xa@d@qAhEcPtBcGfAuCtMqVn@qA??jByD`DoGb@eAj@cBLkAHqBLiGXcHXmJr@kR|@s^JsB@SF_BDiAr@gJVcH^_MH{CD}AL}DP}GL{CVmIN_D?QFoAB[D_ADoA@[Bs@BkABU@_@Fc@Lm@BGHa@La@^_AvJ_OrCwDj@iAb@aAtBsFb@iA`@aA\\_AVq@Vo@Zu@`DgIVm@nB}DnFsKj@cAp@wBr@kBj@kBHY??",
+                "length": 85
+              },
+              "distance": 6090.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 840.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": "Braintree",
+              "intermediatePlaces": [
+                {
+                  "name": "Central",
+                  "lon": -71.103621,
+                  "lat": 42.365304,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "mbta-ma-us:70069",
+                    "code": "70069"
+                  }
+                },
+                {
+                  "name": "Kendall/MIT",
+                  "lon": -71.085605,
+                  "lat": 42.362355,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "mbta-ma-us:70071",
+                    "code": "70071"
+                  }
+                },
+                {
+                  "name": "Charles/MGH",
+                  "lon": -71.071505,
+                  "lat": 42.361187,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "mbta-ma-us:70073",
+                    "code": "70073"
+                  }
+                },
+                {
+                  "name": "Park Street",
+                  "lon": -71.062974,
+                  "lat": 42.356557,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "mbta-ma-us:70075",
+                    "code": "70075"
+                  }
+                },
+                {
+                  "name": "Downtown Crossing",
+                  "lon": -71.059426,
+                  "lat": 42.354672,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "mbta-ma-us:70077",
+                    "code": "70077"
+                  }
+                }
+              ],
+              "steps": []
+            },
+            {
+              "startTime": 1796071740000,
+              "endTime": 1796071835000,
+              "mode": "WALK",
+              "route": null,
+              "from": {
+                "name": "South Station",
+                "lon": -71.055171,
+                "lat": 42.352547,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "mbta-ma-us:70079",
+                  "code": "70079"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Destination",
+                "lon": -71.0552,
+                "lat": 42.3523,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "k~naGz}tpLZw@???FQb@PNFW??@A@ABGB\\@D",
+                "length": 13
+              },
+              "distance": 118.73,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 95.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 47.85,
+                  "streetName": "Commuter Rail, Amtrak, SL4 | Exits",
+                  "relativeDirection": "FOLLOW_SIGNS",
+                  "lon": -71.055171,
+                  "lat": 42.352547
+                },
+                {
+                  "distance": 0.0,
+                  "streetName": "pathway",
+                  "relativeDirection": "RIGHT",
+                  "lon": -71.054891,
+                  "lat": 42.3524066
+                },
+                {
+                  "distance": 6.1,
+                  "streetName": "Bus Terminal, lobby, Amtrak, Silver Line - SL4 Nubian, Commuter Rail",
+                  "relativeDirection": "FOLLOW_SIGNS",
+                  "lon": -71.054891,
+                  "lat": 42.3524066
+                },
+                {
+                  "distance": 17.63,
+                  "streetName": "Exits | SL4, Bus Terminal, Commuter Rail, Amtrak",
+                  "relativeDirection": "FOLLOW_SIGNS",
+                  "lon": -71.054937,
+                  "lat": 42.3524039
+                },
+                {
+                  "distance": 13.41,
+                  "streetName": "Stairs | Exit 2 | Buses | Summer St, Atlantic Ave",
+                  "relativeDirection": "FOLLOW_SIGNS",
+                  "lon": -71.055116,
+                  "lat": 42.3524913
+                },
+                {
+                  "distance": 11.45,
+                  "streetName": "Exit 2 | Summer St, Atlantic Ave",
+                  "relativeDirection": "FOLLOW_SIGNS",
+                  "lon": -71.055196,
+                  "lat": 42.3524084
+                },
+                {
+                  "distance": 0.0,
+                  "streetName": "2 | Summer St, Atlantic Ave",
+                  "relativeDirection": "EXIT_STATION",
+                  "lon": -71.055071,
+                  "lat": 42.352363
+                },
+                {
+                  "distance": 22.3,
+                  "streetName": "path",
+                  "relativeDirection": "LEFT",
+                  "lon": -71.0550742,
+                  "lat": 42.3523628
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

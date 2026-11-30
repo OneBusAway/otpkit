@@ -270,6 +270,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             mode
             route {
               shortName
+              longName
               type
               color
               textColor

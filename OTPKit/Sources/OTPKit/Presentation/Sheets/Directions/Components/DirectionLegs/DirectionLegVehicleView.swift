@@ -15,8 +15,7 @@ struct DirectionLegVehicleView: View {
             VStack(alignment: .leading, spacing: 4) {
                 // Boarding section
                 DirectionLegContainerView {
-                    // Route number badge
-                    Text(leg.route ?? "")
+                    routeBadge
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(backgroundColor)
@@ -82,6 +81,36 @@ struct DirectionLegVehicleView: View {
         }
     }
 
+    /// The badge column is 40 points wide: room for a route number, not for a line name.
+    /// A route with only a long name ("Red Line") shows its mode's symbol here instead,
+    /// and is named in full by `boardingText`.
+    @ViewBuilder
+    private var routeBadge: some View {
+        if let shortName = leg.routeShortName {
+            Text(shortName)
+        } else {
+            Image(systemName: modeSymbolName)
+                .accessibilityLabel(leg.modeDisplayName)
+        }
+    }
+
+    private var modeSymbolName: String {
+        switch LegMode(otpMode: leg.mode) {
+        case .subway:
+            "lightrail.fill"
+        case .tram, .rail, .monorail:
+            "tram.fill"
+        case .ferry:
+            "ferry.fill"
+        case .cableCar, .gondola, .funicular:
+            "cablecar.fill"
+        case .airplane:
+            "airplane"
+        default:
+            "bus.fill"
+        }
+    }
+
     private var backgroundColor: Color {
         if leg.mode == "TRAM" {
             Color.blue
@@ -94,7 +123,7 @@ struct DirectionLegVehicleView: View {
 
     private var boardingText: String {
         let agency = leg.agencyName ?? ""
-        guard let route = leg.route, !route.isEmpty else {
+        guard let route = leg.routeName else {
             return OTPLoc("leg.board_agency_only", comment: "Board a vehicle when no route is known: agency", agency)
         }
         return OTPLoc("leg.board_with_route",

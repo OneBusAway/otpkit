@@ -82,6 +82,7 @@ struct GraphQLLeg: Decodable {
 
 struct GraphQLRoute: Decodable {
     let shortName: String?
+    let longName: String?
     let type: Int?
     let color: String?
     let textColor: String?
@@ -221,7 +222,8 @@ extension GraphQLLeg {
             intermediateStops: intermediatePlaces?.map { $0.toPlace() },
             departureDelay: departureDelay,
             arrivalDelay: arrivalDelay,
-            rentedBike: rentedBike
+            rentedBike: rentedBike,
+            routeLongName: route?.longName
         )
     }
 }
