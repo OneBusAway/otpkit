@@ -37,6 +37,18 @@ public enum LegMode: String, CaseIterable, Sendable {
         self = mode
     }
 
+    /// True for modes ridden on a transit vehicle, as opposed to the rider's own walking,
+    /// cycling, or driving.
+    var isTransit: Bool {
+        switch self {
+        case .walk, .bicycle, .car:
+            return false
+        case .bus, .tram, .subway, .rail, .ferry, .cableCar, .gondola, .funicular,
+             .transit, .airplane, .trolleybus, .monorail:
+            return true
+        }
+    }
+
     /// Localized name of the mode.
     ///
     /// The four modes that also exist as request-side ``TransportMode`` values reuse those
@@ -85,5 +97,13 @@ public extension Leg {
             return mode.humanizedOTPToken
         }
         return legMode.displayName
+    }
+}
+
+extension Leg {
+    /// True when this leg is ridden on a transit vehicle. OTP's `transitLeg` flag covers
+    /// modes this client has no `LegMode` for; the mode covers a leg built without the flag.
+    var isTransitRide: Bool {
+        transitLeg == true || LegMode(otpMode: mode)?.isTransit == true
     }
 }

@@ -63,6 +63,11 @@ public struct Leg: Codable, Hashable {
     /// Optional route identifier for this leg.
     public let route: String?
 
+    /// Optional long name of this leg's route ("Red Line"). Some agencies publish routes
+    /// with a long name only: OTP 2.x then sends no `route` at all, while OTP 1.x repeats
+    /// the long name in `route`.
+    public let routeLongName: String?
+
     /// Optional name of the transportation agency for this leg.
     public let agencyName: String?
 
@@ -136,7 +141,8 @@ public struct Leg: Codable, Hashable {
         intermediateStops: [Place]?,
         departureDelay: Int? = nil,
         arrivalDelay: Int? = nil,
-        rentedBike: Bool? = nil
+        rentedBike: Bool? = nil,
+        routeLongName: String? = nil
     ) {
         self.startTime = startTime
         self.endTime = endTime
@@ -161,6 +167,7 @@ public struct Leg: Codable, Hashable {
         self.departureDelay = departureDelay
         self.arrivalDelay = arrivalDelay
         self.rentedBike = rentedBike
+        self.routeLongName = routeLongName
     }
 
     /// Merges `Itinerary` `Leg`s that are part of the same route on the same vehicle.
@@ -192,7 +199,8 @@ public struct Leg: Codable, Hashable {
             intermediateStops: leg1.intermediateStops,
             departureDelay: leg1.departureDelay,
             arrivalDelay: leg2.arrivalDelay,
-            rentedBike: leg1.rentedBike
+            rentedBike: leg1.rentedBike,
+            routeLongName: leg1.routeLongName
         )
     }
 
@@ -270,10 +278,25 @@ public struct Leg: Codable, Hashable {
         return Color(hex: routeTextColor)
     }
 
-    /// The rider-facing route name ("C Line", "2"), falling back to the
+    /// The route's name as the agency publishes it: its short name ("C Line", "2"), or
+    /// its long name ("Red Line") when it has no short name. Nil when OTP sent neither.
+    var routeName: String? {
+        if let route, !route.isEmpty { return route }
+        if let routeLongName, !routeLongName.isEmpty { return routeLongName }
+        return nil
+    }
+
+    /// The route's short name, or nil when the route only has a long name. OTP 1.x
+    /// repeats the long name in `route` for such routes, so that case is excluded here.
+    var routeShortName: String? {
+        guard let route, !route.isEmpty, route != routeLongName else { return nil }
+        return route
+    }
+
+    /// The rider-facing route name ("C Line", "2", "Red Line"), falling back to the
     /// localized mode name so raw OTP wire tokens never reach the UI.
     public var riderFacingRouteName: String {
-        route ?? modeDisplayName
+        routeName ?? modeDisplayName
     }
 
     /// The rider-facing name of this leg's ending place. Rental feeds ship the

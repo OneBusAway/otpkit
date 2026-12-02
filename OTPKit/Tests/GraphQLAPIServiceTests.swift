@@ -283,6 +283,28 @@ class GraphQLAPIServiceTests: OTPTestCase {
         XCTAssertEqual(rideLeg.to.bikeShareId, "pronto:BT-01")
     }
 
+    func testFetchPlanMapsRouteLongName() async throws {
+        // Captured from an OTP 2.10.0 server loaded with the MBTA's GTFS feed, whose
+        // subway, commuter rail and ferry routes have a long name and no short name.
+        mockDataLoader.mockResponse(data: Fixtures.loadData(file: "graphql_plan_long_name_route.json"))
+
+        let response = try await service.fetchPlan(createTripPlanRequest())
+
+        let leg = try XCTUnwrap(response.plan?.itineraries[0].legs[1])
+        XCTAssertEqual(leg.mode, "SUBWAY")
+        XCTAssertEqual(leg.routeType, .subway)
+        XCTAssertNil(leg.route)
+        XCTAssertEqual(leg.routeLongName, "Red Line")
+        XCTAssertEqual(leg.riderFacingRouteName, "Red Line")
+        XCTAssertEqual(leg.headsign, "Braintree")
+
+        // The long name only arrives if the query asks for it.
+        let body = try XCTUnwrap(mockDataLoader.lastRequest?.httpBody)
+        let payload = try XCTUnwrap(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let query = try XCTUnwrap(payload["query"] as? String)
+        XCTAssertTrue(query.contains("longName"))
+    }
+
     // MARK: - Vehicle Rentals
 
     func testFetchVehicleRentalsSendsRequest() async throws {

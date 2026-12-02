@@ -16,7 +16,7 @@ struct ItineraryLegVehicleView: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            Text(leg.route ?? "?")
+            Text(leg.routeName ?? "?")
                 .padding(.horizontal, 4)
                 .padding(.vertical, 1)
                 .background(backgroundColor)
