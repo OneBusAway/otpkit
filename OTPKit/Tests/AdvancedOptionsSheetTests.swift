@@ -20,7 +20,7 @@ import SwiftUI
 import ViewInspector
 @testable import OTPKit
 
-@Suite("AdvancedOptionsSheet Tests")
+@Suite("AdvancedOptionsSheet Tests", .serialized)
 @MainActor
 struct AdvancedOptionsSheetTests {
 
@@ -34,12 +34,18 @@ struct AdvancedOptionsSheetTests {
 
         let config = TestFixtures.makeOTPConfiguration()
         let mapCoordinator = MapCoordinator(mapProvider: MockMapProvider())
-        return TripPlannerViewModel(
+        let viewModel = TripPlannerViewModel(
             config: config,
             apiService: TestFixtures.MockAPIService(),
             mapCoordinator: mapCoordinator,
             notificationCenter: NotificationCenter()
         )
+        // Pin known defaults in case a background UserDefaults save from another
+        // parallel suite completed between clearing UserDefaults and init.
+        viewModel.isWheelchairAccessible = false
+        viewModel.routePreference = .fastestTrip
+        viewModel.maxWalkingDistance = .oneMile
+        return viewModel
     }
 
     // MARK: - Draft State Tests
@@ -150,30 +156,61 @@ struct AdvancedOptionsSheetTests {
 
     // MARK: - View Interaction Tests
 
-    @Test("Editing controls in AdvancedOptionsSheet does not mutate ViewModel before Done")
+    @Test("Editing controls in AdvancedOptionsSheet updates sheet state without mutating ViewModel before Done")
     func editingControlsDoesNotMutateViewModelBeforeDone() throws {
         let viewModel = createViewModel()
-        let sut = AdvancedOptionsSheet()
-        let hosted = sut.environmentObject(viewModel)
-        ViewHosting.host(view: hosted)
+        var didRun = false
+        var inspectionError: Error?
+
+        var sut = AdvancedOptionsSheet()
+        sut.didAppear = { view in
+            didRun = true
+            do {
+                let initial = try view.inspect()
+
+                // Tap "Depart At" option row
+                let departAtRow = try initial.find(OptionRowView.self) { row in
+                    try row.actualView().title == TimePreference.departAt.title
+                }
+                try departAtRow.actualView().action()
+
+                // Tap "Fewest Transfers" option row
+                let fewestTransfersRow = try initial.find(OptionRowView.self) { row in
+                    try row.actualView().title == RoutePreference.fewestTransfers.title
+                }
+                try fewestTransfersRow.actualView().action()
+
+                // Toggle wheelchair accessibility
+                try initial.find(ViewType.Toggle.self).tap()
+
+                // Re-inspect the live hosted sheet to confirm all three controls updated draft state
+                let updated = try view.inspect()
+                let updatedDepartAt = try updated.find(OptionRowView.self) { row in
+                    try row.actualView().title == TimePreference.departAt.title
+                }
+                let updatedFewestTransfers = try updated.find(OptionRowView.self) { row in
+                    try row.actualView().title == RoutePreference.fewestTransfers.title
+                }
+                let departAtSelected = try updatedDepartAt.actualView().isSelected
+                let fewestTransfersSelected = try updatedFewestTransfers.actualView().isSelected
+                let wheelchairOn = try updated.find(ViewType.Toggle.self).isOn()
+
+                #expect(departAtSelected == true)
+                #expect(fewestTransfersSelected == true)
+                #expect(wheelchairOn == true)
+                #expect(throws: Never.self) { try updated.find(TimeSelectionView.self) }
+            } catch {
+                inspectionError = error
+            }
+        }
+
+        ViewHosting.host(view: sut.environmentObject(viewModel))
         defer { ViewHosting.expel() }
 
-        let inspected = try sut.inspect()
-
-        // Tap "Depart At" option row
-        let departAtRow = try inspected.find(OptionRowView.self) { row in
-            try row.actualView().title == TimePreference.departAt.title
+        if let inspectionError {
+            throw inspectionError
         }
-        try departAtRow.actualView().action()
-
-        // Tap "Fewest Transfers" option row
-        let fewestTransfersRow = try inspected.find(OptionRowView.self) { row in
-            try row.actualView().title == RoutePreference.fewestTransfers.title
-        }
-        try fewestTransfersRow.actualView().action()
-
-        // Toggle wheelchair accessibility
-        try inspected.find(ViewType.Toggle.self).tap()
+        #expect(didRun == true)
 
         // ViewModel must still hold original defaults until Done is tapped
         #expect(viewModel.timePreference == .leaveNow)

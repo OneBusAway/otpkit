@@ -15,6 +15,7 @@ struct AdvancedOptionsSheet: View {
     @EnvironmentObject private var tripPlannerVM: TripPlannerViewModel
 
     @State private var draft = Draft()
+    var didAppear: ((Self) -> Void)?
 
     var body: some View {
         NavigationStack {
@@ -37,7 +38,10 @@ struct AdvancedOptionsSheet: View {
                 }
             }
         }
-        .onAppear(perform: syncWithViewModel)
+        .onAppear {
+            syncWithViewModel()
+            didAppear?(self)
+        }
     }
 }
 
