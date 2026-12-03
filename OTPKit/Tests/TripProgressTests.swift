@@ -7,6 +7,8 @@
 
 import Testing
 import Foundation
+import SwiftUI
+import ViewInspector
 @testable import OTPKit
 
 /// Tests for the in-trip panel's clock-driven progress engine.
@@ -161,6 +163,76 @@ struct TripProgressTests {
         #expect(progress(at: 1000).nextBoardingIndex == nil)
         #expect(progress(at: 2280).nextBoardingIndex == nil)
         #expect(progress(at: 3000).nextBoardingIndex == nil)
+    }
+
+    private func makeTransitEndingItinerary() -> Itinerary {
+        let base = makeItinerary()
+        let busLeg = base.legs[1]
+        return Itinerary(
+            duration: Int(busLeg.endTime.timeIntervalSince(tripStart)),
+            startTime: tripStart,
+            endTime: busLeg.endTime,
+            walkTime: 180, transitTime: 1800, waitingTime: 240,
+            walkDistance: 320, walkLimitExceeded: false,
+            elevationLost: 0, elevationGained: 0,
+            transfers: 0,
+            legs: [base.legs[0], busLeg]
+        )
+    }
+
+    @Test func nextBoardingIsNilAfterArrivingOnFinalTransitLeg() {
+        let transitEnding = makeTransitEndingItinerary()
+        let arrived = TripProgress(itinerary: transitEnding, now: transitEnding.endTime.addingTimeInterval(60))
+
+        #expect(arrived.phase == .arrived)
+        #expect(arrived.nextBoardingIndex == nil)
+    }
+
+    @Test func nextBoardingIsNilAfterArrivingWithShortFilteredFinalWalk() {
+        let base = makeItinerary()
+        let busLeg = base.legs[1]
+        let shortWalkEnd = busLeg.endTime.addingTimeInterval(45)
+        let shortFinalWalk = Leg(
+            startTime: busLeg.endTime, endTime: shortWalkEnd, mode: "WALK",
+            routeType: nil, routeColor: nil, routeTextColor: nil, route: nil, agencyName: nil,
+            from: busLeg.to,
+            to: Place(name: "Destination", lon: -122.331, lat: 47.611, vertexType: "NORMAL"),
+            legGeometry: LegGeometry(points: "AA@@", length: 4),
+            distance: 50, transitLeg: false, duration: 45, realTime: nil,
+            streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: nil
+        )
+        let itinerary = Itinerary(
+            duration: Int(shortWalkEnd.timeIntervalSince(tripStart)),
+            startTime: tripStart,
+            endTime: shortWalkEnd,
+            walkTime: 225, transitTime: 1800, waitingTime: 240,
+            walkDistance: 370, walkLimitExceeded: false,
+            elevationLost: 0, elevationGained: 0,
+            transfers: 0,
+            legs: [base.legs[0], busLeg, shortFinalWalk]
+        )
+
+        let arrived = TripProgress(itinerary: itinerary, now: shortWalkEnd.addingTimeInterval(60))
+        #expect(arrived.legs.last?.transitLeg == true)
+        #expect(arrived.phase == .arrived)
+        #expect(arrived.nextBoardingIndex == nil)
+    }
+
+    @Test
+    @MainActor
+    func arrivedTipFooterShowsLastStepOnTransitEndingItinerary() throws {
+        let transitEnding = makeTransitEndingItinerary()
+        let arrived = TripProgress(itinerary: transitEnding, now: transitEnding.endTime.addingTimeInterval(60))
+        let trip = Trip(
+            origin: TestHelpers.location(title: "Home"),
+            destination: TestHelpers.location(title: "3rd Ave & Virginia St"),
+            itinerary: transitEnding
+        )
+        let view = TipContentView(trip: trip, progress: arrived, focusedLegIndex: .constant(nil))
+        let texts = try view.inspect().findAll(ViewType.Text.self).compactMap { try? $0.string() }
+
+        #expect(texts.contains(OTPLoc("rail.last_step", comment: "")))
+        #expect(!texts.contains { $0.contains("C Line") })
     }
 
     @Test func stopsRemainingCountsDownAsTheRideElapses() {

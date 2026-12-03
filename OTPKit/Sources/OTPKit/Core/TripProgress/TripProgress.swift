@@ -329,7 +329,7 @@ public struct TripProgress {
         case .notStarted:
             current = 0
         case .arrived:
-            current = legs.count - 1
+            return nil
         default:
             current = phase.legIndex ?? 0
         }
