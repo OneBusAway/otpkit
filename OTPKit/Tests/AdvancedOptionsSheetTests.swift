@@ -154,6 +154,23 @@ struct AdvancedOptionsSheetTests {
         #expect(reopenedDraft.departureTime == later)
     }
 
+    @Test("Applying modified draft clears stale tripPlanResponse while unchanged draft preserves it")
+    func applyInvalidatesTripPlanOnlyWhenOptionsChange() {
+        let viewModel = createViewModel()
+        viewModel.tripPlanResponse = TestHelpers.response(with: [TestHelpers.itinerary()])
+
+        // Applying an unchanged draft keeps existing itineraries
+        let unchangedDraft = AdvancedOptionsSheet.Draft(from: viewModel, now: Self.referenceDate)
+        unchangedDraft.apply(to: viewModel)
+        #expect(viewModel.tripPlanResponse != nil)
+
+        // Applying a modified draft clears stale itineraries
+        var modifiedDraft = AdvancedOptionsSheet.Draft(from: viewModel, now: Self.referenceDate)
+        modifiedDraft.isWheelchairAccessible = true
+        modifiedDraft.apply(to: viewModel)
+        #expect(viewModel.tripPlanResponse == nil)
+    }
+
     // MARK: - View Interaction Tests
 
     @Test("Editing controls in AdvancedOptionsSheet updates sheet state without mutating ViewModel before Done")

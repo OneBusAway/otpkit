@@ -195,6 +195,25 @@ extension AdvancedOptionsSheet.Draft {
 
     @MainActor
     func apply(to viewModel: TripPlannerViewModel) {
+        let newDepartureDate: Date?
+        let newDepartureTime: Date?
+        switch timePreference {
+        case .leaveNow:
+            newDepartureDate = nil
+            newDepartureTime = nil
+        case .departAt, .arriveBy:
+            newDepartureDate = departureDate
+            newDepartureTime = departureTime
+        }
+
+        let didChange =
+            viewModel.timePreference != timePreference ||
+            viewModel.departureDate != newDepartureDate ||
+            viewModel.departureTime != newDepartureTime ||
+            viewModel.isWheelchairAccessible != isWheelchairAccessible ||
+            viewModel.routePreference != routePreference ||
+            viewModel.maxWalkingDistance != maxWalkingDistance
+
         viewModel.timePreference = timePreference
         if viewModel.isWheelchairAccessible != isWheelchairAccessible {
             viewModel.isWheelchairAccessible = isWheelchairAccessible
@@ -205,14 +224,11 @@ extension AdvancedOptionsSheet.Draft {
         if viewModel.maxWalkingDistance != maxWalkingDistance {
             viewModel.maxWalkingDistance = maxWalkingDistance
         }
+        viewModel.departureDate = newDepartureDate
+        viewModel.departureTime = newDepartureTime
 
-        switch timePreference {
-        case .leaveNow:
-            viewModel.departureDate = nil
-            viewModel.departureTime = nil
-        case .departAt, .arriveBy:
-            viewModel.departureDate = departureDate
-            viewModel.departureTime = departureTime
+        if didChange {
+            viewModel.invalidateTripPlan()
         }
     }
 }
