@@ -191,6 +191,7 @@ public class TripPlannerViewModel: ObservableObject {
         // force every later trip through a detour with no visible cause.
         if mode != selectedTransportMode {
             viaPoint = nil
+            invalidateTripPlan()
         }
         selectedTransportMode = mode
     }
@@ -309,6 +310,7 @@ public class TripPlannerViewModel: ObservableObject {
     private func handleError(_ error: Error) {
         let otpError = error as? OTPKitError ?? OTPKitError.tripPlanningFailed(error.localizedDescription)
         isLoading = false
+        clearTripPlanResults()
         showError(otpError.displayMessage)
     }
 
@@ -327,29 +329,6 @@ public class TripPlannerViewModel: ObservableObject {
     }
 
     // MARK: - Action Handlers
-
-    /// Handle location selection from various UI components
-    /// Updates the appropriate location (origin/destination) and moves map camera
-    /// - Parameters:
-    ///   - location: The selected location
-    ///   - mode: Whether this is for origin or destination
-    func handleLocationSelection(_ location: Location, for mode: LocationMode) {
-        // Update map with new location
-        switch mode {
-        case .origin:
-            selectedOrigin = location
-            mapCoordinator.setOrigin(location)
-        case .destination:
-            selectedDestination = location
-            mapCoordinator.setDestination(location)
-        }
-
-        // Center map on the new location
-        mapCoordinator.centerOn(coordinate: location.coordinate)
-
-        // Dismiss the current sheet
-        dismissSheet()
-    }
 
     /// Handle itinerary selection (user wants to use this route)
     /// Shows preview on map, dismisses current sheet, and opens route details
@@ -459,6 +438,60 @@ public class TripPlannerViewModel: ObservableObject {
 // MARK: - Current Location & Ending a Trip
 
 extension TripPlannerViewModel {
+    /// Handle location selection from various UI components.
+    /// Updates the appropriate location (origin/destination), invalidates any stale
+    /// trip plan when the endpoint changed, and moves the map camera.
+    /// - Parameters:
+    ///   - location: The selected location
+    ///   - mode: Whether this is for origin or destination
+    func handleLocationSelection(_ location: Location, for mode: LocationMode) {
+        let didChange: Bool
+        switch mode {
+        case .origin:
+            didChange = selectedOrigin != location
+            selectedOrigin = location
+            mapCoordinator.setOrigin(location)
+        case .destination:
+            didChange = selectedDestination != location
+            selectedDestination = location
+            mapCoordinator.setDestination(location)
+        }
+
+        if didChange {
+            invalidateTripPlan()
+        }
+
+        // Center map on the new location
+        mapCoordinator.centerOn(coordinate: location.coordinate)
+
+        // Dismiss the current sheet
+        dismissSheet()
+    }
+
+    /// Drops any displayed or in-flight trip plan when the inputs it was planned for
+    /// change, so stale itineraries cannot be paired with newer endpoints or options.
+    func invalidateTripPlan() {
+        activePlanTask?.cancel()
+        activePlanTask = nil
+        isLoading = false
+        clearTripPlanResults()
+    }
+
+    private func clearTripPlanResults() {
+        tripPlanResponse = nil
+        selectedItinerary = nil
+
+        if mapCoordinator.displayedItinerary != nil {
+            mapCoordinator.clearRoute()
+            if let selectedOrigin {
+                mapCoordinator.setOrigin(selectedOrigin)
+            }
+            if let selectedDestination {
+                mapCoordinator.setDestination(selectedDestination)
+            }
+        }
+    }
+
     /// Sets the current location as the origin for trip planning
     func setCurrentLocationAsOrigin() async {
         let resetCountAtStart = resetCount
