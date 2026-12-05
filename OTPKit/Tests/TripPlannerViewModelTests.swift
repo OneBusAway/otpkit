@@ -590,15 +590,22 @@ struct TripPlannerViewModelTests {
         #expect(viewModel.selectedItinerary == nil)
     }
 
-    @Test("handleLocationSelection clears a displayed route while keeping origin and destination pins")
+    @Test("handleLocationSelection clears a displayed route, posts itineraryPreviewEnded, and keeps pins")
     func handleLocationSelectionClearsDisplayedRouteAndKeepsPins() {
         let mapProvider = MockMapProvider()
         let mapCoordinator = MapCoordinator(mapProvider: mapProvider)
+        let center = NotificationCenter()
+        var previewEndedCount = 0
+        let token = center.addObserver(forName: Notifications.itineraryPreviewEnded, object: nil, queue: nil) { _ in
+            previewEndedCount += 1
+        }
+        defer { center.removeObserver(token) }
+
         let viewModel = TripPlannerViewModel(
             config: TestFixtures.makeOTPConfiguration(),
             apiService: TestFixtures.MockAPIService(),
             mapCoordinator: mapCoordinator,
-            notificationCenter: NotificationCenter()
+            notificationCenter: center
         )
 
         let originA = TestHelpers.location(title: "Seattle Theatre", lat: 47.613, lon: -122.332)
@@ -607,6 +614,9 @@ struct TripPlannerViewModelTests {
 
         viewModel.handleLocationSelection(originA, for: .origin)
         viewModel.handleLocationSelection(destinationB, for: .destination)
+        // Changing endpoints when no route is displayed must not post itineraryPreviewEnded.
+        #expect(previewEndedCount == 0)
+
         viewModel.tripPlanResponse = TestHelpers.response(with: [TestHelpers.itinerary()])
         viewModel.handleTripStarted(TestHelpers.itinerary())
         #expect(mapCoordinator.displayedItinerary != nil)
@@ -620,6 +630,7 @@ struct TripPlannerViewModelTests {
         #expect(viewModel.selectedItinerary == nil)
         #expect(mapCoordinator.displayedItinerary == nil)
         #expect(mapProvider.clearAllRoutesCalls > clearCallsBefore)
+        #expect(previewEndedCount == 1)
         #expect(mapProvider.addAnnotationCalls.contains { $0.identifier == "origin" && $0.title == originA.title })
         #expect(mapProvider.addAnnotationCalls.contains { $0.identifier == "destination" && $0.title == destinationC.title })
     }

@@ -56,10 +56,10 @@ public struct TripPlannerView: View {
         // rider's selection every time the host rebuilt the view, which SwiftUI
         // hosts do freely; `TripPlanner.reset()` is the way to clear on purpose.
         if let origin {
-            viewModel.selectedOrigin = origin
+            viewModel.setLocation(origin, for: .origin)
         }
         if let destination {
-            viewModel.selectedDestination = destination
+            viewModel.setLocation(destination, for: .destination)
         }
 
         self._tripPlannerVM = StateObject(wrappedValue: viewModel)

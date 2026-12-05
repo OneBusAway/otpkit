@@ -438,6 +438,23 @@ public class TripPlannerViewModel: ObservableObject {
 // MARK: - Current Location & Ending a Trip
 
 extension TripPlannerViewModel {
+    /// Updates the selected origin or destination and its map pin, invalidating any
+    /// stale trip plan when the endpoint actually changes.
+    func setLocation(_ location: Location, for mode: LocationMode) {
+        switch mode {
+        case .origin:
+            guard selectedOrigin != location else { return }
+            selectedOrigin = location
+            mapCoordinator.setOrigin(location)
+        case .destination:
+            guard selectedDestination != location else { return }
+            selectedDestination = location
+            mapCoordinator.setDestination(location)
+        }
+
+        invalidateTripPlan()
+    }
+
     /// Handle location selection from various UI components.
     /// Updates the appropriate location (origin/destination), invalidates any stale
     /// trip plan when the endpoint changed, and moves the map camera.
@@ -445,21 +462,7 @@ extension TripPlannerViewModel {
     ///   - location: The selected location
     ///   - mode: Whether this is for origin or destination
     func handleLocationSelection(_ location: Location, for mode: LocationMode) {
-        let didChange: Bool
-        switch mode {
-        case .origin:
-            didChange = selectedOrigin != location
-            selectedOrigin = location
-            mapCoordinator.setOrigin(location)
-        case .destination:
-            didChange = selectedDestination != location
-            selectedDestination = location
-            mapCoordinator.setDestination(location)
-        }
-
-        if didChange {
-            invalidateTripPlan()
-        }
+        setLocation(location, for: mode)
 
         // Center map on the new location
         mapCoordinator.centerOn(coordinate: location.coordinate)
@@ -481,8 +484,16 @@ extension TripPlannerViewModel {
         tripPlanResponse = nil
         selectedItinerary = nil
 
+        switch activeSheet {
+        case .directions, .preview:
+            activeSheet = nil
+        case .locationOptions, .search, .advancedOptions, .none:
+            break
+        }
+
         if mapCoordinator.displayedItinerary != nil {
             mapCoordinator.clearRoute()
+            notificationCenter.post(name: Notifications.itineraryPreviewEnded, object: nil)
             if let selectedOrigin {
                 mapCoordinator.setOrigin(selectedOrigin)
             }

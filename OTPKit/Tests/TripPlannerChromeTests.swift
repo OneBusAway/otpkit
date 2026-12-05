@@ -106,6 +106,59 @@ struct TripPlannerChromeTests {
         #expect(mapProvider.removeAnnotationCalls.isEmpty)
     }
 
+    @Test("Re-invoking createTripPlannerView with a different destination invalidates the stale plan and updates the pin")
+    func prefillDifferentDestinationInvalidatesStalePlan() async {
+        let mapProvider = MockMapProvider()
+        let planner = makePlanner(mapProvider: mapProvider)
+        await planTrip(on: planner)
+        planner.viewModel.handleTripStarted(TestHelpers.itinerary())
+        #expect(planner.viewModel.tripPlanResponse != nil)
+        #expect(planner.viewModel.activeSheet != nil)
+
+        mapProvider.addAnnotationCalls.removeAll()
+        let newDestination = TestHelpers.location(title: "Space Needle", lat: 47.620, lon: -122.349)
+
+        _ = planner.createTripPlannerView(destination: newDestination, chrome: .embedded)
+
+        #expect(planner.viewModel.selectedDestination == newDestination)
+        #expect(planner.viewModel.tripPlanResponse == nil)
+        #expect(planner.viewModel.selectedItinerary == nil)
+        #expect(planner.viewModel.activeSheet == nil)
+        #expect(mapProvider.addAnnotationCalls.contains { $0.identifier == "destination" && $0.title == "Space Needle" })
+    }
+
+    @Test("Re-invoking createTripPlannerView with a different origin invalidates the stale plan and updates the pin")
+    func prefillDifferentOriginInvalidatesStalePlan() async {
+        let mapProvider = MockMapProvider()
+        let planner = makePlanner(mapProvider: mapProvider)
+        await planTrip(on: planner)
+        #expect(planner.viewModel.tripPlanResponse != nil)
+
+        mapProvider.addAnnotationCalls.removeAll()
+        let newOrigin = TestHelpers.location(title: "Pike Place Market", lat: 47.609, lon: -122.342)
+
+        _ = planner.createTripPlannerView(origin: newOrigin, chrome: .embedded)
+
+        #expect(planner.viewModel.selectedOrigin == newOrigin)
+        #expect(planner.viewModel.tripPlanResponse == nil)
+        #expect(mapProvider.addAnnotationCalls.contains { $0.identifier == "origin" && $0.title == "Pike Place Market" })
+    }
+
+    @Test("Re-invoking createTripPlannerView with the same destination preserves the planned trip")
+    func prefillSameDestinationPreservesPlannedTrip() async {
+        let mapProvider = MockMapProvider()
+        let planner = makePlanner(mapProvider: mapProvider)
+        await planTrip(on: planner)
+        let currentDestination = planner.viewModel.selectedDestination
+        #expect(planner.viewModel.tripPlanResponse != nil)
+
+        mapProvider.addAnnotationCalls.removeAll()
+        _ = planner.createTripPlannerView(destination: currentDestination, chrome: .embedded)
+
+        #expect(planner.viewModel.tripPlanResponse != nil)
+        #expect(mapProvider.addAnnotationCalls.isEmpty)
+    }
+
     @Test("Chrome defaults to standalone, preserving existing integrations")
     func chromeDefaultsToStandalone() throws {
         let planner = makePlanner(mapProvider: MockMapProvider())
