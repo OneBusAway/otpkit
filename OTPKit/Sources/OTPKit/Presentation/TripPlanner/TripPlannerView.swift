@@ -102,8 +102,8 @@ public struct TripPlannerView: View {
                 TopControlsOverlay(selectedMode: $selectedMode)
                     .padding(.bottom, 24)
 
-                // Trip results (shown inline when available)
-                if !tripPlannerVM.itineraries.isEmpty {
+                // Trip results (shown inline once a plan completes, including the empty state)
+                if tripPlannerVM.tripPlanResponse != nil {
                     tripResultsSection
                         .transition(.asymmetric(
                             insertion: .move(edge: .top).combined(with: .opacity),

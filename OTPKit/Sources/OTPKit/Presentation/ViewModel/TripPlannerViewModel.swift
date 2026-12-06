@@ -299,7 +299,9 @@ public class TripPlannerViewModel: ObservableObject {
             // Classify from the response itself: an itinerariesUpdated observer may change state.
             let isEmpty = response.plan?.itineraries.isEmpty ?? true
             tripPlanResponse = response
-            HapticManager.shared.success()
+            if !isEmpty {
+                HapticManager.shared.success()
+            }
             notificationCenter.post(name: Notifications.itinerariesUpdated, object: nil)
             if isEmpty {
                 postTripPlanEmpty(reason: Notifications.tripPlanEmptyReasonEmpty, for: request)
