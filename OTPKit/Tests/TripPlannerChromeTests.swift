@@ -217,4 +217,33 @@ struct TripPlannerChromeTests {
 
         #expect(planner.viewModel.viaPoint == nil)
     }
+
+    // MARK: - Empty Results
+
+    @Test("TripPlannerView hides results before planning, shows 'No trips found' for an empty plan, and hides them on invalidation")
+    func emptyTripPlanRendersNoTripsFoundState() async throws {
+        let apiService = TestFixtures.MockAPIService()
+        apiService.mockResponse = TestHelpers.response(with: [])
+        let planner = makePlanner(mapProvider: MockMapProvider(), apiService: apiService)
+
+        // Before planning: no results section (must not show "No trips found" prematurely).
+        let initialView = planner.createTripPlannerView(chrome: .embedded)
+        #expect(throws: (any Error).self) { try initialView.inspect().find(TripPlannerResultsView.self) }
+
+        // After planning returns a valid response with 0 itineraries: empty state is rendered.
+        await planTrip(on: planner)
+        #expect(planner.viewModel.tripPlanResponse != nil)
+        #expect(planner.viewModel.itineraries.isEmpty)
+
+        let emptyResultsView = planner.createTripPlannerView(chrome: .embedded)
+        let results = try emptyResultsView.inspect().find(TripPlannerResultsView.self)
+        #expect(throws: Never.self) {
+            try results.find(text: OTPLoc("trip_results.no_trips_found", comment: ""))
+        }
+
+        // After invalidation: results section is hidden again.
+        planner.viewModel.invalidateTripPlan()
+        let invalidatedView = planner.createTripPlannerView(chrome: .embedded)
+        #expect(throws: (any Error).self) { try invalidatedView.inspect().find(TripPlannerResultsView.self) }
+    }
 }
