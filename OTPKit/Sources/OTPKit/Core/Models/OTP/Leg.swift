@@ -34,7 +34,8 @@ public enum RouteType: Int, Codable {
 }
 
 /// Represents a single segment or leg of a travel itinerary.
-public struct Leg: Codable, Hashable {
+/// Conforms to `Codable` (`Decodable` is implemented in `Leg+Decodable.swift`).
+public struct Leg: Encodable, Hashable {
     /// Start time of the leg.
     public let startTime: Date
 
