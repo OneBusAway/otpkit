@@ -537,4 +537,103 @@ struct RestAPIServiceComprehensiveTests {
         #expect(urlString.contains("wheelchair=false"))
     }
 
+    // MARK: - Extended GTFS RouteType Decoding Tests
+
+    @Test("fetchPlan degrades extended GTFS routeType codes to nil", arguments: [11, 12, 700, 1000])
+    func fetchPlanDegradesExtendedGTFSRouteTypesToNil(extendedRouteType: Int) async throws {
+        let rawJSON = try #require(String(data: Fixtures.loadData(file: "otp_response_success.json"), encoding: .utf8))
+        let target = #""routeType": 3"#
+        try #require(rawJSON.contains(target))
+        let patchedData = Data(rawJSON.replacingOccurrences(of: target, with: #""routeType": \#(extendedRouteType)"#).utf8)
+
+        let mockLoader = MockDataLoader()
+        mockLoader.mockResponse(data: patchedData)
+
+        let service = RestAPIService(
+            baseURL: URL(string: "https://otp.example.com")!,
+            dataLoader: mockLoader
+        )
+
+        let request = TripPlanRequest(
+            origin: CLLocationCoordinate2D(latitude: 47.6097, longitude: -122.3331),
+            destination: CLLocationCoordinate2D(latitude: 47.6154, longitude: -122.3208),
+            date: Date(),
+            time: Date()
+        )
+
+        let response = try await service.fetchPlan(request)
+        let transitLeg = try #require(response.plan?.itineraries.first?.legs[1])
+        #expect(transitLeg.routeType == nil)
+        #expect(transitLeg.route == "62")
+        #expect(transitLeg.agencyName == "King County Metro")
+    }
+
+    @Test("fetchPlan throws DecodingError when routeType is not an integer")
+    func fetchPlanRejectsNonIntegerRouteType() async throws {
+        let rawJSON = try #require(String(data: Fixtures.loadData(file: "otp_response_success.json"), encoding: .utf8))
+        let target = #""routeType": 3"#
+        try #require(rawJSON.contains(target))
+        let patchedData = Data(rawJSON.replacingOccurrences(of: target, with: #""routeType": "BUS""#).utf8)
+
+        let mockLoader = MockDataLoader()
+        mockLoader.mockResponse(data: patchedData)
+
+        let service = RestAPIService(
+            baseURL: URL(string: "https://otp.example.com")!,
+            dataLoader: mockLoader
+        )
+
+        let request = TripPlanRequest(
+            origin: CLLocationCoordinate2D(latitude: 47.6097, longitude: -122.3331),
+            destination: CLLocationCoordinate2D(latitude: 47.6154, longitude: -122.3208),
+            date: Date(),
+            time: Date()
+        )
+
+        await #expect(throws: DecodingError.self) {
+            try await service.fetchPlan(request)
+        }
+    }
+
+    @Test("Leg preserves all properties across JSON Codable round-trip")
+    func legCodableRoundTripPreservesAllProperties() throws {
+        let step = Step(
+            distance: 50,
+            streetName: "Pine St",
+            relativeDirection: "DEPART",
+            elevationChange: 1.5,
+            lon: -122.333,
+            lat: 47.609
+        )
+        let original = Leg(
+            startTime: Date(timeIntervalSince1970: 1_715_335_500),
+            endTime: Date(timeIntervalSince1970: 1_715_335_980),
+            mode: "FERRY",
+            routeType: .ferry,
+            routeColor: "0077B6",
+            routeTextColor: "FFFFFF",
+            route: "WSF",
+            agencyName: "Washington State Ferries",
+            from: TestFixtures.makePlace(name: "Colman Dock"),
+            to: TestFixtures.makePlace(name: "Bainbridge Island"),
+            legGeometry: LegGeometry(points: "_p~iF~ps|U", length: 2),
+            distance: 13_800,
+            transitLeg: true,
+            duration: 2100,
+            realTime: true,
+            streetNames: ["Alaskan Way"],
+            pathway: false,
+            steps: [step],
+            headsign: "Bainbridge Island",
+            intermediateStops: [TestFixtures.makePlace(name: "Mid Sound")],
+            departureDelay: 120,
+            arrivalDelay: -30,
+            rentedBike: false,
+            routeLongName: "Seattle - Bainbridge Island"
+        )
+
+        let decoded = try Fixtures.roundtripCodable(type: Leg.self, model: original)
+        #expect(decoded == original)
+    }
+
 }
