@@ -12,14 +12,30 @@ import OSLog
 /// Shows loading state, empty state, and a "More" button in the header
 struct RecentsSectionView: View {
     let selectedMode: LocationMode
+    let userDefaultsServices: UserDefaultsServices
     let onLocationSelected: (Location) -> Void
     let onMoreTapped: () -> Void
+    var didAppear: ((Self) -> Void)?
 
     @Environment(\.otpTheme) private var theme
     @State private var recentLocations: [Location] = []
     @State private var isLoading = true
 
     private let maxDisplayCount = 6
+
+    init(
+        selectedMode: LocationMode,
+        userDefaultsServices: UserDefaultsServices = .shared,
+        onLocationSelected: @escaping (Location) -> Void,
+        onMoreTapped: @escaping () -> Void,
+        didAppear: ((Self) -> Void)? = nil
+    ) {
+        self.selectedMode = selectedMode
+        self.userDefaultsServices = userDefaultsServices
+        self.onLocationSelected = onLocationSelected
+        self.onMoreTapped = onMoreTapped
+        self.didAppear = didAppear
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -31,6 +47,7 @@ struct RecentsSectionView: View {
         .cornerRadius(12)
         .onAppear {
             loadRecentLocations()
+            didAppear?(self)
         }
     }
 
@@ -110,6 +127,7 @@ struct RecentsSectionView: View {
         List {
             ForEach(Array(recentLocations.prefix(maxDisplayCount)), id: \.id) { location in
                 Button(action: {
+                    _ = userDefaultsServices.updateRecentLocations(location)
                     onLocationSelected(location)
                 }) {
                     HStack(spacing: 12) {
@@ -158,7 +176,7 @@ struct RecentsSectionView: View {
     private func loadRecentLocations() {
         isLoading = true
 
-        switch UserDefaultsServices.shared.getRecentLocations() {
+        switch userDefaultsServices.getRecentLocations() {
         case .success(let locations):
             recentLocations = locations
         case .failure:
@@ -173,7 +191,7 @@ struct RecentsSectionView: View {
         recentLocations.removeAll { $0.id == location.id }
 
         // Then delete from UserDefaults
-        let result = UserDefaultsServices.shared.deleteRecentLocation(with: location.id)
+        let result = userDefaultsServices.deleteRecentLocation(with: location.id)
         switch result {
         case .success:
             break

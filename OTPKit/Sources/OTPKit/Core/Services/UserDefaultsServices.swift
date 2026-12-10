@@ -11,9 +11,13 @@ import Foundation
 /// Each CRUD features divided by `MARK` comment
 public final class UserDefaultsServices {
     public static let shared = UserDefaultsServices()
-    private let userDefaults = UserDefaults.standard
+    private let userDefaults: UserDefaults
     private let savedLocationsKey = "SavedLocations"
     private let recentLocationsKey = "RecentLocations"
+
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
+    }
 
     // MARK: - Saved Location Data
 
@@ -122,7 +126,8 @@ public final class UserDefaultsServices {
             []
         }
 
-        locations.insert(data)
+        // Replace any equal Location so the fresher `date` brings it back to the top.
+        locations.update(with: data)
 
         let encoder = JSONEncoder()
         do {
