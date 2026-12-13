@@ -10,9 +10,10 @@ import UIKit
 
 /// Custom annotation view for displaying intermediate transit stops as small dots with labels
 class IntermediateStopAnnotationView: MKAnnotationView {
-    private let dotView = UIView()
-    private let label = UILabel()
+    let dotView = UIView()
+    let label = UILabel()
     private let dotSize: CGFloat = 10
+    private let labelSpacing: CGFloat = 6
     private var currentTitle: String?
     private var currentBorderColor: UIColor?
 
@@ -39,7 +40,10 @@ class IntermediateStopAnnotationView: MKAnnotationView {
     }
 
     private func updateLabelColors() {
-        guard let title = currentTitle else { return }
+        guard let title = currentTitle, !title.isEmpty else {
+            label.attributedText = nil
+            return
+        }
 
         let isDarkMode = traitCollection.userInterfaceStyle == .dark
         let foregroundColor = isDarkMode
@@ -69,35 +73,27 @@ class IntermediateStopAnnotationView: MKAnnotationView {
         dotView.layer.borderColor = (borderColor ?? .gray).cgColor
         updateLabelColors()
         label.sizeToFit()
-
-        // Layout: dot on left, label to the right with spacing
-        let spacing: CGFloat = 6
-        let totalWidth = dotSize + spacing + label.frame.width
-
-        frame = CGRect(x: 0, y: 0, width: totalWidth, height: max(dotSize, label.frame.height))
-        dotView.frame = CGRect(x: 0, y: (frame.height - dotSize) / 2, width: dotSize, height: dotSize)
-        label.frame = CGRect(x: dotSize + spacing, y: 0, width: label.frame.width, height: frame.height)
-
-        // Center on the dot position
-        centerOffset = CGPoint(x: (totalWidth - dotSize) / 2, y: 0)
+        updateLabelVisibility(showLabel: true)
     }
 
     /// Updates label visibility based on zoom level
     /// - Parameter showLabel: Whether to show the label
     func updateLabelVisibility(showLabel: Bool) {
-        label.isHidden = !showLabel
+        let shouldShowLabel = showLabel && !(currentTitle?.isEmpty ?? true)
+        label.isHidden = !shouldShowLabel
 
-        if showLabel {
-            // Full width with label
-            let spacing: CGFloat = 6
-            let totalWidth = dotSize + spacing + label.frame.width
-            frame = CGRect(x: 0, y: 0, width: totalWidth, height: max(dotSize, label.frame.height))
+        if shouldShowLabel {
+            let totalWidth = dotSize + labelSpacing + label.bounds.width
+            let totalHeight = max(dotSize, label.bounds.height)
+            // Update bounds.size rather than frame so MapKit's placed center is preserved.
+            bounds.size = CGSize(width: totalWidth, height: totalHeight)
+            dotView.frame = CGRect(x: 0, y: (totalHeight - dotSize) / 2, width: dotSize, height: dotSize)
+            label.frame = CGRect(x: dotSize + labelSpacing, y: 0, width: label.bounds.width, height: totalHeight)
             centerOffset = CGPoint(x: (totalWidth - dotSize) / 2, y: 0)
         } else {
-            // Just the dot
-            frame = CGRect(x: 0, y: 0, width: dotSize, height: dotSize)
+            bounds.size = CGSize(width: dotSize, height: dotSize)
             dotView.frame = bounds
-            centerOffset = CGPoint(x: 0, y: 0)
+            centerOffset = .zero
         }
     }
 }
