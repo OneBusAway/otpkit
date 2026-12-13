@@ -41,8 +41,8 @@ struct LocationRowView: View {
                     .fontWeight(.semibold)
                     .foregroundColor(.primary)
 
-                if !location.title.isEmpty {
-                    Text(location.title)
+                if !location.subTitle.isEmpty {
+                    Text(location.subTitle)
                         .font(.subheadline)
                         .foregroundColor(theme.secondaryColor)
                         .lineLimit(2)
