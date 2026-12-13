@@ -286,8 +286,11 @@ struct TipContentView: View {
 
     private func step(by delta: Int) {
         guard let currentLegIndex else { return }
+        // Only prevent stepping backward into completed legs; stepping forward
+        // from an already-focused past leg should still advance back toward now.
+        let minIndex = delta < 0 ? currentLegIndex : 0
         let next = (focusedLegIndex ?? currentLegIndex) + delta
-        guard next >= currentLegIndex, next < progress.legs.count else { return }
+        guard next >= minIndex, next < progress.legs.count else { return }
         focusedLegIndex = next == currentLegIndex ? nil : next
     }
 }

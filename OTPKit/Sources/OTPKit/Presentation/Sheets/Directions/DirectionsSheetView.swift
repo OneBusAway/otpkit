@@ -247,6 +247,20 @@ struct DirectionsSheetView: View {
         mapCoordinator.focusOnLeg(progress.legs[legIndex], bottomPadding: currentSheetHeight)
     }
 
+    /// Re-tethers focus to live guidance once the trip phase catches up to the
+    /// leg the rider was previewing, while leaving focus untouched if they are
+    /// inspecting a different leg.
+    static func resolvedFocusedLegIndex(_ focusedLegIndex: Int?, for progress: TripProgress) -> Int? {
+        guard let focusedLegIndex else { return nil }
+        let activeLegIndex: Int? = switch progress.phase {
+        case .arrived:
+            progress.legs.isEmpty ? nil : progress.legs.count - 1
+        default:
+            progress.phase.legIndex
+        }
+        return focusedLegIndex == activeLegIndex ? nil : focusedLegIndex
+    }
+
     /// Auto-advance is announced, not silent: a rider staring at a stop sign
     /// isn't watching the screen.
     private func handlePhaseChange(_ progress: TripProgress) {
@@ -256,6 +270,8 @@ struct DirectionsSheetView: View {
         let announcement = progress.localizedActivityName
             ?? OTPLoc("rail.arrived", comment: "The rider has reached the destination")
         AccessibilityNotification.Announcement(announcement).post()
+
+        focusedLegIndex = Self.resolvedFocusedLegIndex(focusedLegIndex, for: progress)
 
         // Tethered focus follows the rider; untethered, the rail stays put.
         if focusedLegIndex == nil {
