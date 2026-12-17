@@ -127,6 +127,37 @@ Both are Swift actors conforming to `APIService`; you can also implement `APISer
 - **Theme:** pass an `OTPThemeConfiguration` to adjust colors.
 - **Map behavior:** implement `OTPMapProvider` to control exactly how routes and stops render on your map. The protocol is `@MainActor`, so conformances inherit main-actor isolation — write your provider as main-actor isolated rather than opting the conformance out.
 
+### Alerts at the rider's stop
+
+Pass a `GetOffAlertProvider` to `TripPlanner` and each "Get off at" row of a trip in progress gets a bell button. OTPKit draws the button and asks your provider what state it is in. Your app owns the rest: location, permissions and the notification itself. Make the provider `@Observable` so the button redraws when that state changes, and observe `Notifications.tripEnded`, posted when the rider taps End Trip, to cancel the alerts that trip set.
+
+```swift
+@Observable @MainActor
+final class StopAlerts: GetOffAlertProvider {
+    private var stopIDs: Set<String> = []
+
+    func getOffAlertState(for leg: Leg) -> GetOffAlertState {
+        guard let stopID = leg.to.stopId else { return .unavailable }
+        return stopIDs.contains(stopID) ? .on : .off
+    }
+
+    func toggleGetOffAlert(for leg: Leg) {
+        guard let stopID = leg.to.stopId else { return }
+        // Arm or cancel your own alert here.
+        if stopIDs.remove(stopID) == nil {
+            stopIDs.insert(stopID)
+        }
+    }
+}
+
+let planner = TripPlanner(
+    otpConfig: config,
+    apiService: apiService,
+    mapProvider: mapProvider,
+    getOffAlertProvider: StopAlerts()
+)
+```
+
 ### Localization
 
 OTPKit ships translations for Arabic, English, Filipino, French, Italian, Korean, Polish, Portuguese (Brazil), Russian, Simplified Chinese, Spanish, Traditional Chinese, and Vietnamese.

@@ -32,6 +32,9 @@ public class TripPlanner {
 
     private let notificationCenter: NotificationCenter
 
+    /// Held strongly: the rail reads it from the environment and owns no reference.
+    private let getOffAlertProvider: (any GetOffAlertProvider)?
+
     /// Internal rather than private so tests can observe the state `reset()` clears.
     /// Not part of the public API.
     let viewModel: TripPlannerViewModel
@@ -44,17 +47,22 @@ public class TripPlanner {
     ///   - apiService: Service for making API requests
     ///   - mapProvider: Provider for map operations
     ///   - notificationCenter: Notification Center for receiving notifications. Defaults to `NotificationCenter.default`
+    ///   - getOffAlertProvider: Offers an alert at the stop where each transit leg ends,
+    ///     shown as a button on the in-trip rail's get-off rows. Nil, the default,
+    ///     shows no button.
     public init(
         otpConfig: OTPConfiguration,
         apiService: APIService,
         mapProvider: OTPMapProvider,
-        notificationCenter: NotificationCenter = .default
+        notificationCenter: NotificationCenter = .default,
+        getOffAlertProvider: (any GetOffAlertProvider)? = nil
     ) {
         self.otpConfig = otpConfig
         self.apiService = apiService
         self.mapProvider = mapProvider
         self.mapCoordinator = MapCoordinator(mapProvider: mapProvider)
         self.notificationCenter = notificationCenter
+        self.getOffAlertProvider = getOffAlertProvider
         self.viewModel = TripPlannerViewModel(
             config: otpConfig,
             apiService: apiService,
@@ -121,6 +129,7 @@ public class TripPlanner {
         return view
             .environment(\.otpTheme, viewModel.config.themeConfiguration)
             .environment(\.otpSearchRegion, viewModel.config.searchRegion)
+            .environment(\.getOffAlertProvider, getOffAlertProvider)
             .environmentObject(mapCoordinator)
             .environmentObject(viewModel)
     }

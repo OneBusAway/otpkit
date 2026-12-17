@@ -32,5 +32,7 @@ public struct Notifications {
     public static let itineraryPreviewStarted = NSNotification.Name("org.onebusaway.otpkit.itineraryPreviewStarted")
     public static let itineraryPreviewEnded = NSNotification.Name("org.onebusaway.otpkit.itineraryPreviewEnded")
     public static let tripStarted = NSNotification.Name("org.onebusaway.otpkit.tripStarted")
+    /// Posted once when the rider ends the trip they are taking, before the planner resets.
+    /// Closing the planner or calling `TripPlanner.reset()` does not post it.
     public static let tripEnded = NSNotification.Name("org.onebusaway.otpkit.tripEnded")
 }
