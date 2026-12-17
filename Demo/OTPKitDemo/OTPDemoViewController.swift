@@ -33,6 +33,7 @@ class OTPDemoViewController: UIViewController {
     private var apiService: APIService!
     private var tripPlanner: TripPlanner?
     private var hostingController: UIViewController?
+    private let getOffAlertProvider = DemoGetOffAlertProvider()
 
     // MARK: - Initialization
 
@@ -161,7 +162,8 @@ class OTPDemoViewController: UIViewController {
             ),
             apiService: apiService,
             mapProvider: provider,
-            notificationCenter: NotificationCenter.default
+            notificationCenter: NotificationCenter.default,
+            getOffAlertProvider: getOffAlertProvider
         )
 
         let view = tripPlanner.createTripPlannerView { [weak self] in
@@ -221,9 +223,9 @@ class OTPDemoViewController: UIViewController {
         hostingController?.animateToDetentIdentifier(.tip)
     }
 
-    // TODO: wire this up! the notification doesn't get triggered yet.
     @objc private func tripEnded(_ note: NSNotification) {
         print(#function)
+        getOffAlertProvider.removeAll()
     }
 
     // MARK: - Helper Methods

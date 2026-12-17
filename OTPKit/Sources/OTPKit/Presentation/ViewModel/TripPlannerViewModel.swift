@@ -517,7 +517,10 @@ extension TripPlannerViewModel {
         mapCoordinator.setOrigin(currentLocation)
     }
 
+    /// Ends the trip the rider is taking. Posts `Notifications.tripEnded`, then resets
+    /// the planner. A plain reset, such as closing the planner, does not post it.
     func endTrip() async {
+        notificationCenter.post(name: Notifications.tripEnded, object: nil)
         resetTripPlanner()
         await setCurrentLocationAsOrigin()
     }

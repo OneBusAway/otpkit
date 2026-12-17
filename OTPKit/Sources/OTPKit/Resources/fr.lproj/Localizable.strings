@@ -298,6 +298,8 @@
 "rail.stops_to_go_fmt" = "Encore %d arrêts";
 "rail.one_stop_to_go" = "Encore 1 arrêt";
 "rail.get_off_at_fmt" = "Descendez à %@";
+"rail.get_off_alert_set" = "M'avertir à l'approche";
+"rail.get_off_alert_cancel" = "Annuler l'alerte de proximité";
 "rail.wait_for_fmt" = "Attendez le %2$@ pendant %1$@";
 "rail.wait_same_stop_fmt" = "Attendez %1$@ · le %2$@ part du même arrêt";
 "rail.same_stop_note" = "Même arrêt que votre arrivée — restez sur place, pas de rue à traverser.";

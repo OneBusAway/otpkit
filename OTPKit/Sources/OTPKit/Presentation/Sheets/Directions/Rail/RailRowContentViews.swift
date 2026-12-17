@@ -364,6 +364,8 @@ struct GetOffRowContent: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
+
+                GetOffAlertButton(leg: leg)
             }
         }
     }
