@@ -11,19 +11,38 @@ import SwiftUI
 class Formatters {
     private static let shared = Formatters()
 
+    /// Nil uses `.autoupdatingCurrent` so cached formatters track runtime region/locale changes;
+    /// tests can inject an explicit `Locale` without touching shared state.
+    private let locale: Locale?
+
+    init(locale: Locale? = nil) {
+        self.locale = locale
+    }
+
     // MARK: - Duration Formatting
 
     private lazy var durationFormatter: DateComponentsFormatter = {
         let formatter = DateComponentsFormatter()
+        if let locale {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.locale = locale
+            formatter.calendar = calendar
+        } else {
+            formatter.calendar = .autoupdatingCurrent
+        }
         formatter.allowedUnits = [.hour, .minute]
         formatter.unitsStyle = .abbreviated
         formatter.zeroFormattingBehavior = .dropAll
         return formatter
     }()
 
-    static func formatTimeDuration(_ duration: Int) -> String {
+    func formatTimeDuration(_ duration: Int) -> String {
         let components = DateComponents(second: duration)
-        return shared.durationFormatter.string(from: components) ?? "?"
+        return durationFormatter.string(from: components) ?? "?"
+    }
+
+    static func formatTimeDuration(_ duration: Int) -> String {
+        shared.formatTimeDuration(duration)
     }
 
     /// Formats a countdown for display, never showing less than one minute —
@@ -36,10 +55,13 @@ class Formatters {
 
     private lazy var feetFormatter: MeasurementFormatter = {
         let formatter = MeasurementFormatter()
+        let effectiveLocale = locale ?? .autoupdatingCurrent
+        formatter.locale = effectiveLocale
         formatter.unitStyle = .medium
         formatter.unitOptions = .providedUnit
 
         let numberFormatter = NumberFormatter()
+        numberFormatter.locale = effectiveLocale
         numberFormatter.maximumFractionDigits = 0
         formatter.numberFormatter = numberFormatter
 
@@ -48,44 +70,51 @@ class Formatters {
 
     private lazy var milesFormatter: MeasurementFormatter = {
         let formatter = MeasurementFormatter()
+        let effectiveLocale = locale ?? .autoupdatingCurrent
+        formatter.locale = effectiveLocale
         formatter.unitStyle = .medium
         formatter.unitOptions = .providedUnit
 
         let numberFormatter = NumberFormatter()
+        numberFormatter.locale = effectiveLocale
         numberFormatter.maximumFractionDigits = 1
         formatter.numberFormatter = numberFormatter
 
         return formatter
     }()
 
-    static func formatDistance(_ distance: Int) -> String {
-        let locale = Locale.current
+    func formatDistance(_ distance: Int) -> String {
+        let effectiveLocale = locale ?? .autoupdatingCurrent
         let meters = Double(distance)
 
         // Check if locale uses imperial (US, UK, etc.)
-        if locale.measurementSystem == .us {
+        if effectiveLocale.measurementSystem == .us || effectiveLocale.measurementSystem == .uk {
             let feet = meters * 3.28084
 
             // Use feet for distances under 0.1 miles (~528 feet)
             if feet < 528.0 {
                 let measurement = Measurement(value: feet, unit: UnitLength.feet)
-                return shared.feetFormatter.string(from: measurement)
+                return feetFormatter.string(from: measurement)
             } else {
                 let miles = meters * 0.000621371
                 let measurement = Measurement(value: miles, unit: UnitLength.miles)
-                return shared.milesFormatter.string(from: measurement)
+                return milesFormatter.string(from: measurement)
             }
         }
 
         // Metric: use meters or kilometers
         if meters < 1000 {
             let measurement = Measurement(value: meters, unit: UnitLength.meters)
-            return shared.feetFormatter.string(from: measurement)  // No decimals
+            return feetFormatter.string(from: measurement)  // No decimals
         } else {
             let km = meters / 1000
             let measurement = Measurement(value: km, unit: UnitLength.kilometers)
-            return shared.milesFormatter.string(from: measurement)  // 1 decimal
+            return milesFormatter.string(from: measurement)  // 1 decimal
         }
+    }
+
+    static func formatDistance(_ distance: Int) -> String {
+        shared.formatDistance(distance)
     }
 
     // MARK: - Time Formatting
