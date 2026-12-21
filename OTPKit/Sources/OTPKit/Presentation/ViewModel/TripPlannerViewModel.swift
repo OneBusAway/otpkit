@@ -100,6 +100,10 @@ public class TripPlannerViewModel: ObservableObject {
     /// NotificationCenter object for sending notifications.
     let notificationCenter: NotificationCenter
 
+    /// The planner that owns this view model, which every notification names as its
+    /// object. Weak because the planner holds this view model strongly.
+    weak var owner: TripPlanner?
+
     private let currentLocationProvider: @MainActor () async -> Location?
 
     private var resetCount = 0
@@ -302,7 +306,7 @@ public class TripPlannerViewModel: ObservableObject {
             if !isEmpty {
                 HapticManager.shared.success()
             }
-            notificationCenter.post(name: Notifications.itinerariesUpdated, object: nil)
+            post(Notifications.itinerariesUpdated)
             if isEmpty {
                 postTripPlanEmpty(reason: Notifications.tripPlanEmptyReasonEmpty, for: request)
             }
@@ -325,9 +329,10 @@ public class TripPlannerViewModel: ObservableObject {
 
     /// Clear the current route preview from the map
     func clearPreview() {
+        let previewed = mapCoordinator.displayedItinerary
         selectedItinerary = nil
         mapCoordinator.clearRoute()
-        notificationCenter.post(name: Notifications.itineraryPreviewEnded, object: nil)
+        post(Notifications.itineraryPreviewEnded, itinerary: previewed)
     }
 
     // MARK: - Action Handlers
@@ -349,7 +354,7 @@ public class TripPlannerViewModel: ObservableObject {
         let trip = Trip(origin: selectedOrigin, destination: selectedDestination, itinerary: itinerary)
         presentSheet(.directions(trip))
 
-        notificationCenter.post(name: Notifications.tripStarted, object: nil)
+        post(Notifications.tripStarted, itinerary: itinerary)
     }
 
     /// Handle itinerary preview (user wants to see route on map)
@@ -362,7 +367,7 @@ public class TripPlannerViewModel: ObservableObject {
         }
 
         presentSheet(.preview(Trip(origin: selectedOrigin, destination: selectedDestination, itinerary: itinerary)))
-        notificationCenter.post(name: Notifications.itineraryPreviewStarted, object: nil)
+        post(Notifications.itineraryPreviewStarted, itinerary: itinerary)
     }
 
     // MARK: - Persistence
@@ -493,9 +498,9 @@ extension TripPlannerViewModel {
             break
         }
 
-        if mapCoordinator.displayedItinerary != nil {
+        if let previewed = mapCoordinator.displayedItinerary {
             mapCoordinator.clearRoute()
-            notificationCenter.post(name: Notifications.itineraryPreviewEnded, object: nil)
+            post(Notifications.itineraryPreviewEnded, itinerary: previewed)
             if let selectedOrigin {
                 mapCoordinator.setOrigin(selectedOrigin)
             }
@@ -520,7 +525,7 @@ extension TripPlannerViewModel {
     /// Ends the trip the rider is taking. Posts `Notifications.tripEnded`, then resets
     /// the planner. A plain reset, such as closing the planner, does not post it.
     func endTrip() async {
-        notificationCenter.post(name: Notifications.tripEnded, object: nil)
+        post(Notifications.tripEnded, itinerary: selectedItinerary)
         resetTripPlanner()
         await setCurrentLocationAsOrigin()
     }
