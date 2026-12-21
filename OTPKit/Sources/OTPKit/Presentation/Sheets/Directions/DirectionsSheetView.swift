@@ -36,6 +36,10 @@ struct DirectionsSheetView: View {
     /// its overview footer to live guidance.
     @State private var tripStarted = false
 
+    /// Start Trip and Hide collapse the sheet to the tip and vanish with the
+    /// detent they leave, so VoiceOver's focus moves to the tip's instruction.
+    @State private var focusTipInstruction = false
+
     /// The compact tip detent: the current instruction is one line, so the map
     /// keeps most of the screen. A custom detent so it can resolve taller at
     /// accessibility text sizes instead of clipping Dynamic Type.
@@ -108,7 +112,8 @@ struct DirectionsSheetView: View {
                 TipContentView(
                     trip: trip,
                     progress: progress,
-                    focusedLegIndex: $focusedLegIndex
+                    focusedLegIndex: $focusedLegIndex,
+                    focusInstruction: $focusTipInstruction
                 )
             } else {
                 TripHeaderView(trip: trip, progress: progress)
@@ -147,6 +152,7 @@ struct DirectionsSheetView: View {
                 Divider()
                 HStack(spacing: 12) {
                     Button {
+                        focusTipInstruction = true
                         sheetDetent = DirectionsSheetView.tipDetent
                     } label: {
                         Text(OTPLoc("rail.hide", comment: "Collapses the trip sheet without ending the trip"))
@@ -209,6 +215,7 @@ struct DirectionsSheetView: View {
     private func startTrip() {
         tripStarted = true
         HapticManager.shared.success()
+        focusTipInstruction = true
         sheetDetent = DirectionsSheetView.tipDetent
         updateMap(now: Date())
     }

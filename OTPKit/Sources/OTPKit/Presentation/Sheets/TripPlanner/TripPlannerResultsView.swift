@@ -54,6 +54,8 @@ public struct TripPlannerResultsView: View {
                 }, label: {
                     ItineraryPreviewView(itinerary: itinerary, onItinerarySelected: onItinerarySelected)
                 })
+                // One label for the row; the Go button inside stays a named action.
+                .accessibilityLabel(PlannerSpeech.itineraryRow(itinerary))
                 .foregroundStyle(.foreground)
                 .background(
                     RoundedRectangle(cornerRadius: 8)

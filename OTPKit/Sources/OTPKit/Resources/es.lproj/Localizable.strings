@@ -71,6 +71,7 @@
 
 /* Search Bar */
 "search_bar.placeholder" = "Buscar lugares";
+"search_bar.clear" = "Borrar texto";
 
 /* Trip Results */
 "trip_results.no_trips_found" = "No se encontraron viajes";
@@ -80,8 +81,6 @@
 "trip_preview.arrive_label" = "Llegada:";
 
 /* Option Row */
-"option_row.selected_hint" = "Seleccionado";
-"option_row.tap_to_select_hint" = "Toca para seleccionar";
 "option_row.preview_section" = "Vista previa";
 "option_row.fastest_trip_title" = "Viaje más rápido";
 "option_row.fastest_trip_desc" = "Priorizar el menor tiempo de viaje";
@@ -188,6 +187,9 @@
 "leg.step_continue" = "Camina por %1$@ durante %2$@.";
 "leg.unknown_mode" = "Modo de transporte desconocido";
 "leg.mode_duration" = "%1$@: %2$@";
+"leg.mode_route_fmt" = "%1$@ %2$@";
+"leg.show_steps" = "Mostrar indicaciones a pie";
+"leg.hide_steps" = "Ocultar indicaciones a pie";
 
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "Salir a las %@";
@@ -313,6 +315,8 @@
 "rail.step_of_previewing_fmt" = "Paso %1$d de %2$d · vista previa";
 "rail.next_leg_fmt" = "%1$@ · %2$@ a las %3$@";
 "rail.last_step" = "Último paso";
+"rail.previous_step" = "Paso anterior";
+"rail.next_step" = "Paso siguiente";
 "rail.arrive_time_fmt" = "Llegada %@";
 "rail.now" = "ahora";
 

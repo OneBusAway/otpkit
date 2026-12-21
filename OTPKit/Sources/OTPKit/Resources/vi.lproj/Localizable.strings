@@ -71,6 +71,7 @@
 
 /* Search Bar */
 "search_bar.placeholder" = "Tìm kiếm địa điểm";
+"search_bar.clear" = "Xóa văn bản";
 
 /* Trip Results */
 "trip_results.no_trips_found" = "Không tìm thấy chuyến đi nào";
@@ -80,8 +81,6 @@
 "trip_preview.arrive_label" = "Đến:";
 
 /* Option Row */
-"option_row.selected_hint" = "Đã chọn";
-"option_row.tap_to_select_hint" = "Nhấn để chọn";
 "option_row.preview_section" = "Xem trước";
 "option_row.fastest_trip_title" = "Chuyến nhanh nhất";
 "option_row.fastest_trip_desc" = "Ưu tiên thời gian di chuyển ngắn nhất";
@@ -188,6 +187,9 @@
 "leg.step_continue" = "Đi bộ dọc theo %1$@ %2$@.";
 "leg.unknown_mode" = "Phương tiện không xác định";
 "leg.mode_duration" = "%1$@: %2$@";
+"leg.mode_route_fmt" = "%1$@ %2$@";
+"leg.show_steps" = "Hiện chỉ đường đi bộ";
+"leg.hide_steps" = "Ẩn chỉ đường đi bộ";
 
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "Khởi hành lúc %@";
@@ -313,6 +315,8 @@
 "rail.step_of_previewing_fmt" = "Bước %1$d/%2$d · đang xem trước";
 "rail.next_leg_fmt" = "%1$@ · %2$@ lúc %3$@";
 "rail.last_step" = "Bước cuối";
+"rail.previous_step" = "Bước trước";
+"rail.next_step" = "Bước tiếp theo";
 "rail.arrive_time_fmt" = "Đến lúc %@";
 "rail.now" = "bây giờ";
 

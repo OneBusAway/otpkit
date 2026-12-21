@@ -71,6 +71,7 @@
 
 /* Search Bar */
 "search_bar.placeholder" = "ابحث عن أماكن";
+"search_bar.clear" = "مسح النص";
 
 /* Trip Results */
 "trip_results.no_trips_found" = "لم يتم العثور على رحلات";
@@ -80,8 +81,6 @@
 "trip_preview.arrive_label" = "الوصول:";
 
 /* Option Row */
-"option_row.selected_hint" = "محدد";
-"option_row.tap_to_select_hint" = "اضغط للتحديد";
 "option_row.preview_section" = "معاينة";
 "option_row.fastest_trip_title" = "أسرع رحلة";
 "option_row.fastest_trip_desc" = "إعطاء الأولوية لأقصر وقت سفر";
@@ -188,6 +187,9 @@
 "leg.step_continue" = "امشِ على طول %1$@ لمسافة %2$@.";
 "leg.unknown_mode" = "وسيلة نقل غير معروفة";
 "leg.mode_duration" = "%1$@: %2$@";
+"leg.mode_route_fmt" = "%1$@ %2$@";
+"leg.show_steps" = "إظهار اتجاهات المشي";
+"leg.hide_steps" = "إخفاء اتجاهات المشي";
 
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "المغادرة في %@";
@@ -313,6 +315,8 @@
 "rail.step_of_previewing_fmt" = "الخطوة %1$d من %2$d · معاينة";
 "rail.next_leg_fmt" = "%1$@ · %2$@ في %3$@";
 "rail.last_step" = "الخطوة الأخيرة";
+"rail.previous_step" = "الخطوة السابقة";
+"rail.next_step" = "الخطوة التالية";
 "rail.arrive_time_fmt" = "الوصول %@";
 "rail.now" = "الآن";
 

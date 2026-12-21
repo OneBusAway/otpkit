@@ -71,6 +71,7 @@
 
 /* Search Bar */
 "search_bar.placeholder" = "搜尋地點";
+"search_bar.clear" = "清除文字";
 
 /* Trip Results */
 "trip_results.no_trips_found" = "找不到行程";
@@ -80,8 +81,6 @@
 "trip_preview.arrive_label" = "到達：";
 
 /* Option Row */
-"option_row.selected_hint" = "已選擇";
-"option_row.tap_to_select_hint" = "點一下以選擇";
 "option_row.preview_section" = "預覽";
 "option_row.fastest_trip_title" = "最快行程";
 "option_row.fastest_trip_desc" = "優先考量最短的行程時間";
@@ -188,6 +187,9 @@
 "leg.step_continue" = "沿 %1$@ 步行 %2$@。";
 "leg.unknown_mode" = "未知交通方式";
 "leg.mode_duration" = "%1$@：%2$@";
+"leg.mode_route_fmt" = "%1$@ %2$@";
+"leg.show_steps" = "顯示步行路線";
+"leg.hide_steps" = "隱藏步行路線";
 
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "%@ 出發";
@@ -313,6 +315,8 @@
 "rail.step_of_previewing_fmt" = "第 %1$d 步，共 %2$d 步 · 預覽中";
 "rail.next_leg_fmt" = "%1$@ · %3$@ 的 %2$@";
 "rail.last_step" = "最後一步";
+"rail.previous_step" = "上一步";
+"rail.next_step" = "下一步";
 "rail.arrive_time_fmt" = "抵達 %@";
 "rail.now" = "現在";
 

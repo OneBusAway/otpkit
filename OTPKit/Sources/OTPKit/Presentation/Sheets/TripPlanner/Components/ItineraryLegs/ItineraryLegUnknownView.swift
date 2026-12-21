@@ -13,8 +13,9 @@ struct ItineraryLegUnknownView: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(OTPLoc("leg.mode_duration", comment: "Transit mode followed by its duration",
-                        leg.modeDisplayName, Formatters.formatTimeDuration(leg.duration)))
+            Text(SpokenText.duration(leg.duration) {
+                OTPLoc("leg.mode_duration", comment: "Transit mode followed by its duration", leg.modeDisplayName, $0)
+            })
                 .font(.caption)
         }
         .padding(.horizontal, 8)

@@ -18,6 +18,11 @@ struct TipContentView: View {
     let trip: Trip
     let progress: TripProgress
     @Binding var focusedLegIndex: Int?
+    /// Set by the sheet when a button that had VoiceOver's focus collapsed it to
+    /// this view and disappeared; the instruction takes the focus instead.
+    var focusInstruction: Binding<Bool> = .constant(false)
+
+    @AccessibilityFocusState private var instructionFocused: Bool
 
     @Environment(\.otpTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -35,14 +40,20 @@ struct TipContentView: View {
     private var tipBody: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 10) {
-                stepperButton(systemImage: "chevron.left", enabled: canStepBack) {
+                stepperButton(systemImage: "chevron.left",
+                              label: OTPLoc("rail.previous_step", comment: "Steps the trip panel back one leg"),
+                              enabled: canStepBack) {
                     step(by: -1)
                 }
 
                 instructionContent
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityFocused($instructionFocused)
 
-                stepperButton(systemImage: "chevron.right", enabled: canStepForward) {
+                stepperButton(systemImage: "chevron.right",
+                              label: OTPLoc("rail.next_step", comment: "Steps the trip panel forward one leg"),
+                              enabled: canStepForward) {
                     step(by: 1)
                 }
             }
@@ -65,6 +76,7 @@ struct TipContentView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 14)
         }
+        .onAppear(perform: takeRequestedFocus)
     }
 
     // MARK: - Instruction
@@ -87,10 +99,7 @@ struct TipContentView: View {
                 walkIcon
                 title(RailText.leaveInstruction(progress),
                       subtitle: trip.destination.title)
-                trailingCountdown(
-                    Formatters.formatCountdown(progress.secondsUntilStart),
-                    color: theme.primaryColor
-                )
+                trailingCountdown(RailText.leaveCountdown(seconds: progress.secondsUntilStart), color: theme.primaryColor)
             }
 
         case .walking(let index):
@@ -101,10 +110,7 @@ struct TipContentView: View {
                              comment: "Walking instruction: distance, then destination",
                              Formatters.formatDistance(Int(leg.distance)), leg.riderFacingToName),
                       subtitle: progress.currentStep(onLegAt: index)?.localizedInstruction)
-                trailingCountdown(
-                    Formatters.formatCountdown(leg.endTime.timeIntervalSince(progress.now)),
-                    color: theme.primaryColor
-                )
+                trailingCountdown(RailText.timeLeft(seconds: leg.endTime.timeIntervalSince(progress.now)), color: theme.primaryColor)
             }
 
         case .waiting(let index):
@@ -120,8 +126,8 @@ struct TipContentView: View {
                 HStack(alignment: .top, spacing: 12) {
                     RouteBadge(leg: leg)
                     title(RailText.boardingCountdown(for: leg, now: progress.now),
-                          subtitle: OTPLoc("rail.at_stop_fmt",
-                                           comment: "The stop the rider boards at", leg.from.name))
+                          subtitle: SpokenText(OTPLoc("rail.at_stop_fmt",
+                                                      comment: "The stop the rider boards at", leg.from.name)))
                     trailingTime(leg.startTime, status: leg.departureStatus)
                 }
             }
@@ -162,27 +168,27 @@ struct TipContentView: View {
     private func legPreview(_ leg: Leg) -> some View {
         HStack(alignment: .top, spacing: 12) {
             if leg.transitLeg == true {
-                RouteBadge(leg: leg)
-                title(RailText.routeName(leg),
-                      subtitle: leg.headsign.map {
+                RouteBadge(leg: leg).accessibilityHidden(true) // The title says the route.
+                title(SpokenText(shown: RailText.routeName(leg), spoken: PlannerSpeech.route(leg)),
+                      subtitle: SpokenText(leg.headsign.map {
                           OTPLoc("rail.toward_fmt", comment: "Vehicle headsign", $0)
-                      } ?? leg.to.name)
+                      } ?? leg.to.name))
             } else if leg.isRentalRide {
                 bikeIcon
-                title(OTPLoc("rail.ride_bike_to_fmt",
-                             comment: "Riding instruction: where the rental ride ends",
-                             leg.riderFacingToName),
-                      subtitle: OTPLoc("rail.about_duration_fmt",
-                                       comment: "Approximate duration of a walking leg",
-                                       Formatters.formatTimeDuration(leg.duration)))
+                title(SpokenText(OTPLoc("rail.ride_bike_to_fmt",
+                                        comment: "Riding instruction: where the rental ride ends",
+                                        leg.riderFacingToName)),
+                      subtitle: .duration(leg.duration) {
+                          OTPLoc("rail.about_duration_fmt", comment: "Approximate duration of a walking leg", $0)
+                      })
             } else {
                 walkIcon
-                title(OTPLoc("rail.walk_fmt",
-                             comment: "Walking instruction: distance, then destination",
-                             Formatters.formatDistance(Int(leg.distance)), leg.riderFacingToName),
-                      subtitle: OTPLoc("rail.about_duration_fmt",
-                                       comment: "Approximate duration of a walking leg",
-                                       Formatters.formatTimeDuration(leg.duration)))
+                title(SpokenText(OTPLoc("rail.walk_fmt",
+                                        comment: "Walking instruction: distance, then destination",
+                                        Formatters.formatDistance(Int(leg.distance)), leg.riderFacingToName)),
+                      subtitle: .duration(leg.duration) {
+                          OTPLoc("rail.about_duration_fmt", comment: "Approximate duration of a walking leg", $0)
+                      })
             }
             trailingTime(leg.startTime, status: nil)
         }
@@ -207,7 +213,7 @@ struct TipContentView: View {
             .accessibilityHidden(true)
     }
 
-    private func title(_ text: String, subtitle: String?) -> some View {
+    private func title(_ text: SpokenText, subtitle: SpokenText?) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(text)
                 .font(.title3.weight(.semibold))
@@ -223,7 +229,7 @@ struct TipContentView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func trailingCountdown(_ text: String, color: Color) -> some View {
+    private func trailingCountdown(_ text: SpokenText, color: Color) -> some View {
         Text(text)
             .font(.title3.weight(.semibold))
             .foregroundStyle(color)
@@ -243,7 +249,8 @@ struct TipContentView: View {
         .fixedSize()
     }
 
-    private func stepperButton(systemImage: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func stepperButton(systemImage: String, label: String, enabled: Bool,
+                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.subheadline.weight(.semibold))
@@ -255,6 +262,7 @@ struct TipContentView: View {
                 .foregroundStyle(enabled ? theme.primaryColor : Color(.systemGray3))
         }
         .frame(width: 44, height: 44)
+        .accessibilityLabel(label)
         .disabled(!enabled)
         .padding(.top, 2)
     }
@@ -295,41 +303,60 @@ struct TipContentView: View {
     }
 }
 
+// MARK: - VoiceOver
+
+private extension TipContentView {
+    /// Takes the focus the sheet asked for, a turn later, so the instruction
+    /// is in the accessibility tree by then.
+    func takeRequestedFocus() {
+        guard focusInstruction.wrappedValue else { return }
+        focusInstruction.wrappedValue = false
+        DispatchQueue.main.async { instructionFocused = true }
+    }
+
+    /// A title and subtitle with no duration in them.
+    func title(_ text: String, subtitle: String?) -> some View {
+        title(SpokenText(text), subtitle: subtitle.map { SpokenText($0) })
+    }
+}
+
 // MARK: - Footer & Copy
 
 private extension TipContentView {
-    var footerLeadingText: String {
+    var footerLeadingText: SpokenText {
         let current = currentLegIndex ?? 0
         let stepNumber = (focusedLegIndex ?? current) + 1
 
         if focusedLegIndex != nil {
-            return OTPLoc("rail.step_of_previewing_fmt",
-                          comment: "Stepper position while previewing a future leg",
-                          stepNumber, progress.legs.count)
+            return SpokenText(OTPLoc("rail.step_of_previewing_fmt",
+                                     comment: "Stepper position while previewing a future leg",
+                                     stepNumber, progress.legs.count))
         }
 
         // Name the next boarding so the footer answers "what's next."
         if let nextTransitIndex = progress.nextBoardingIndex {
             let nextLeg = progress.legs[nextTransitIndex]
-            return OTPLoc("rail.next_leg_fmt",
-                          comment: "Current activity, then the next route and its time",
-                          currentActivity,
-                          RailText.routeName(nextLeg),
-                          Formatters.formatDateToTime(nextLeg.startTime))
+            return currentActivity.map {
+                OTPLoc("rail.next_leg_fmt",
+                       comment: "Current activity, then the next route and its time",
+                       $0,
+                       RailText.routeName(nextLeg),
+                       Formatters.formatDateToTime(nextLeg.startTime))
+            }
         }
-        return OTPLoc("rail.last_step", comment: "The rider is on the trip's final step")
+        return SpokenText(OTPLoc("rail.last_step", comment: "The rider is on the trip's final step"))
     }
 
     /// The footer's leading word: the live activity, or the leave-in countdown
     /// before the trip starts — pre-trip, nobody is "Walking" yet.
-    var currentActivity: String {
+    var currentActivity: SpokenText {
         if progress.phase == .notStarted {
-            return OTPLoc("rail.leave_in_fmt",
-                          comment: "Countdown until the rider must leave",
-                          Formatters.formatCountdown(progress.secondsUntilStart))
+            return .countdown(progress.secondsUntilStart) {
+                OTPLoc("rail.leave_in_fmt", comment: "Countdown until the rider must leave", $0)
+            }
         }
-        return progress.localizedActivityName
-            ?? OTPLoc("rail.now_walking", comment: "The rider is currently walking")
+        return SpokenText(progress.localizedActivityName
+            ?? OTPLoc("rail.now_walking", comment: "The rider is currently walking"))
     }
 
     @ViewBuilder

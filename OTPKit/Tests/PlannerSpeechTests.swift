@@ -1,0 +1,173 @@
+/*
+ * Copyright (C) Open Transit Software Foundation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import Testing
+import Foundation
+@testable import OTPKit
+
+/// The VoiceOver labels composed for the planner. The test runner's language is
+/// English, like the rest of this target's string checks.
+@Suite("Planner speech")
+struct PlannerSpeechTests {
+
+    // MARK: - Spoken durations
+
+    @Test("A duration is shown abbreviated and spoken with its units")
+    func durationHasTwoForms() {
+        let text = SpokenText.duration(240) { "About \($0)" }
+        #expect(text.shown == "About 4m")
+        #expect(text.spoken == "About 4 minutes")
+    }
+
+    @Test("A countdown never says less than a minute, in either form")
+    func countdownFloor() {
+        let text = SpokenText.countdown(10)
+        #expect(text.shown == "1m")
+        #expect(text.spoken == "1 minute")
+    }
+
+    @Test("Text without a duration reads as shown, and map keeps the forms apart")
+    func plainTextAndMap() {
+        let plain = SpokenText("Last step")
+        #expect(plain.spoken == plain.shown)
+
+        let wrapped = SpokenText.duration(3900).map { "Leave in \($0)" }
+        #expect(wrapped.shown == "Leave in 1h 5m")
+        #expect(wrapped.spoken == "Leave in 1 hour, 5 minutes")
+    }
+
+    @Test("The collapsed bar's countdowns say what they count")
+    func tipCountdowns() {
+        let leave = RailText.leaveCountdown(seconds: 60)
+        #expect(leave.shown == "1m")
+        #expect(leave.spoken == "Leave in 1 minute")
+
+        let left = RailText.timeLeft(seconds: 120)
+        #expect(left.shown == "2m")
+        #expect(left.spoken == "2 minutes left")
+    }
+
+    // MARK: - Routes
+
+    @Test("A route is spoken with its mode")
+    func routeWithMode() {
+        #expect(PlannerSpeech.route(Self.leg(mode: "BUS", routeType: .bus, route: "2")) == "Bus 2")
+    }
+
+    @Test("A leg without a route name is spoken as its mode")
+    func routeWithoutName() {
+        #expect(PlannerSpeech.route(Self.leg(mode: "BUS", routeType: .bus, route: nil)) == "Bus")
+    }
+
+    @Test("A route named after its mode reads the mode once")
+    func routeNamedForMode() {
+        let leg = Self.leg(mode: "MONORAIL", routeType: .train, route: "Seattle Monorail")
+        #expect(PlannerSpeech.route(leg) == "Seattle Monorail")
+    }
+
+    @Test("An unknown mode is spoken by its humanized name")
+    func routeUnknownMode() {
+        let leg = Self.leg(mode: "HOVERCRAFT", routeType: nil, route: "X1")
+        #expect(PlannerSpeech.route(leg) == "Hovercraft X1")
+    }
+
+    // MARK: - Chips and rows
+
+    @Test("Each chip kind reads as one phrase")
+    func legChips() {
+        #expect(PlannerSpeech.legChip(Self.leg(mode: "WALK", routeType: .nonTransit, duration: 240)) == "Walk: 4 minutes")
+        #expect(PlannerSpeech.legChip(Self.leg(mode: "BICYCLE", routeType: .nonTransit, duration: 720)) == "Bike: 12 minutes")
+        #expect(PlannerSpeech.legChip(Self.leg(mode: "BUS", routeType: .bus, route: "1")) == "Bus 1")
+        #expect(PlannerSpeech.legChip(Self.leg(mode: "HOVERCRAFT", routeType: nil, duration: 600)) == "Hovercraft: 10 minutes")
+    }
+
+    @Test("A trip result reads its length, times, then each leg in order")
+    func itineraryRow() {
+        let itinerary = Self.itinerary(legs: [
+            Self.leg(mode: "WALK", routeType: .nonTransit, duration: 240),
+            Self.leg(mode: "BUS", routeType: .bus, route: "1", duration: 780),
+            Self.leg(mode: "WALK", routeType: .nonTransit, duration: 240)
+        ])
+        let depart = Formatters.formatDateToTime(itinerary.startTime)
+        let arrive = Formatters.formatDateToTime(itinerary.endTime)
+        #expect(PlannerSpeech.itineraryRow(itinerary) ==
+                "21 minutes, Depart: \(depart), Arrive: \(arrive), Walk: 4 minutes, Bus 1, Walk: 4 minutes")
+    }
+
+    @Test("A trip with an unknown mode and an unnamed route still reads as words")
+    func itineraryRowWithGaps() {
+        let itinerary = Self.itinerary(legs: [
+            Self.leg(mode: "BUS", routeType: .bus, route: nil, duration: 660),
+            Self.leg(mode: "HOVERCRAFT", routeType: nil, duration: 600)
+        ])
+        let label = PlannerSpeech.itineraryRow(itinerary)
+        #expect(label.hasSuffix(", Bus, Hovercraft: 10 minutes"))
+        #expect(!label.contains("?"))
+    }
+
+    @Test("The error card's title and message read as one stop")
+    func errorCard() {
+        #expect(ErrorCardView.spokenText(message: "No route is available for this trip.") ==
+                "Error, No route is available for this trip.")
+    }
+
+    // MARK: - Helpers
+
+    private static let start = Date(timeIntervalSince1970: 1_766_400_000)
+
+    private static func leg(mode: String, routeType: RouteType?, route: String? = nil, duration: Int = 600) -> Leg {
+        Leg(
+            startTime: start,
+            endTime: start.addingTimeInterval(TimeInterval(duration)),
+            mode: mode,
+            routeType: routeType,
+            routeColor: nil,
+            routeTextColor: nil,
+            route: route,
+            agencyName: nil,
+            from: Place(name: "A", lon: -122.0, lat: 47.0, vertexType: "NORMAL"),
+            to: Place(name: "B", lon: -122.1, lat: 47.1, vertexType: "NORMAL"),
+            legGeometry: LegGeometry(points: "", length: 0),
+            distance: 100,
+            transitLeg: routeType.map { $0 != .nonTransit } ?? false,
+            duration: duration,
+            realTime: nil,
+            streetNames: nil,
+            pathway: nil,
+            steps: nil,
+            headsign: nil,
+            intermediateStops: nil
+        )
+    }
+
+    private static func itinerary(legs: [Leg]) -> Itinerary {
+        let duration = legs.reduce(0) { $0 + $1.duration }
+        return Itinerary(
+            duration: duration,
+            startTime: start,
+            endTime: start.addingTimeInterval(TimeInterval(duration)),
+            walkTime: 0,
+            transitTime: 0,
+            waitingTime: 0,
+            walkDistance: 0,
+            walkLimitExceeded: false,
+            elevationLost: 0,
+            elevationGained: 0,
+            transfers: 0,
+            legs: legs
+        )
+    }
+}

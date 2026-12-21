@@ -57,6 +57,22 @@ struct FormattersTests {
         #expect(normalizedSpaces(formatters.formatDistance(1500)) == "1,5 km")
     }
 
+    @Test("spokenDuration writes out the units formatTimeDuration abbreviates")
+    func spokenDurationWritesUnitsOut() {
+        let formatters = Formatters(locale: Locale(identifier: "en_US"))
+        #expect(formatters.formatTimeDuration(1260) == "21m")
+        #expect(formatters.spokenDuration(60) == "1 minute")
+        #expect(formatters.spokenDuration(1260) == "21 minutes")
+        #expect(formatters.spokenDuration(3900) == "1 hour, 5 minutes")
+    }
+
+    @Test("spokenDuration follows the locale")
+    func spokenDurationIsLocalized() {
+        let formatters = Formatters(locale: Locale(identifier: "es_ES"))
+        #expect(formatters.spokenDuration(1260) == "21 minutos")
+        #expect(formatters.spokenDuration(3900) == "1 hora y 5 minutos")
+    }
+
     @Test("formatCountdown never displays less than one minute")
     func formatCountdownFloorsAtOneMinute() {
         let formatters = Formatters(locale: Locale(identifier: "en_US"))

@@ -37,6 +37,7 @@ struct TripHeaderView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     /// The big arrival number. When the last transit leg is running late the
@@ -53,24 +54,28 @@ struct TripHeaderView: View {
                 .foregroundStyle(isLate ? status.color : Color.primary)
 
             if isLate, let delay = progress.legs.last(where: { $0.transitLeg == true })?.arrivalDelay {
-                Text(Formatters.formatDateToTime(progress.itinerary.endTime.addingTimeInterval(-Double(delay))))
+                let scheduled = Formatters.formatDateToTime(progress.itinerary.endTime.addingTimeInterval(-Double(delay)))
+                Text(scheduled)
                     .font(.body)
                     .strikethrough()
                     .foregroundStyle(.secondary)
+                    // The strikethrough is what says this time was the plan.
+                    .accessibilityLabel(OTPLoc("leg.scheduled_at",
+                                               comment: "Scheduled departure time for a transit leg", scheduled))
             }
         }
     }
 
-    private var remainingText: String {
+    private var remainingText: SpokenText {
         switch progress.phase {
         case .notStarted:
-            return Formatters.formatTimeDuration(progress.itinerary.duration)
+            return .duration(progress.itinerary.duration)
         case .arrived:
-            return OTPLoc("rail.arrived", comment: "The rider has reached the destination")
+            return SpokenText(OTPLoc("rail.arrived", comment: "The rider has reached the destination"))
         default:
-            return OTPLoc("rail.time_left_fmt",
-                          comment: "Time remaining until arrival",
-                          Formatters.formatTimeDuration(Int(progress.secondsRemaining)))
+            return .duration(Int(progress.secondsRemaining)) {
+                OTPLoc("rail.time_left_fmt", comment: "Time remaining until arrival", $0)
+            }
         }
     }
 

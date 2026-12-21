@@ -20,6 +20,7 @@ struct RouteBadge: View {
             .padding(.vertical, 4)
             .background(backgroundColor, in: RoundedRectangle(cornerRadius: 5))
             .foregroundStyle(foregroundColor)
+            .accessibilityLabel(PlannerSpeech.route(leg))
     }
 
     private var backgroundColor: Color {

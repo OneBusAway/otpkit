@@ -71,6 +71,7 @@
 
 /* Search Bar */
 "search_bar.placeholder" = "Maghanap ng mga lugar";
+"search_bar.clear" = "Burahin ang teksto";
 
 /* Trip Results */
 "trip_results.no_trips_found" = "Walang nahanap na biyahe";
@@ -80,8 +81,6 @@
 "trip_preview.arrive_label" = "Dating:";
 
 /* Option Row */
-"option_row.selected_hint" = "Napili";
-"option_row.tap_to_select_hint" = "I-tap para pumili";
 "option_row.preview_section" = "Preview";
 "option_row.fastest_trip_title" = "Pinakamabilis na Biyahe";
 "option_row.fastest_trip_desc" = "Unahin ang pinakamaikling oras ng biyahe";
@@ -188,6 +187,9 @@
 "leg.step_continue" = "Maglakad sa %1$@ nang %2$@.";
 "leg.unknown_mode" = "Hindi Kilalang Uri ng Transportasyon";
 "leg.mode_duration" = "%1$@: %2$@";
+"leg.mode_route_fmt" = "%1$@ %2$@";
+"leg.show_steps" = "Ipakita ang direksyon sa paglalakad";
+"leg.hide_steps" = "Itago ang direksyon sa paglalakad";
 
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "Aalis nang %@";
@@ -313,6 +315,8 @@
 "rail.step_of_previewing_fmt" = "Hakbang %1$d ng %2$d · preview";
 "rail.next_leg_fmt" = "%1$@ · %2$@ nang %3$@";
 "rail.last_step" = "Huling hakbang";
+"rail.previous_step" = "Nakaraang hakbang";
+"rail.next_step" = "Susunod na hakbang";
 "rail.arrive_time_fmt" = "Dating %@";
 "rail.now" = "ngayon";
 

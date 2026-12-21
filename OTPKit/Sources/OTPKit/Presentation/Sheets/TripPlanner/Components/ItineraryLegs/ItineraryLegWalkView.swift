@@ -15,7 +15,7 @@ struct ItineraryLegWalkView: View {
         HStack(spacing: 4) {
             Image(systemName: "figure.walk")
                 .font(.caption)
-            Text(Formatters.formatTimeDuration(leg.duration))
+            Text(SpokenText.duration(leg.duration))
                 .font(.caption)
         }
         .padding(.horizontal, 8)

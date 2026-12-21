@@ -45,11 +45,7 @@ struct OptionRowView: View {
         .accessibilityLabel(OTPLoc("option_row.accessibility_label",
                                    comment: "Accessibility label joining an option's title and description",
                                    title, description))
-        .accessibilityHint(isSelected ?
-            OTPLoc("option_row.selected_hint", comment: "Accessibility hint for selected option") :
-            OTPLoc("option_row.tap_to_select_hint", comment: "Accessibility hint for unselected option")
-        )
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
 

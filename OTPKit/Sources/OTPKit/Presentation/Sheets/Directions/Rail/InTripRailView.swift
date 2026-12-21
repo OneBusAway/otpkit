@@ -209,9 +209,9 @@ struct InTripRailView: View {
     private var leaveBanner: some View {
         NowCard {
             VStack(alignment: .leading, spacing: 5) {
-                Text(OTPLoc("rail.leave_in_fmt",
-                            comment: "Countdown until the rider must leave",
-                            Formatters.formatCountdown(progress.secondsUntilStart)))
+                Text(SpokenText.countdown(progress.secondsUntilStart) {
+                    OTPLoc("rail.leave_in_fmt", comment: "Countdown until the rider must leave", $0)
+                })
                     .font(.caption.weight(.semibold))
                     .textCase(.uppercase)
                     .foregroundStyle(theme.primaryColor)

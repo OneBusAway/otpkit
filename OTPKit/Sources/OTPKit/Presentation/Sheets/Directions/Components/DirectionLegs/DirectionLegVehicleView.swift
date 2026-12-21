@@ -22,6 +22,8 @@ struct DirectionLegVehicleView: View {
                         .foregroundStyle(.white)
                         .font(.caption)
                         .clipShape(RoundedRectangle(cornerRadius: 4))
+                        // A route number repeats `boardingText`; a mode symbol adds the mode.
+                        .accessibilityHidden(leg.routeShortName != nil)
                 } rightContent: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(boardingText)
@@ -47,6 +49,7 @@ struct DirectionLegVehicleView: View {
                         }
                     }
                 }
+                .accessibilityElement(children: .combine)
                 .padding(.bottom, 4)
 
                 // Alighting section
@@ -76,6 +79,7 @@ struct DirectionLegVehicleView: View {
                         }
                     }
                 }
+                .accessibilityElement(children: .combine)
             }
             Spacer()
         }

@@ -71,6 +71,7 @@
 
 /* Search Bar */
 "search_bar.placeholder" = "장소 검색";
+"search_bar.clear" = "텍스트 지우기";
 
 /* Trip Results */
 "trip_results.no_trips_found" = "경로를 찾을 수 없습니다";
@@ -80,8 +81,6 @@
 "trip_preview.arrive_label" = "도착:";
 
 /* Option Row */
-"option_row.selected_hint" = "선택됨";
-"option_row.tap_to_select_hint" = "탭하여 선택";
 "option_row.preview_section" = "미리보기";
 "option_row.fastest_trip_title" = "가장 빠른 경로";
 "option_row.fastest_trip_desc" = "이동 시간이 가장 짧은 경로 우선";
@@ -188,6 +187,9 @@
 "leg.step_continue" = "%1$@을(를) 따라 %2$@ 도보.";
 "leg.unknown_mode" = "알 수 없는 교통수단";
 "leg.mode_duration" = "%1$@: %2$@";
+"leg.mode_route_fmt" = "%1$@ %2$@";
+"leg.show_steps" = "도보 경로 보기";
+"leg.hide_steps" = "도보 경로 숨기기";
 
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "%@ 출발";
@@ -313,6 +315,8 @@
 "rail.step_of_previewing_fmt" = "%2$d단계 중 %1$d단계 · 미리보기";
 "rail.next_leg_fmt" = "%1$@ · %2$@ %3$@ 출발";
 "rail.last_step" = "마지막 단계";
+"rail.previous_step" = "이전 단계";
+"rail.next_step" = "다음 단계";
 "rail.arrive_time_fmt" = "도착 %@";
 "rail.now" = "지금";
 
