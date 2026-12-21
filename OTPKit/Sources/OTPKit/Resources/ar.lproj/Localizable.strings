@@ -326,3 +326,10 @@
 "rail.ride_bike_to_fmt" = "اركب إلى %@";
 "rail.drop_off_bike" = "أعد الدراجة";
 "rail.ride_distance_duration_fmt" = "%1$@، حوالي %2$@";
+
+/* Service alerts on a planned trip */
+"service_alerts.badge" = "تنبيه خدمة";
+"service_alerts.more_one" = "تنبيه آخر";
+"service_alerts.more_fmt" = "تنبيهات أخرى: %d";
+"service_alerts.sheet_title" = "تنبيهات الخدمة";
+"service_alerts.more_info" = "مزيد من المعلومات";

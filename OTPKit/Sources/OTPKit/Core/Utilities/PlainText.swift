@@ -1,0 +1,97 @@
+/*
+ * Copyright (C) Open Transit Software Foundation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import Foundation
+
+/// Reduces the HTML some agencies put in alert text to plain text.
+///
+/// A fixed set of text rules, not `NSAttributedString`'s HTML importer: that runs
+/// WebKit, must run on the main thread, and can load the remote resources a page
+/// names. Plain text passes through with its line breaks kept.
+enum PlainText {
+    static func from(html: String) -> String {
+        var text = html
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+
+        if text.firstMatch(of: #/<\/?[a-zA-Z][^>]*>/#) != nil {
+            text = textFromMarkup(text)
+        }
+
+        return tidied(decodingEntities(in: text))
+    }
+
+    /// Line breaks in markup come from its tags, not from the source's own newlines.
+    private static func textFromMarkup(_ html: String) -> String {
+        html
+            .replacingOccurrences(of: "\n", with: " ")
+            .replacing(#/(?is)<script\b[^>]*>.*?<\/script\s*>/#, with: "")
+            .replacing(#/(?is)<style\b[^>]*>.*?<\/style\s*>/#, with: "")
+            .replacing(#/(?s)<!--.*?-->/#, with: "")
+            .replacing(#/(?i)<br\s*\/?>/#, with: "\n")
+            .replacing(#/(?i)<li\b[^>]*>/#, with: "\n• ")
+            .replacing(#/(?i)<\/?(p|div|ul|ol|li|h[1-6]|table|tr|blockquote)\b[^>]*>/#, with: "\n")
+            .replacing(#/<\/?[a-zA-Z][^>]*>/#, with: "")
+            .replacing(#/<![^>]*>/#, with: "")
+    }
+
+    /// Decodes character references in one pass, so "&amp;lt;" stays "&lt;".
+    /// A name it does not know is left as written.
+    private static func decodingEntities(in text: String) -> String {
+        text.replacing(#/&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z]{2,8});/#) { match in
+            character(for: String(match.1)) ?? String(match.0)
+        }
+    }
+
+    private static func character(for reference: String) -> String? {
+        if reference.hasPrefix("#x") || reference.hasPrefix("#X") {
+            return printable(UInt32(reference.dropFirst(2), radix: 16))
+        }
+        if reference.hasPrefix("#") {
+            return printable(UInt32(reference.dropFirst()))
+        }
+        return namedEntities[reference]
+    }
+
+    /// The character for a numeric reference, or nil for an invalid code point or a
+    /// control character, which is then left as written.
+    private static func printable(_ value: UInt32?) -> String? {
+        guard
+            let scalar = value.flatMap(Unicode.Scalar.init),
+            scalar.properties.generalCategory != .control
+        else {
+            return nil
+        }
+        return String(scalar)
+    }
+
+    private static let namedEntities: [String: String] = [
+        "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " ",
+        "ndash": "\u{2013}", "mdash": "\u{2014}", "hellip": "\u{2026}", "bull": "\u{2022}",
+        "lsquo": "\u{2018}", "rsquo": "\u{2019}", "ldquo": "\u{201C}", "rdquo": "\u{201D}"
+    ]
+
+    /// Collapses runs of spaces, trims each line, and keeps at most one blank line in a row.
+    private static func tidied(_ text: String) -> String {
+        text
+            .replacing(#/[ \t\u{00A0}]+/#, with: " ")
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .joined(separator: "\n")
+            .replacing(#/\n{3,}/#, with: "\n\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}

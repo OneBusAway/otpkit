@@ -119,6 +119,21 @@ public struct Leg: Encodable, Hashable {
     /// Optional list of intermediate stops along this transit leg
     public let intermediateStops: [Place]?
 
+    /// Every alert OTP sent with this leg, each once. Empty when there are none.
+    /// On walk, bike and car legs this can hold street notes rather than service
+    /// alerts; show riders `serviceAlerts` instead.
+    public let alerts: [ServiceAlert]
+
+    /// The service alerts to show a rider for this leg: its alerts on a transit ride,
+    /// and none on any other leg.
+    ///
+    /// OTP's REST API puts street notes in the same `alerts` field of walk, bike and
+    /// car legs (OTP 2.5 adds one for any unpaved surface), so a walk through a park
+    /// could otherwise be marked with a service alert.
+    public var serviceAlerts: [ServiceAlert] {
+        isTransitRide ? alerts : []
+    }
+
     public init(
         startTime: Date,
         endTime: Date,
@@ -143,7 +158,8 @@ public struct Leg: Encodable, Hashable {
         departureDelay: Int? = nil,
         arrivalDelay: Int? = nil,
         rentedBike: Bool? = nil,
-        routeLongName: String? = nil
+        routeLongName: String? = nil,
+        alerts: [ServiceAlert] = []
     ) {
         self.startTime = startTime
         self.endTime = endTime
@@ -169,9 +185,11 @@ public struct Leg: Encodable, Hashable {
         self.arrivalDelay = arrivalDelay
         self.rentedBike = rentedBike
         self.routeLongName = routeLongName
+        self.alerts = alerts
     }
 
     /// Merges `Itinerary` `Leg`s that are part of the same route on the same vehicle.
+    /// The merged leg carries both legs' alerts, each once.
     /// - Parameters:
     ///   - leg1: The earlier leg
     ///   - leg2: The later leg
@@ -201,7 +219,8 @@ public struct Leg: Encodable, Hashable {
             departureDelay: leg1.departureDelay,
             arrivalDelay: leg2.arrivalDelay,
             rentedBike: leg1.rentedBike,
-            routeLongName: leg1.routeLongName
+            routeLongName: leg1.routeLongName,
+            alerts: ServiceAlert.deduplicated(leg1.alerts + leg2.alerts)
         )
     }
 

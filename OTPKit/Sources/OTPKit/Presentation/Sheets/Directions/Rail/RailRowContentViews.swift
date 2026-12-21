@@ -202,6 +202,7 @@ struct BoardRowContent: View {
 
             stopReferenceLine
             rideSummaryLine
+            RailAlertsRow(leg: leg)
         }
     }
 
@@ -232,6 +233,8 @@ struct BoardRowContent: View {
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 9))
                 .padding(.top, 5)
             }
+
+            RailAlertsRow(leg: leg)
         }
     }
 
@@ -307,6 +310,7 @@ struct RideRowContent: View {
                     .foregroundStyle(.secondary)
 
                 stopLadder
+                RailAlertsRow(leg: leg)
             }
         }
     }
@@ -332,6 +336,18 @@ struct RideRowContent: View {
                     .frame(width: 2)
             }
             .padding(.top, 5)
+        }
+    }
+}
+
+/// A transit leg's service alerts at the foot of its card, or nothing when it has none.
+struct RailAlertsRow: View {
+    let leg: Leg
+
+    var body: some View {
+        if !leg.serviceAlerts.isEmpty {
+            ServiceAlertsRow(alerts: leg.serviceAlerts)
+                .padding(.top, 5)
         }
     }
 }

@@ -15,6 +15,7 @@
  */
 
 import Foundation
+import OSLog
 
 extension Leg: Decodable {
     private enum DecodingKeys: String, CodingKey {
@@ -42,6 +43,7 @@ extension Leg: Decodable {
         case steps
         case headsign
         case intermediateStops
+        case alerts
     }
 
     public init(from decoder: Decoder) throws {
@@ -73,5 +75,13 @@ extension Leg: Decodable {
         steps = try container.decodeIfPresent([Step].self, forKey: .steps)
         headsign = try container.decodeIfPresent(String.self, forKey: .headsign)
         intermediateStops = try container.decodeIfPresent([Place].self, forKey: .intermediateStops)
+
+        // An alert the decoder can't read must not cost the rider the whole trip plan.
+        do {
+            alerts = ServiceAlert.cleaned(try container.decodeIfPresent([ServiceAlert].self, forKey: .alerts) ?? [])
+        } catch {
+            Logger.main.warning("Ignoring a leg's unreadable alerts: \(error.localizedDescription)")
+            alerts = []
+        }
     }
 }

@@ -7,11 +7,23 @@
 
 import SwiftUI
 
-/// A wrapper for the various `DirectionLeg{Type}View`s.
+/// A wrapper for the various `DirectionLeg{Type}View`s, with the leg's service
+/// alerts under it.
 struct DirectionLegView: View {
     let leg: Leg
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            legView
+
+            if !leg.serviceAlerts.isEmpty {
+                ServiceAlertsRow(alerts: leg.serviceAlerts)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var legView: some View {
         switch LegMode(otpMode: leg.mode) {
         case .walk:
             DirectionLegWalkView(leg: leg)

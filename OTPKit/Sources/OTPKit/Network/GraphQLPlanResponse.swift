@@ -28,6 +28,51 @@ struct GraphQLEnvelope<Payload: Decodable>: Decodable {
 
 struct GraphQLErrorMessage: Decodable {
     let message: String
+
+    /// Where in the answer the error happened, as field names and list indexes, or
+    /// nil when the server gives no path or one this client cannot read.
+    let path: [GraphQLPathSegment]?
+
+    /// True when the error is about one of a leg's alerts.
+    ///
+    /// The schema says an alert always has a description, but OTP 2.0 to 2.3 fail an
+    /// alert that has none: the answer still carries the plan, with that alert null
+    /// and an error whose path runs through `alerts`. Only such errors spare the plan.
+    var isAboutAlerts: Bool {
+        path?.contains(.field("alerts")) == true
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case message, path
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        message = try container.decode(String.self, forKey: .message)
+        do {
+            path = try container.decodeIfPresent([GraphQLPathSegment].self, forKey: .path)
+        } catch {
+            // An unreadable path only means the error counts as a whole-plan error, as
+            // every error did before paths were read.
+            Logger.main.warning("Reading a GraphQL error without its unreadable path: \(error.localizedDescription)")
+            path = nil
+        }
+    }
+}
+
+/// One step of a GraphQL error's path: a field name or a list index.
+enum GraphQLPathSegment: Decodable, Equatable {
+    case field(String)
+    case index(Int)
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        do {
+            self = .index(try container.decode(Int.self))
+        } catch DecodingError.typeMismatch {
+            self = .field(try container.decode(String.self))
+        }
+    }
 }
 
 struct GraphQLPlanData: Decodable {
@@ -76,8 +121,19 @@ struct GraphQLLeg: Decodable {
     let departureDelay: Int?
     let arrivalDelay: Int?
     let headsign: String?
+    /// Elements can be null: OTP 2.0 to 2.3 null an alert they fail to answer (see
+    /// `GraphQLErrorMessage.isAboutAlerts`).
+    let alerts: [GraphQLAlert?]?
     let intermediatePlaces: [GraphQLPlace]?
     let steps: [GraphQLStep]?
+}
+
+struct GraphQLAlert: Decodable {
+    let id: String?
+    let alertHeaderText: String?
+    let alertDescriptionText: String?
+    let alertUrl: String?
+    let alertSeverityLevel: String?
 }
 
 struct GraphQLRoute: Decodable {
@@ -223,7 +279,20 @@ extension GraphQLLeg {
             departureDelay: departureDelay,
             arrivalDelay: arrivalDelay,
             rentedBike: rentedBike,
-            routeLongName: route?.longName
+            routeLongName: route?.longName,
+            alerts: ServiceAlert.cleaned((alerts ?? []).compactMap { $0?.toServiceAlert() })
+        )
+    }
+}
+
+extension GraphQLAlert {
+    func toServiceAlert() -> ServiceAlert {
+        ServiceAlert(
+            wireID: id,
+            headerText: alertHeaderText,
+            descriptionText: alertDescriptionText,
+            urlString: alertUrl,
+            severityLevel: alertSeverityLevel
         )
     }
 }

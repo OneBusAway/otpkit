@@ -41,6 +41,11 @@ struct ItineraryPreviewView: View {
                         maxWidth: .infinity,
                         alignment: .leading
                     )
+
+                if let alertStyle = ServiceAlertStyle.style(for: itinerary.serviceAlerts) {
+                    ServiceAlertBadge(style: alertStyle)
+                        .padding(.top, 4)
+                }
             }
 
             goButton(itinerary: itinerary)
