@@ -74,6 +74,20 @@
 
 /* Trip Results */
 "trip_results.no_trips_found" = "لم يتم العثور على رحلات";
+"trip_results.earlier" = "رحلات أبكر";
+"trip_results.later" = "رحلات لاحقة";
+"trip_results.earlier_hint" = "يعرض الرحلات التي تغادر أبكر";
+"trip_results.later_hint" = "يعرض الرحلات التي تغادر لاحقًا";
+"trip_results.loading_earlier" = "جارٍ تحميل الرحلات الأبكر";
+"trip_results.loading_later" = "جارٍ تحميل الرحلات اللاحقة";
+"trip_results.added_earlier_one" = "تمت إضافة رحلة أبكر واحدة";
+"trip_results.added_earlier_fmt" = "عدد الرحلات الأبكر المضافة: %d";
+"trip_results.added_later_one" = "تمت إضافة رحلة لاحقة واحدة";
+"trip_results.added_later_fmt" = "عدد الرحلات اللاحقة المضافة: %d";
+"trip_results.none_earlier" = "لم يتم العثور على رحلات أبكر";
+"trip_results.none_later" = "لم يتم العثور على رحلات لاحقة";
+"trip_results.failed_earlier" = "تعذّر تحميل الرحلات الأبكر";
+"trip_results.failed_later" = "تعذّر تحميل الرحلات اللاحقة";
 
 /* Trip Preview */
 "trip_preview.depart_label" = "المغادرة:";

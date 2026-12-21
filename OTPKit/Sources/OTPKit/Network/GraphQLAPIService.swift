@@ -45,7 +45,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// Fetches a trip plan using a `TripPlanRequest`
     public func fetchPlan(_ request: TripPlanRequest) async throws -> OTPResponse {
         let urlRequest = try makeGraphQLRequest(
-            query: Self.planQuery(includingVia: request.viaPoint != nil),
+            query: Self.planQuery(includingVia: request.viaPoint != nil, includingPageCursor: request.pageCursor != nil),
             variables: Self.planVariables(for: request)
         )
 
@@ -65,7 +65,9 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
         return OTPResponse(
             requestParameters: Self.requestParameters(for: request),
             plan: plan.toPlan(),
-            error: plan.toErrorResponse()
+            error: plan.toErrorResponse(),
+            previousPageCursor: plan.previousPageCursor,
+            nextPageCursor: plan.nextPageCursor
         )
     }
 
@@ -162,6 +164,10 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             ]
         }
 
+        if let pageCursor = request.pageCursor {
+            variables["pageCursor"] = pageCursor
+        }
+
         return variables
     }
 
@@ -226,9 +232,20 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// argument (with its `PlanViaLocationInput` type) only exists on OTP 2.7+ — a
     /// document that always declared it would break every plan request, transit
     /// included, against older 2.x servers.
-    static func planQuery(includingVia: Bool) -> String { // swiftlint:disable:this function_body_length
-        let viaDeclaration = includingVia ? "\n      $via: [PlanViaLocationInput!]" : ""
-        let viaArgument = includingVia ? "\n        via: $via" : ""
+    ///
+    /// `pageCursor` is in the document only for a page after the first, so a first-page
+    /// request sends the same arguments as before. The plan's `previousPageCursor` and
+    /// `nextPageCursor` are always asked for: every 2.x server OTPKit's regions use has them.
+    static func planQuery( // swiftlint:disable:this function_body_length
+        includingVia: Bool,
+        includingPageCursor: Bool = false
+    ) -> String {
+        var declarations = includingVia ? "\n      $via: [PlanViaLocationInput!]" : ""
+        var arguments = includingVia ? "\n        via: $via" : ""
+        if includingPageCursor {
+            declarations += "\n      $pageCursor: String"
+            arguments += "\n        pageCursor: $pageCursor"
+        }
         return """
     query TripPlan(
       $from: InputCoordinates!
@@ -238,7 +255,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
       $transportModes: [TransportMode!]
       $arriveBy: Boolean
       $wheelchair: Boolean
-      $maxWalkDistance: Float\(viaDeclaration)
+      $maxWalkDistance: Float\(declarations)
     ) {
       plan(
         from: $from
@@ -248,12 +265,14 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
         transportModes: $transportModes
         arriveBy: $arriveBy
         wheelchair: $wheelchair
-        maxWalkDistance: $maxWalkDistance\(viaArgument)
+        maxWalkDistance: $maxWalkDistance\(arguments)
       ) {
         date
         from { name lon lat vertexType }
         to { name lon lat vertexType }
         routingErrors { code description }
+        previousPageCursor
+        nextPageCursor
         itineraries {
           duration
           startTime

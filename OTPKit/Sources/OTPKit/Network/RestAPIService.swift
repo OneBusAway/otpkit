@@ -47,11 +47,13 @@ public actor RestAPIService: APIService {
             arriveBy: request.arriveBy,
             maxWalkDistance: request.maxWalkDistance,
             wheelchair: request.wheelchairAccessible,
-            intermediatePlaces: request.viaPoint.map { [$0.formattedForAPI] } ?? []
+            intermediatePlaces: request.viaPoint.map { [$0.formattedForAPI] } ?? [],
+            pageCursor: request.pageCursor
         )
     }
 
-    /// Fetches a trip plan from the API
+    /// Fetches a trip plan from the API. `pageCursor` asks an OTP 2 server for the page
+    /// an earlier response's cursor points to; OTP 1 servers have no paging.
     public func fetchPlan(
         fromPlace: String,
         toPlace: String,
@@ -61,7 +63,8 @@ public actor RestAPIService: APIService {
         arriveBy: Bool,
         maxWalkDistance: Int,
         wheelchair: Bool,
-        intermediatePlaces: [String] = []
+        intermediatePlaces: [String] = [],
+        pageCursor: String? = nil
     ) async throws -> OTPResponse {
         var components = URLComponents(
             url: buildURL(endpoint: "plan"),
@@ -84,6 +87,9 @@ public actor RestAPIService: APIService {
         components.queryItems?.append(contentsOf: intermediatePlaces.map {
             .init(name: "intermediatePlaces", value: $0)
         })
+        if let pageCursor {
+            components.queryItems?.append(.init(name: "pageCursor", value: pageCursor))
+        }
 
         let request = URLRequest(url: components.url!)
 
