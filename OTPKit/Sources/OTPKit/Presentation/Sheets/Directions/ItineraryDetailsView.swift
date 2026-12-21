@@ -48,18 +48,16 @@ struct ItineraryDetailsView: View {
                         }
                         .padding(2)
                     } footer: {
-                        ZStack {
-                            Rectangle()
-                                .fill(.thinMaterial)
-
-                            Button(OTPLoc("directions.start_navigation", comment: "Starts turn-by-turn navigation")) {
-                                tripPlannerVM.handleTripStarted(itinerary)
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .padding()
+                        // At least 80 points, not exactly: at the largest text sizes the
+                        // label wraps onto a second line instead of being cut off.
+                        Button(OTPLoc("directions.start_navigation", comment: "Starts turn-by-turn navigation")) {
+                            tripPlannerVM.handleTripStarted(itinerary)
                         }
+                        .buttonStyle(.borderedProminent)
+                        .padding()
                         .frame(maxWidth: .infinity)
-                        .frame(height: 80)
+                        .frame(minHeight: 80)
+                        .background(Rectangle().fill(.thinMaterial))
                     }
                 }
             }

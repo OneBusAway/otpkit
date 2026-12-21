@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 /// What renders beneath the gutter time: nothing, the "now" marker, or a
 /// real-time status line.
@@ -16,8 +17,9 @@ enum RailGutterDetail: Equatable {
 }
 
 /// The layout system of the in-trip panel: a three-column row of
-/// time gutter · rail · content at 64 / 26 / flexible. Nothing else in the rail
-/// is positioned, which is why long strings and XXL text never break it.
+/// time gutter · rail · content at 64 / 26 / flexible, the gutter growing at the
+/// largest standard text sizes (`gutterWidth(for:)`). Nothing else in the rail is positioned, which
+/// is why long strings and XXL text never break it.
 ///
 /// Past accessibility text sizes the 64pt gutter can't hold a time without
 /// wrapping, so it moves inline above the content and the row drops to two
@@ -37,7 +39,15 @@ struct RailRowView<Content: View>: View {
 
     /// Wide enough for "10:29 PM" at subheadline without wrapping; localized
     /// times that still exceed it scale down rather than break across lines.
-    static var gutterWidth: CGFloat { 64 }
+    ///
+    /// 64 points through xLarge. From xxLarge the time no longer fit even scaled
+    /// down ("9:20..."), so there the column grows with the subheadline font. Past
+    /// xxxLarge the time moves inline and the gutter is gone.
+    static func gutterWidth(for size: DynamicTypeSize) -> CGFloat {
+        guard size >= .xxLarge else { return 64 }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+        return UIFontMetrics(forTextStyle: .subheadline).scaledValue(for: 64, compatibleWith: traits)
+    }
 
     var body: some View {
         Group {
@@ -65,7 +75,7 @@ struct RailRowView<Content: View>: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .frame(width: Self.gutterWidth, alignment: .trailing)
+            .frame(width: Self.gutterWidth(for: dynamicTypeSize), alignment: .trailing)
 
             RailMarkColumn(mark: mark, segment: segment, theme: theme)
 
@@ -81,20 +91,31 @@ struct RailRowView<Content: View>: View {
             RailMarkColumn(mark: mark, segment: segment, theme: theme)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    if let time {
-                        Text(Formatters.formatDateToTime(time))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    gutterDetailView
+                // Side by side when both fit, so a time never breaks before its "PM".
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { inlineTime }
+                    VStack(alignment: .leading, spacing: 0) { inlineTime }
                 }
                 content()
             }
+            // Keeps every text at its full height; without it AX5 cut a stop name
+            // short ("Get off at Elliott Ave W...").
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 18)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The time and the line under it in the gutter, for the layout without a gutter.
+    @ViewBuilder
+    private var inlineTime: some View {
+        if let time {
+            Text(Formatters.formatDateToTime(time))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        gutterDetailView
     }
 
     @ViewBuilder
