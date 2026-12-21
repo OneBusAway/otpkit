@@ -132,6 +132,22 @@ struct ServiceAlertViewTests {
 
     // MARK: - The row and the sheet
 
+    @Test("Given somewhere to open alerts, a tap hands them over, most serious first, instead of opening the row's own sheet")
+    func rowHandsAlertsToTheRail() throws {
+        var opened: [[ServiceAlert]] = []
+        let row = ServiceAlertsRow(alerts: [closedStop, detour], open: OpenServiceAlertsAction { opened.append($0) })
+
+        try row.inspect().find(ViewType.Button.self).tap()
+
+        #expect(opened.map { $0.map(\.id) } == [["a1", "a2"]])
+        #expect(ServiceAlertsRow(alerts: [detour]).open == nil)
+    }
+
+    @Test("Each opening of a leg's alerts is its own sheet")
+    func eachOpeningIsItsOwnSheet() {
+        #expect(OpenedServiceAlerts(alerts: [detour]).id != OpenedServiceAlerts(alerts: [detour]).id)
+    }
+
     @Test("The row names the first alert and counts the rest")
     func rowText() throws {
         let one = ServiceAlertsRow(alerts: [detour])

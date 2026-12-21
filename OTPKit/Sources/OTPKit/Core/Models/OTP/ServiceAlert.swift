@@ -45,11 +45,13 @@ public struct ServiceAlert: Codable, Hashable, Sendable {
     /// Nil when the server does not say, as on every REST server.
     public let severity: Severity?
 
+    /// An alert from text the host already has. A `url` that is not http or https
+    /// is dropped, as it is for an alert read from a server.
     public init(id: String? = nil, header: String?, details: String?, url: URL? = nil, severity: Severity? = nil) {
         self.id = id
         self.header = header
         self.details = details
-        self.url = url
+        self.url = url.flatMap(Self.webURL)
         self.severity = severity
     }
 
@@ -61,7 +63,7 @@ public struct ServiceAlert: Codable, Hashable, Sendable {
             id: wireID,
             header: Self.plainText(headerText),
             details: Self.plainText(descriptionText),
-            url: Self.webURL(urlString),
+            url: urlString.flatMap { URL(string: $0.trimmingCharacters(in: .whitespacesAndNewlines)) },
             severity: severityLevel.map { Severity(rawValue: $0) ?? .unknown }
         )
     }
@@ -139,16 +141,27 @@ public struct ServiceAlert: Codable, Hashable, Sendable {
         )
     }
 
+    /// Writes the keys `init(from:)` reads. The text is written with `&`, `<` and `>`
+    /// escaped: reading treats text as markup, so "Use <A>" written as is would read
+    /// back as "Use".
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(id, forKey: .id)
-        try container.encodeIfPresent(header, forKey: .header)
-        try container.encodeIfPresent(details, forKey: .details)
+        try container.encodeIfPresent(header.map(Self.escapingMarkup), forKey: .header)
+        try container.encodeIfPresent(details.map(Self.escapingMarkup), forKey: .details)
         try container.encodeIfPresent(url?.absoluteString, forKey: .url)
         try container.encodeIfPresent(severity?.rawValue, forKey: .severity)
     }
 
     // MARK: - Wire values
+
+    /// `&` first, so the `&` of an escape this adds is never escaped again.
+    private static func escapingMarkup(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+    }
 
     private static func plainText(_ text: String?) -> String? {
         guard let text else { return nil }
@@ -156,10 +169,8 @@ public struct ServiceAlert: Codable, Hashable, Sendable {
         return plain.isEmpty ? nil : plain
     }
 
-    private static func webURL(_ string: String?) -> URL? {
+    private static func webURL(_ url: URL) -> URL? {
         guard
-            let string,
-            let url = URL(string: string.trimmingCharacters(in: .whitespacesAndNewlines)),
             let scheme = url.scheme?.lowercased(),
             scheme == "http" || scheme == "https",
             url.host() != nil

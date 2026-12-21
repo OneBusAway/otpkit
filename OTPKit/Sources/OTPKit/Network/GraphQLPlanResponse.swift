@@ -121,9 +121,10 @@ struct GraphQLLeg: Decodable {
     let departureDelay: Int?
     let arrivalDelay: Int?
     let headsign: String?
-    /// Elements can be null: OTP 2.0 to 2.3 null an alert they fail to answer (see
-    /// `GraphQLErrorMessage.isAboutAlerts`).
-    let alerts: [GraphQLAlert?]?
+    /// Read one alert at a time, so an alert that can't be read costs only that alert,
+    /// never the plan. Elements can be null: OTP 2.0 to 2.3 null an alert they fail to
+    /// answer (see `GraphQLErrorMessage.isAboutAlerts`).
+    let alerts: LossyList<GraphQLAlert>?
     let intermediatePlaces: [GraphQLPlace]?
     let steps: [GraphQLStep]?
 }
@@ -280,7 +281,7 @@ extension GraphQLLeg {
             arrivalDelay: arrivalDelay,
             rentedBike: rentedBike,
             routeLongName: route?.longName,
-            alerts: ServiceAlert.cleaned((alerts ?? []).compactMap { $0?.toServiceAlert() })
+            alerts: ServiceAlert.cleaned((alerts?.elements ?? []).map { $0.toServiceAlert() })
         )
     }
 }

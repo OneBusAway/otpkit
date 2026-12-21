@@ -341,12 +341,15 @@ struct RideRowContent: View {
 }
 
 /// A transit leg's service alerts at the foot of its card, or nothing when it has none.
+/// Inside the rail, the rail holds the sheet; see `OpenServiceAlertsAction`.
 struct RailAlertsRow: View {
     let leg: Leg
 
+    @Environment(\.openServiceAlerts) private var openServiceAlerts
+
     var body: some View {
         if !leg.serviceAlerts.isEmpty {
-            ServiceAlertsRow(alerts: leg.serviceAlerts)
+            ServiceAlertsRow(alerts: leg.serviceAlerts, open: openServiceAlerts)
                 .padding(.top, 5)
         }
     }

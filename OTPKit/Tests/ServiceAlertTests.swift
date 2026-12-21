@@ -105,6 +105,11 @@ struct ServiceAlertTests {
     /// before the bus leg's alert: what OTP 2.0 to 2.3 send when one of a leg's alerts
     /// has no description.
     private func plan(nullAlert: Bool, errors: [[String: Any]]) throws -> Data {
+        try plan(errors: errors) { nullAlert ? [NSNull()] + $0 : $0 }
+    }
+
+    /// The Puget Sound plan with the bus leg's alerts replaced by `busAlerts(fixtureAlerts)`.
+    private func plan(errors: [[String: Any]] = [], busAlerts: ([Any]) throws -> Any) throws -> Data {
         var root = try #require(try JSONSerialization.jsonObject(
             with: Fixtures.loadData(file: "graphql_plan_alerts.json")
         ) as? [String: Any])
@@ -113,7 +118,7 @@ struct ServiceAlertTests {
         var itineraries = try #require(plan["itineraries"] as? [[String: Any]])
         var legs = try #require(itineraries[0]["legs"] as? [[String: Any]])
         let alerts = try #require(legs[1]["alerts"] as? [Any])
-        legs[1]["alerts"] = nullAlert ? [NSNull()] + alerts : alerts
+        legs[1]["alerts"] = try busAlerts(alerts)
         itineraries[0]["legs"] = legs
         plan["itineraries"] = itineraries
         data["plan"] = plan
@@ -150,6 +155,45 @@ struct ServiceAlertTests {
         await #expect(throws: OTPKitError.apiError("Boom")) {
             try await service.fetchPlan(planRequest)
         }
+    }
+
+    @Test("An alert that can't be read costs only that alert, not the leg's other alerts or the plan")
+    func unreadableGraphQLAlert() async throws {
+        let unreadable = try JSONSerialization.jsonObject(with: Data(#"{"id": "bad", "alertHeaderText": 42}"#.utf8))
+        let loader = MockDataLoader()
+        loader.mockResponse(data: try plan { [unreadable] + $0 })
+        let service = GraphQLAPIService(baseURL: URL(string: "https://otp.example.com/otp/")!, dataLoader: loader)
+
+        let legs = try #require(try await service.fetchPlan(planRequest).plan?.itineraries.first?.legs)
+        #expect(legs.map(\.mode) == ["WALK", "BUS", "WALK"])
+        #expect(legs[1].alerts.map(\.id) == ["QWxlcnQ6a2NtOjEwMTIwOA"])
+    }
+
+    @Test("Alerts that are not a list read as no alerts, and the plan still decodes", arguments: [
+        #""not a list""#,
+        #"{"id": "a1"}"#,
+        "42"
+    ])
+    func graphQLAlertsNotAList(alertsJSON: String) async throws {
+        let notAList = try JSONSerialization.jsonObject(with: Data(alertsJSON.utf8), options: .fragmentsAllowed)
+        let loader = MockDataLoader()
+        loader.mockResponse(data: try plan { _ in notAList })
+        let service = GraphQLAPIService(baseURL: URL(string: "https://otp.example.com/otp/")!, dataLoader: loader)
+
+        let legs = try #require(try await service.fetchPlan(planRequest).plan?.itineraries.first?.legs)
+        #expect(legs.map(\.mode) == ["WALK", "BUS", "WALK"])
+        #expect(legs[1].alerts.isEmpty)
+    }
+
+    @Test("A lossy list keeps every element it can read, in order, past the ones it can't")
+    func lossyList() throws {
+        func ints(_ json: String) throws -> [Int] {
+            try JSONDecoder().decode(LossyList<Int>.self, from: Data(json.utf8)).elements
+        }
+        #expect(try ints(#"[1, "two", null, 3, {"four": 4}, 5]"#) == [1, 3, 5])
+        #expect(try ints(#"["one", 2]"#) == [2])
+        #expect(try ints("[]") == [])
+        #expect(try ints(#"{"one": 1}"#) == [])
     }
 
     @Test("A severity OTP adds later reads as unknown, and a missing one stays nil")
@@ -200,11 +244,12 @@ struct ServiceAlertTests {
         #expect(!timetables.contains("&nbsp;"))
     }
 
-    @Test("A leg's unreadable alerts are dropped and the rest of the plan still decodes", arguments: [
-        #"[{"alertHeaderText": 42}]"#,
-        #""not a list""#
+    @Test("An alert that can't be read is dropped alone, and the rest of the plan still decodes", arguments: [
+        (#"[{"alertHeaderText": 42}, {"alertHeaderText": "Detour"}, {"alertHeaderText": "Stop closed"}]"#, ["Detour", "Stop closed"]),
+        (#"[{"alertHeaderText": 42}]"#, []),
+        (#""not a list""#, [])
     ])
-    func unreadableAlertsKeepThePlan(alertsJSON: String) throws {
+    func unreadableAlertsKeepThePlan(alertsJSON: String, headers: [String]) throws {
         var response = try #require(try JSONSerialization.jsonObject(
             with: Fixtures.loadData(file: "otp_response_success.json")
         ) as? [String: Any])
@@ -221,7 +266,7 @@ struct ServiceAlertTests {
 
         let decodedLegs = try #require(decoded.plan?.itineraries.first?.legs)
         #expect(decodedLegs.count == legs.count)
-        #expect(decodedLegs[0].alerts.isEmpty)
+        #expect(decodedLegs[0].alerts.map(\.header) == headers)
     }
 
     @Test("Links other than http and https are dropped")
@@ -239,6 +284,18 @@ struct ServiceAlertTests {
         #expect(url(nil) == nil)
     }
 
+    @Test("An alert a host makes keeps only an http or https link too")
+    func hostAlertsKeepOnlyWebLinks() {
+        func url(_ string: String) -> URL? {
+            ServiceAlert(header: "Header", details: nil, url: URL(string: string)).url
+        }
+        #expect(url("https://example.com/alerts/1")?.absoluteString == "https://example.com/alerts/1")
+        #expect(url("HTTP://example.com/a")?.absoluteString == "HTTP://example.com/a")
+        #expect(url("javascript:alert(1)") == nil)
+        #expect(url("tel:5551234") == nil)
+        #expect(url("https:///no-host") == nil)
+    }
+
     @Test("An alert with no text is dropped, and one with only details is titled by its first line")
     func emptyAlertsAndTitles() {
         let empty = ServiceAlert(wireID: nil, headerText: "  ", descriptionText: "<p></p>", urlString: "https://example.com", severityLevel: nil)
@@ -254,6 +311,18 @@ struct ServiceAlertTests {
     func roundTrip() throws {
         let alert = ServiceAlert(id: "a1", header: "Detour", details: "Line one\nLine two", url: URL(string: "https://example.com/a"), severity: .severe)
         #expect(try Fixtures.roundtripCodable(type: ServiceAlert.self, model: alert) == alert)
+    }
+
+    @Test("Text that looks like markup or an entity, and line breaks, read back the same")
+    func roundTripMarkupShapedText() throws {
+        let alert = ServiceAlert(
+            header: "Use <A> or <b>B</b> & not &amp; or &lt;",
+            details: "Fares < $2 > before\nLine two <br> stays\n\nAfter a gap &copy;"
+        )
+        #expect(try Fixtures.roundtripCodable(type: ServiceAlert.self, model: alert) == alert)
+
+        let written = try #require(String(data: JSONEncoder().encode(alert), encoding: .utf8))
+        #expect(written.contains("Use &lt;A&gt; or &lt;b&gt;B&lt;\\/b&gt; &amp; not &amp;amp; or &amp;lt;"))
     }
 
     // MARK: - Plain text
@@ -284,6 +353,12 @@ struct ServiceAlertTests {
     func scriptsAndStyles() {
         #expect(PlainText.from(html: "<style>p { color: red }</style><p>Detour</p><script>alert('x')</script><!-- note -->")
                 == "Detour")
+    }
+
+    @Test("A comment goes even when the text has no tags, and the text keeps its line breaks")
+    func commentInPlainText() {
+        #expect(PlainText.from(html: "Detour on 3rd Ave<!-- ops: ref 4471 -->\nUse 2nd Ave.") == "Detour on 3rd Ave\nUse 2nd Ave.")
+        #expect(PlainText.from(html: "Line one<!-- a <b>tag</b>\nin a note -->\nLine two") == "Line one\nLine two")
     }
 
     @Test("Plain text keeps its line breaks and any < that does not open a tag")

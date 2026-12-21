@@ -71,16 +71,25 @@ struct ServiceAlertsRow: View {
     /// Most serious first, so the title beside the mark is the alert the mark is for.
     let alerts: [ServiceAlert]
 
+    /// Who shows the alerts when the row is tapped. Nil means the row's own sheet,
+    /// which closes if the row goes away.
+    let open: OpenServiceAlertsAction?
+
     @State private var isShowingAlerts = false
 
-    init(alerts: [ServiceAlert]) {
+    init(alerts: [ServiceAlert], open: OpenServiceAlertsAction? = nil) {
         self.alerts = ServiceAlert.mostSeriousFirst(alerts)
+        self.open = open
     }
 
     var body: some View {
         if let style = ServiceAlertStyle.style(for: alerts), let first = alerts.first {
             Button {
-                isShowingAlerts = true
+                if let open {
+                    open(alerts)
+                } else {
+                    isShowingAlerts = true
+                }
             } label: {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
@@ -121,6 +130,43 @@ struct ServiceAlertsRow: View {
             OTPLoc("service_alerts.more_fmt", comment: "Shown under a service alert: how many other alerts the leg has", count - 1)
         }
     }
+}
+
+/// Opens a leg's alerts in a sheet held by a view that stays on screen.
+///
+/// The progress rail sets it: its rows change as the trip moves on, so a sheet a row
+/// held itself would close while the rider reads it, the moment the bus boards or the
+/// ride ends. With this, only the rider closes it.
+struct OpenServiceAlertsAction {
+    private let handler: @MainActor ([ServiceAlert]) -> Void
+
+    init(_ handler: @escaping @MainActor ([ServiceAlert]) -> Void) {
+        self.handler = handler
+    }
+
+    @MainActor
+    func callAsFunction(_ alerts: [ServiceAlert]) {
+        handler(alerts)
+    }
+}
+
+private struct OpenServiceAlertsKey: EnvironmentKey {
+    static var defaultValue: OpenServiceAlertsAction? { nil }
+}
+
+extension EnvironmentValues {
+    /// Set by the progress rail. Nil elsewhere, where each alerts row holds its own sheet.
+    var openServiceAlerts: OpenServiceAlertsAction? {
+        get { self[OpenServiceAlertsKey.self] }
+        set { self[OpenServiceAlertsKey.self] = newValue }
+    }
+}
+
+/// Alerts the rider opened, held until they close the sheet. Each opening is its own
+/// sheet, even for the same leg.
+struct OpenedServiceAlerts: Identifiable {
+    let id = UUID()
+    let alerts: [ServiceAlert]
 }
 
 /// Every alert on a leg in full, most serious first, each with a link to the

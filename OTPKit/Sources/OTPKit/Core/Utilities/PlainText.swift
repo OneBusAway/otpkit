@@ -20,12 +20,14 @@ import Foundation
 ///
 /// A fixed set of text rules, not `NSAttributedString`'s HTML importer: that runs
 /// WebKit, must run on the main thread, and can load the remote resources a page
-/// names. Plain text passes through with its line breaks kept.
+/// names. Plain text passes through with its line breaks kept. Comments are removed
+/// either way, so a note an agency left in otherwise plain text never shows.
 enum PlainText {
     static func from(html: String) -> String {
         var text = html
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
+            .replacing(#/(?s)<!--.*?-->/#, with: "")
 
         if text.firstMatch(of: #/<\/?[a-zA-Z][^>]*>/#) != nil {
             text = textFromMarkup(text)
@@ -40,7 +42,6 @@ enum PlainText {
             .replacingOccurrences(of: "\n", with: " ")
             .replacing(#/(?is)<script\b[^>]*>.*?<\/script\s*>/#, with: "")
             .replacing(#/(?is)<style\b[^>]*>.*?<\/style\s*>/#, with: "")
-            .replacing(#/(?s)<!--.*?-->/#, with: "")
             .replacing(#/(?i)<br\s*\/?>/#, with: "\n")
             .replacing(#/(?i)<li\b[^>]*>/#, with: "\n• ")
             .replacing(#/(?i)<\/?(p|div|ul|ol|li|h[1-6]|table|tr|blockquote)\b[^>]*>/#, with: "\n")
