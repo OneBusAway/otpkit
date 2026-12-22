@@ -42,7 +42,7 @@ struct WheelchairAccessTests {
         let body = try #require(loader.lastRequest?.httpBody)
         let query = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])["query"] as? String
         #expect(query?.contains("trip { wheelchairAccessible }") == true)
-        #expect(query?.components(separatedBy: "stop { gtfsId code wheelchairBoarding }").count == 3)
+        #expect(query?.components(separatedBy: "stop { gtfsId code wheelchairBoarding geometries { geoJson } }").count == 3)
     }
 
     @Test("A REST plan reports nothing, so its trips read as they always have")
@@ -110,6 +110,61 @@ struct WheelchairAccessTests {
         #expect(Self.itinerary(accessibleRide, unreportedRide).wheelchairAccess == .unknown)
         #expect(Self.itinerary(unreportedRide).wheelchairAccess == nil)
         #expect(Self.itinerary(accessibleRide, inaccessibleStop).wheelchairAccess == .notAccessible)
+    }
+
+    // MARK: - Flex rides
+
+    @Test("A flex ride's end in an area is left out of its access and gets no stop mark")
+    func flexAreaEnd() async throws {
+        let itinerary = try await Self.flexItinerary()
+        let ride = itinerary.legs[1]
+
+        // OTP sends the area like a stop: a TRANSIT place whose stop reports no access.
+        #expect(ride.to.name == "Destination (part of Flex Zone 2)")
+        #expect(ride.to.vertexType == "TRANSIT")
+        #expect(ride.to.stopId == "1:zone_2")
+        #expect(ride.to.wheelchairBoarding == .unknown)
+        #expect(ride.to.isFlexArea == true)
+        #expect(!ride.to.isStop)
+
+        #expect(ride.wheelchairAccess == .accessible)
+        #expect(itinerary.wheelchairAccess == .accessible)
+        let marks = WheelchairAccessMark.Ride(ride, wheelchairRouting: true)
+        #expect(marks.vehicle == .symbol("Vehicle: wheelchair accessible"))
+        #expect(marks.boardingStop == .symbol("Stop: wheelchair accessible"))
+        #expect(marks.alightingStop == nil)
+    }
+
+    @Test("A flex ride's fixed stop still counts")
+    func flexFixedStop() async throws {
+        let ride = try await Self.flexItinerary(boardingAccess: "NOT_POSSIBLE").legs[1]
+
+        #expect(ride.from.name == "Transfer Point for Route 30")
+        #expect(ride.from.isFlexArea == false)
+        #expect(ride.from.isStop)
+        #expect(ride.wheelchairAccess == .notAccessible)
+        #expect(WheelchairAccessMark.Ride(ride, wheelchairRouting: true).boardingStop == .line("Stop: not wheelchair accessible"))
+    }
+
+    @Test("A stop counts as a place with access to report, and a flex area doesn't")
+    func placeIsStop() {
+        #expect(Place(name: "Everett Station", lon: 0, lat: 0, vertexType: "TRANSIT", stopId: "29_2836", isFlexArea: false).isStop)
+        #expect(Place(name: "Everett Station", lon: 0, lat: 0, vertexType: "TRANSIT", stopId: "29_2836").isStop)
+        #expect(!Self.flexArea.isStop)
+        #expect(!Place(name: "Origin", lon: 0, lat: 0, vertexType: "NORMAL").isStop)
+    }
+
+    @Test("A ride between two flex areas reads by its vehicle alone, and as nothing when that's unreported")
+    func rideBetweenFlexAreas() {
+        #expect(Self.leg(trip: .notAccessible, fromArea: true, toArea: true).wheelchairAccess == .notAccessible)
+        #expect(Self.leg(fromArea: true, toArea: true).wheelchairAccess == nil)
+        let marks = WheelchairAccessMark.Ride(Self.leg(trip: .accessible, fromArea: true, toArea: true), wheelchairRouting: true)
+        #expect(marks.vehicle == .symbol("Vehicle: wheelchair accessible"))
+        #expect(marks.boardingStop == nil)
+        #expect(marks.alightingStop == nil)
+
+        // A real stop the server says nothing about still reads as unknown.
+        #expect(Self.leg(trip: .accessible, to: .accessible).wheelchairAccess == .unknown)
     }
 
     @Test("An interlined ride is only as accessible as both of its trips")
@@ -210,7 +265,9 @@ struct WheelchairAccessTests {
         mode: String = "BUS",
         trip: WheelchairAccess? = nil,
         from: WheelchairAccess? = nil,
-        to: WheelchairAccess? = nil
+        to: WheelchairAccess? = nil,
+        fromArea: Bool = false,
+        toArea: Bool = false
     ) -> Leg {
         Leg(
             startTime: Date(timeIntervalSince1970: 1_766_400_000),
@@ -221,8 +278,8 @@ struct WheelchairAccessTests {
             routeTextColor: nil,
             route: mode == "WALK" ? nil : "Swift Blue",
             agencyName: "Community Transit",
-            from: Place(name: "Everett Station", lon: -122.19, lat: 47.97, vertexType: "TRANSIT", stopCode: "2836", wheelchairBoarding: from),
-            to: Place(name: "Lynnwood City Center", lon: -122.29, lat: 47.81, vertexType: "TRANSIT", stopCode: "2764", wheelchairBoarding: to),
+            from: fromArea ? flexArea : Place(name: "Everett Station", lon: -122.19, lat: 47.97, vertexType: "TRANSIT", stopCode: "2836", wheelchairBoarding: from),
+            to: toArea ? flexArea : Place(name: "Lynnwood City Center", lon: -122.29, lat: 47.81, vertexType: "TRANSIT", stopCode: "2764", wheelchairBoarding: to),
             legGeometry: LegGeometry(points: "AA@@", length: 4),
             distance: 1000,
             transitLeg: mode != "WALK",
@@ -235,6 +292,31 @@ struct WheelchairAccessTests {
             intermediateStops: nil,
             tripWheelchairAccessible: trip
         )
+    }
+
+    /// A flex area as OTP 2 sends one: a `TRANSIT` place whose stop is the area.
+    private static let flexArea = Place(
+        name: "Destination (part of Flex Zone 2)", lon: -84.62, lat: 33.87, vertexType: "TRANSIT",
+        stopId: "1:zone_2", wheelchairBoarding: .unknown, isFlexArea: true
+    )
+
+    /// A flex ride from a fixed stop to an area, decoded through `GraphQLAPIService`. Captured
+    /// from OTP 2.10 serving OTP's own CobbLinc flex test feed, with the stop and the ride's
+    /// trips marked wheelchair accessible so the area is the only part without access to report.
+    private static func flexItinerary(boardingAccess: String? = nil) async throws -> Itinerary {
+        var json = try #require(String(data: Fixtures.loadData(file: "graphql_plan_flex.json"), encoding: .utf8))
+        if let boardingAccess {
+            let reported = #""gtfsId": "1:cujv", "code": null, "wheelchairBoarding": "POSSIBLE""#
+            #expect(json.components(separatedBy: reported).count == 3)
+            json = json.replacingOccurrences(of: reported, with: #""gtfsId": "1:cujv", "code": null, "wheelchairBoarding": "\#(boardingAccess)""#)
+        }
+        let loader = MockDataLoader(testName: "wheelchair-flex")
+        loader.mockResponse(data: Data(json.utf8))
+        let service = GraphQLAPIService(baseURL: URL(string: "https://otp.example.com/otp/")!, dataLoader: loader)
+        let itineraries = try #require(try await service.fetchPlan(TestFixtures.makeTripPlanRequest()).plan?.itineraries)
+        let itinerary = try #require(itineraries.first)
+        try #require(itinerary.legs.map(\.mode) == ["WALK", "BUS"])
+        return itinerary
     }
 
     private static func itinerary(_ legs: Leg...) -> Itinerary {

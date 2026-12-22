@@ -315,12 +315,12 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             }
             trip { wheelchairAccessible }
             from {
-              name lon lat vertexType stop { gtfsId code wheelchairBoarding }
+              name lon lat vertexType stop { gtfsId code wheelchairBoarding geometries { geoJson } }
               vehicleRentalStation { stationId }
               rentalVehicle { vehicleId }
             }
             to {
-              name lon lat vertexType stop { gtfsId code wheelchairBoarding }
+              name lon lat vertexType stop { gtfsId code wheelchairBoarding geometries { geoJson } }
               vehicleRentalStation { stationId }
               rentalVehicle { vehicleId }
             }

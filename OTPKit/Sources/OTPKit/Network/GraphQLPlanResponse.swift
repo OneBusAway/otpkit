@@ -178,6 +178,17 @@ struct GraphQLStop: Decodable {
     let gtfsId: String?
     let code: String?
     let wheelchairBoarding: WheelchairAccess?
+    let geometries: GraphQLStopGeometries?
+}
+
+/// A stop's shape. OTP sends a `Point` for a stop, and an area's polygon or a group's
+/// collection of shapes for a flex location; only the GeoJSON `type` is read.
+struct GraphQLStopGeometries: Decodable {
+    let geoJson: GeoJSON?
+
+    struct GeoJSON: Decodable {
+        let type: String
+    }
 }
 
 struct GraphQLVehicleRentalStationRef: Decodable {
@@ -331,6 +342,7 @@ extension GraphQLPlace {
             stopCode: stop?.code,
             bikeShareId: vehicleRentalStation?.stationId ?? rentalVehicle?.vehicleId,
             wheelchairBoarding: stop?.wheelchairBoarding,
+            isFlexArea: stop?.geometries?.geoJson.map { $0.type != "Point" },
             arrival: arrivalTime,
             departure: departureTime
         )

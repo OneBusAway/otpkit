@@ -44,6 +44,12 @@ public struct Place: Codable, Hashable {
     /// Nil when the place isn't a stop or the server doesn't say; OTP's REST API never does.
     public let wheelchairBoarding: WheelchairAccess?
 
+    /// True when this place is a flex area, where a flex ride picks a rider up or drops them off
+    /// anywhere inside, and not a single stop. OTP 2 sends that end of a flex ride as a
+    /// `TRANSIT` place whose stop is the area, and only the stop's geometry tells them apart.
+    /// Nil when the server doesn't say; OTP's REST API never does.
+    let isFlexArea: Bool?
+
     /// When the vehicle reaches this stop. Set on a transit leg's intermediate stops,
     /// and on REST endpoints too; nil when the server doesn't send it.
     let arrival: Date?
@@ -61,19 +67,21 @@ public struct Place: Codable, Hashable {
                 bikeShareId: String? = nil,
                 wheelchairBoarding: WheelchairAccess? = nil) {
         self.init(name: name, lon: lon, lat: lat, vertexType: vertexType, stopId: stopId, stopCode: stopCode,
-                  bikeShareId: bikeShareId, wheelchairBoarding: wheelchairBoarding, arrival: nil, departure: nil)
+                  bikeShareId: bikeShareId, wheelchairBoarding: wheelchairBoarding, isFlexArea: nil,
+                  arrival: nil, departure: nil)
     }
 
     init(name: String,
          lon: Double,
          lat: Double,
          vertexType: String,
-         stopId: String?,
-         stopCode: String?,
-         bikeShareId: String?,
-         wheelchairBoarding: WheelchairAccess?,
-         arrival: Date?,
-         departure: Date?) {
+         stopId: String? = nil,
+         stopCode: String? = nil,
+         bikeShareId: String? = nil,
+         wheelchairBoarding: WheelchairAccess? = nil,
+         isFlexArea: Bool?,
+         arrival: Date? = nil,
+         departure: Date? = nil) {
         self.name = name
         self.lon = lon
         self.lat = lat
@@ -82,6 +90,7 @@ public struct Place: Codable, Hashable {
         self.stopCode = stopCode
         self.bikeShareId = bikeShareId
         self.wheelchairBoarding = wheelchairBoarding
+        self.isFlexArea = isFlexArea
         self.arrival = arrival
         self.departure = departure
     }
@@ -89,6 +98,16 @@ public struct Place: Codable, Hashable {
     /// This place with its arrival and departure times replaced.
     func withTimes(arrival: Date?, departure: Date?) -> Place {
         Place(name: name, lon: lon, lat: lat, vertexType: vertexType, stopId: stopId, stopCode: stopCode,
-              bikeShareId: bikeShareId, wheelchairBoarding: wheelchairBoarding, arrival: arrival, departure: departure)
+              bikeShareId: bikeShareId, wheelchairBoarding: wheelchairBoarding, isFlexArea: isFlexArea,
+              arrival: arrival, departure: departure)
+    }
+}
+
+extension Place {
+    /// True when this place is a single transit stop, the only kind of place with a
+    /// `wheelchairBoarding` to report. A flex ride can pick a rider up or drop them off
+    /// anywhere in an area, and that end isn't a stop even though OTP sends it with one.
+    var isStop: Bool {
+        isFlexArea != true && (stopId != nil || vertexType == "TRANSIT")
     }
 }
