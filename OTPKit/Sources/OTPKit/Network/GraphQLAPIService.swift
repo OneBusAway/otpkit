@@ -54,8 +54,13 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
         let data = try await dataLoader.validatedData(for: urlRequest)
         let envelope = try JSONDecoder.otpDecoder().decode(GraphQLEnvelope<GraphQLPlanData>.self, from: data)
 
-        if let firstError = envelope.errors?.first {
-            throw OTPKitError.apiError(firstError.message)
+        // An error about a leg's alert costs only that alert; any other error fails the plan.
+        let errors = envelope.errors ?? []
+        if let planError = errors.first(where: { !$0.isAboutAlerts }) {
+            throw OTPKitError.apiError(planError.message)
+        }
+        for alertError in errors {
+            Logger.main.warning("Ignoring an alert the server could not answer: \(alertError.message)")
         }
 
         guard let plan = envelope.data?.plan else {
@@ -231,6 +236,10 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// The GTFS GraphQL API `plan` query. Requests only the fields OTPKit's models consume,
     /// mirroring what the OTP 1.x REST API returns.
     ///
+    /// A leg's `alerts` asks only for fields every OTP 2.x server checked has (Puget
+    /// Sound, Huntsville, Boston): Huntsville has no `alertId`, and the effective dates
+    /// are deprecated. A field one server lacks would fail the whole query there.
+    ///
     /// The `via` argument only exists in the query document when the request actually
     /// carries a via point: GraphQL validates documents statically, and `plan`'s `via`
     /// argument (with its `PlanViaLocationInput` type) only exists on OTP 2.7+ — a
@@ -324,6 +333,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             departureDelay
             arrivalDelay
             headsign
+            alerts { id alertHeaderText alertDescriptionText alertUrl alertSeverityLevel }
             intermediatePlaces { name lon lat vertexType stop { gtfsId code } }
             steps { distance streetName relativeDirection lon lat }
           }

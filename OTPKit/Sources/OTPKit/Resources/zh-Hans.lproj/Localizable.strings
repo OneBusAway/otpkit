@@ -335,3 +335,10 @@
 "rail.ride_bike_to_fmt" = "骑行前往%@";
 "rail.drop_off_bike" = "归还单车";
 "rail.ride_distance_duration_fmt" = "%1$@，约%2$@";
+
+/* Service alerts on a planned trip */
+"service_alerts.badge" = "服务提醒";
+"service_alerts.more_one" = "还有 1 条提醒";
+"service_alerts.more_fmt" = "还有 %d 条提醒";
+"service_alerts.sheet_title" = "服务提醒";
+"service_alerts.more_info" = "更多信息";

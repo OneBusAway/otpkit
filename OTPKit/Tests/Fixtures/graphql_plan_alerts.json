@@ -1,0 +1,208 @@
+{
+  "data": {
+    "plan": {
+      "date": 1797895800000,
+      "from": {
+        "name": "Origin",
+        "lon": -122.3381,
+        "lat": 47.6105,
+        "vertexType": "NORMAL"
+      },
+      "to": {
+        "name": "Destination",
+        "lon": -122.357,
+        "lat": 47.637,
+        "vertexType": "NORMAL"
+      },
+      "routingErrors": [],
+      "itineraries": [
+        {
+          "duration": 1351,
+          "startTime": 1797895940000,
+          "endTime": 1797897291000,
+          "walkTime": 151,
+          "waitingTime": 0,
+          "walkDistance": 163.3,
+          "elevationLost": 0.0,
+          "elevationGained": 0.0,
+          "numberOfTransfers": 0,
+          "legs": [
+            {
+              "startTime": 1797895940000,
+              "endTime": 1797896040000,
+              "mode": "WALK",
+              "route": null,
+              "from": {
+                "name": "Origin",
+                "lon": -122.3381,
+                "lat": 47.6105,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "3rd Ave & Pike St",
+                "lon": -122.337585,
+                "lat": 47.609642,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:575",
+                  "code": "575"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "c|qaHfeuiVh@g@bAaABBHIJK?CPO@D",
+                "length": 9
+              },
+              "distance": 103.33,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 100.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "alerts": [],
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 73.2,
+                  "streetName": "3rd Avenue",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.3382706,
+                  "lat": 47.610427
+                }
+              ]
+            },
+            {
+              "startTime": 1797896040000,
+              "endTime": 1797897240000,
+              "mode": "BUS",
+              "route": {
+                "shortName": "13",
+                "longName": null,
+                "type": 3,
+                "color": "FDB71A",
+                "textColor": "000000",
+                "agency": {
+                  "name": "Metro Transit"
+                }
+              },
+              "from": {
+                "name": "3rd Ave & Pike St",
+                "lon": -122.337585,
+                "lat": 47.609642,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:575",
+                  "code": "575"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Queen Anne Ave N & Crockett St",
+                "lon": -122.356834,
+                "lat": 47.6374779,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:4490",
+                  "code": "4490"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "_wqaHlauiV]XwChCm@j@kCbCIFGFGHKPKTOVKRO`@aB`DkBvDk@jAyCdGeBhDs@xAiAtBkAbCCFEJgBnDoBxD_AlBm@jAmBzDmBxDMb@k@hAIPAD?dF?@?p@@xA?d@@bCAdC?pBCDGBIDO?aAAE?E?MCG?cB?iF?iFCiE?_@?cGC_@?mC?CbGq@?yB?}C?O?{BAq@?q@?_@?Q?OAMCOAS?[?kBCk@?U?kBAkDAe@?K?w@?[?K?I@G@EBGDEBEHKVCBCDEBC@E@MBS?w@?aC@{@?uDAqFCqFA}@?",
+                "length": 104
+              },
+              "distance": 3950.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 1200.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": "Seattle Pacific University Seattle Center W",
+              "alerts": [
+                {
+                  "id": "QWxlcnQ6a2NtOjEwMTIwOA",
+                  "alertHeaderText": "Central Seattle - Route 13 is not serving stops north of W Mercer St to Seattle Pacific University due to road conditions. See Routes 1, 3 or 4.",
+                  "alertDescriptionText": "Affected stops:\r\nStop #2690 1st Ave N & Mercer St (NB)\r\nStop #2710 Queen Anne Ave N & Aloha St (NB)",
+                  "alertUrl": "https://kingcounty.gov/en/dept/metro/routes-and-service/schedules-and-maps/013.html#route-map",
+                  "alertSeverityLevel": "SEVERE"
+                }
+              ],
+              "intermediatePlaces": [
+                {
+                  "name": "3rd Ave & Virginia St",
+                  "lon": -122.341743,
+                  "lat": 47.6129951,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "kcm:600",
+                    "code": "600"
+                  }
+                }
+              ],
+              "steps": []
+            },
+            {
+              "startTime": 1797897240000,
+              "endTime": 1797897291000,
+              "mode": "WALK",
+              "route": null,
+              "from": {
+                "name": "Queen Anne Ave N & Crockett St",
+                "lon": -122.356834,
+                "lat": 47.6374779,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:4490",
+                  "code": "4490"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Destination",
+                "lon": -122.357,
+                "lat": 47.637,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "eewaHfyxiV?Af@?@?@D???NN?J?V?",
+                "length": 10
+              },
+              "distance": 59.97,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 51.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "alerts": [],
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 59.98,
+                  "streetName": "Queen Anne Avenue North",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.3568256,
+                  "lat": 47.6374778
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

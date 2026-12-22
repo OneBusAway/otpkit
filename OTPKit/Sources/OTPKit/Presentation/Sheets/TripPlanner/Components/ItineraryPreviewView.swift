@@ -43,6 +43,11 @@ struct ItineraryPreviewView: View {
                         alignment: .leading
                     )
 
+                if let alertStyle = ServiceAlertStyle.style(for: itinerary.serviceAlerts) {
+                    ServiceAlertBadge(style: alertStyle)
+                        .padding(.top, 4)
+                }
+
                 if let text = WheelchairAccessMark.tripLine(for: itinerary.wheelchairAccess, wheelchairRouting: wheelchairRouting) {
                     WheelchairAccessLine(text: text)
                         .font(.subheadline)

@@ -1,0 +1,274 @@
+{
+  "requestParameters": {
+    "fromPlace": "-34.9210,138.5960",
+    "toPlace": "-34.9290,138.6010",
+    "time": "10:00am",
+    "date": "12-21-2026",
+    "mode": "TRANSIT,WALK",
+    "arriveBy": "false",
+    "maxWalkDistance": "1609",
+    "wheelchair": "false",
+    "showIntermediateStops": "true"
+  },
+  "plan": {
+    "date": 1797809400000,
+    "from": {
+      "name": "Origin",
+      "lon": 138.596,
+      "lat": -34.921,
+      "vertexType": "NORMAL"
+    },
+    "to": {
+      "name": "Destination",
+      "lon": 138.601,
+      "lat": -34.929,
+      "vertexType": "NORMAL"
+    },
+    "itineraries": [
+      {
+        "duration": 1051,
+        "startTime": 1797809400000,
+        "endTime": 1797810451000,
+        "walkTime": 1051,
+        "transitTime": 0,
+        "waitingTime": 0,
+        "walkDistance": 1245.41,
+        "walkLimitExceeded": false,
+        "elevationLost": 0.0,
+        "elevationGained": 0.0,
+        "transfers": 0,
+        "legs": [
+          {
+            "startTime": 1797809400000,
+            "endTime": 1797810451000,
+            "departureDelay": 0,
+            "arrivalDelay": 0,
+            "realTime": false,
+            "distance": 1245.41,
+            "pathway": false,
+            "mode": "WALK",
+            "transitLeg": false,
+            "route": "",
+            "from": {
+              "name": "Origin",
+              "lon": 138.596,
+              "lat": -34.921,
+              "vertexType": "NORMAL",
+              "departure": 1797809400000
+            },
+            "to": {
+              "name": "Destination",
+              "lon": 138.601,
+              "lat": -34.929,
+              "vertexType": "NORMAL",
+              "arrival": 1797810451000
+            },
+            "legGeometry": {
+              "points": "doctE}o|lYAWLQNAHAB?@A?A@A@?B??@@BDAF?N?TAAI?MJ?CgA?]AM?M?Il@C@A`@q@n@Ch@C`CGJ?AU?WEsAA}@CaAAo@CaA?AA[?I?MAKPAJAn@Cd@AZA??v@Cl@EH?LARAH?^At@Eh@C@?b@AF?`AELAN?tBGp@AhAGF?FADAFCJEJGf@_@d@_@h@_@RMRIPGLC\\CRAXAPA?Ur@E",
+              "length": 87
+            },
+            "steps": [
+              {
+                "distance": 87.78,
+                "relativeDirection": "DEPART",
+                "streetName": "open area",
+                "absoluteDirection": "EAST",
+                "stayOn": false,
+                "area": false,
+                "bogusName": true,
+                "lon": 138.5959989,
+                "lat": -34.9209823,
+                "elevation": ""
+              }
+            ],
+            "duration": 1051.0,
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "duration": 786,
+        "startTime": 1797809496000,
+        "endTime": 1797810282000,
+        "walkTime": 560,
+        "transitTime": 226,
+        "waitingTime": 0,
+        "walkDistance": 638.37,
+        "walkLimitExceeded": false,
+        "elevationLost": 0.0,
+        "elevationGained": 0.0,
+        "transfers": 0,
+        "legs": [
+          {
+            "startTime": 1797809496000,
+            "endTime": 1797809894000,
+            "departureDelay": 0,
+            "arrivalDelay": 0,
+            "realTime": false,
+            "distance": 442.13,
+            "pathway": false,
+            "mode": "WALK",
+            "transitLeg": false,
+            "route": "",
+            "from": {
+              "name": "Origin",
+              "lon": 138.596,
+              "lat": -34.921,
+              "vertexType": "NORMAL",
+              "departure": 1797809496000
+            },
+            "to": {
+              "name": "Stop A3 King William Rd - East side",
+              "lon": 138.5995226,
+              "lat": -34.9209383,
+              "stopId": "1:6445",
+              "stopCode": "16276",
+              "vertexType": "TRANSIT",
+              "departure": 1797809894000,
+              "arrival": 1797809894000
+            },
+            "legGeometry": {
+              "points": "doctE}o|lYAWLQNAHAB?@A?A@A@?B??@@BDAF?N?TAAI?MJ?CgA?]AM?M?I?GEmB?E?K?QAIMeGAW?M?G?C?KAQA?a@@O?i@B?F",
+              "length": 43
+            },
+            "steps": [
+              {
+                "distance": 87.78,
+                "relativeDirection": "DEPART",
+                "streetName": "open area",
+                "absoluteDirection": "EAST",
+                "stayOn": false,
+                "area": false,
+                "bogusName": true,
+                "lon": 138.5959989,
+                "lat": -34.9209823,
+                "elevation": ""
+              }
+            ],
+            "duration": 398.0,
+            "rentedBike": false
+          },
+          {
+            "startTime": 1797809894000,
+            "endTime": 1797810120000,
+            "departureDelay": 0,
+            "arrivalDelay": 0,
+            "realTime": false,
+            "distance": 740.81,
+            "pathway": false,
+            "mode": "BUS",
+            "transitLeg": true,
+            "route": "Port Adelaide Interchange to City",
+            "agencyName": "Adelaide Metro (Torrens Transit)",
+            "routeColor": "990000",
+            "routeType": 3,
+            "routeTextColor": "ffffff",
+            "headsign": "City",
+            "from": {
+              "name": "Stop A3 King William Rd - East side",
+              "lon": 138.5995226,
+              "lat": -34.9209383,
+              "stopId": "1:6445",
+              "stopCode": "16276",
+              "vertexType": "TRANSIT",
+              "departure": 1797809894000,
+              "arrival": 1797809894000
+            },
+            "to": {
+              "name": "Stop F1 King William St - North East side",
+              "lon": 138.6002814,
+              "lat": -34.9274717,
+              "stopId": "1:3531",
+              "stopCode": "13418",
+              "vertexType": "TRANSIT",
+              "departure": 1797810120000,
+              "arrival": 1797810120000
+            },
+            "intermediateStops": [
+              {
+                "name": "Stop D1 King William St - East side",
+                "lon": 138.599826,
+                "lat": -34.924813,
+                "stopId": "1:3487",
+                "stopCode": "13374",
+                "vertexType": "TRANSIT",
+                "departure": 1797810000000,
+                "arrival": 1797810000000
+              }
+            ],
+            "legGeometry": {
+              "points": "znctEqe}lYvFQ`Ng@l@C??R?|J[??|@CPGx@u@",
+              "length": 11
+            },
+            "steps": [],
+            "alerts": [
+              {
+                "alertHeaderText": "Stop closure - Stop Z2 King William Road - From Friday 31 October",
+                "alertDescriptionText": "<div id=\"component_1552490\"><p>Due to building works, Stop Z2 King William Road will be closed from first service Friday 31 October until further notice.</p><p>Bus services will use Stop Y2 King William Street as an alternative stop.</p></div>",
+                "alertUrl": "https://www.adelaidemetro.com.au/service-disruptions/stop-closure-stop-z2-king-william-road-from-friday-31-october",
+                "effectiveStartDate": 1761845400000
+              },
+              {
+                "alertHeaderText": "Summer Holiday Bus Timetables",
+                "alertDescriptionText": "<div id=\"component_1670605\"><div id=\"component_1670605\"><div id=\"component_1670605\"><div id=\"component_1670605\"><div id=\"component_1670605\"><div><p>To provide faster journeys during the summer school holidays, selected bus services will have temporarily updated departure and arrival times, including at certain stops along the route. From Monday 14 December 2026 to Monday 25 January 2027, 55 bus routes that start or finish in the city during peak periods will run on an altered summer timetable.</p></div><div><p>This annual temporary timetable change helps passengers make the most of the reduced traffic during the summer school holidays as some peak bus routes run to a more efficient schedule.</p></div><div><p><strong>Passenger impacts:</strong></p></div><div><p>To city:&nbsp;<br>Passengers can expect some peak hour services to arrive at their destination earlier than normal due to less traffic on the road.</p></div></div></div></div></div></div>",
+                "alertUrl": "https://www.adelaidemetro.com.au/service-disruptions/other-summer-holiday-bus-timetables"
+              }
+            ],
+            "routeShortName": "254X",
+            "routeLongName": "Port Adelaide Interchange to City",
+            "duration": 226.0
+          },
+          {
+            "startTime": 1797810120000,
+            "endTime": 1797810282000,
+            "departureDelay": 0,
+            "arrivalDelay": 0,
+            "realTime": false,
+            "distance": 196.24,
+            "pathway": false,
+            "mode": "WALK",
+            "transitLeg": false,
+            "route": "",
+            "from": {
+              "name": "Stop F1 King William St - North East side",
+              "lon": 138.6002814,
+              "lat": -34.9274717,
+              "stopId": "1:3531",
+              "stopCode": "13418",
+              "vertexType": "TRANSIT",
+              "departure": 1797810120000,
+              "arrival": 1797810120000
+            },
+            "to": {
+              "name": "Destination",
+              "lon": 138.601,
+              "lat": -34.929,
+              "vertexType": "NORMAL",
+              "arrival": 1797810282000
+            },
+            "legGeometry": {
+              "points": "vwdtEwj}lYAC`@Wx@k@?I?U`BIRAZAP?r@E",
+              "length": 11
+            },
+            "steps": [
+              {
+                "distance": 64.61,
+                "relativeDirection": "DEPART",
+                "streetName": "sidewalk",
+                "absoluteDirection": "SOUTHEAST",
+                "stayOn": false,
+                "area": false,
+                "bogusName": true,
+                "lon": 138.600304,
+                "lat": -34.9274605,
+                "elevation": ""
+              }
+            ],
+            "duration": 162.0,
+            "rentedBike": false
+          }
+        ]
+      }
+    ]
+  }
+}

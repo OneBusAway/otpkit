@@ -336,3 +336,10 @@
 "rail.ride_bike_to_fmt" = "騎行前往%@";
 "rail.drop_off_bike" = "歸還單車";
 "rail.ride_distance_duration_fmt" = "%1$@，約%2$@";
+
+/* Service alerts on a planned trip */
+"service_alerts.badge" = "服務提醒";
+"service_alerts.more_one" = "還有 1 則提醒";
+"service_alerts.more_fmt" = "還有 %d 則提醒";
+"service_alerts.sheet_title" = "服務提醒";
+"service_alerts.more_info" = "更多資訊";
