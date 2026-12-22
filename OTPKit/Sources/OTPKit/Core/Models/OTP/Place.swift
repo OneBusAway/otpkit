@@ -44,6 +44,13 @@ public struct Place: Codable, Hashable {
     /// Nil when the place isn't a stop or the server doesn't say; OTP's REST API never does.
     public let wheelchairBoarding: WheelchairAccess?
 
+    /// When the vehicle reaches this stop. Set on a transit leg's intermediate stops,
+    /// and on REST endpoints too; nil when the server doesn't send it.
+    let arrival: Date?
+
+    /// When the vehicle leaves this stop. Same sources as `arrival`.
+    let departure: Date?
+
     /// Custom initializer for creating Place instances
     public init(name: String,
                 lon: Double,
@@ -53,6 +60,20 @@ public struct Place: Codable, Hashable {
                 stopCode: String? = nil,
                 bikeShareId: String? = nil,
                 wheelchairBoarding: WheelchairAccess? = nil) {
+        self.init(name: name, lon: lon, lat: lat, vertexType: vertexType, stopId: stopId, stopCode: stopCode,
+                  bikeShareId: bikeShareId, wheelchairBoarding: wheelchairBoarding, arrival: nil, departure: nil)
+    }
+
+    init(name: String,
+         lon: Double,
+         lat: Double,
+         vertexType: String,
+         stopId: String?,
+         stopCode: String?,
+         bikeShareId: String?,
+         wheelchairBoarding: WheelchairAccess?,
+         arrival: Date?,
+         departure: Date?) {
         self.name = name
         self.lon = lon
         self.lat = lat
@@ -61,5 +82,13 @@ public struct Place: Codable, Hashable {
         self.stopCode = stopCode
         self.bikeShareId = bikeShareId
         self.wheelchairBoarding = wheelchairBoarding
+        self.arrival = arrival
+        self.departure = departure
+    }
+
+    /// This place with its arrival and departure times replaced.
+    func withTimes(arrival: Date?, departure: Date?) -> Place {
+        Place(name: name, lon: lon, lat: lat, vertexType: vertexType, stopId: stopId, stopCode: stopCode,
+              bikeShareId: bikeShareId, wheelchairBoarding: wheelchairBoarding, arrival: arrival, departure: departure)
     }
 }

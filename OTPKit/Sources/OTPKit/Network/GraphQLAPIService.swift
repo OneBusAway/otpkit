@@ -324,7 +324,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             departureDelay
             arrivalDelay
             headsign
-            intermediatePlaces { name lon lat vertexType stop { gtfsId code } }
+            intermediatePlaces { name lon lat vertexType arrivalTime departureTime stop { gtfsId code } }
             steps { distance streetName relativeDirection lon lat }
           }
         }

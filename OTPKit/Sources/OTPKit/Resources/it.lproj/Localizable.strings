@@ -182,6 +182,7 @@
 "leg.stop_id" = "ID fermata: %@";
 "leg.scheduled_at" = "Previsto alle %@";
 "leg.arrives_at" = "Arriva alle %@";
+"leg.ride_stops_fmt" = "Percorri %@";
 "leg.walk_to" = "Cammina fino a %@";
 "leg.walk_distance_duration" = "%1$@, circa %2$@";
 "leg.step_turn" = "%1$@ su %2$@, cammina per %3$@.";

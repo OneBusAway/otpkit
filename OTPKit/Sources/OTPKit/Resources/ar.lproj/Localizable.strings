@@ -182,6 +182,7 @@
 "leg.stop_id" = "معرّف المحطة: %@";
 "leg.scheduled_at" = "المُجدول في %@";
 "leg.arrives_at" = "يصل في %@";
+"leg.ride_stops_fmt" = "اركب %@";
 "leg.walk_to" = "امشِ إلى %@";
 "leg.walk_distance_duration" = "%1$@، حوالي %2$@";
 "leg.step_turn" = "%1$@ إلى %2$@، امشِ %3$@.";

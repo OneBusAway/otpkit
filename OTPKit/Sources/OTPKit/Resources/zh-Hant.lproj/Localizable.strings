@@ -182,6 +182,7 @@
 "leg.stop_id" = "站點編號：%@";
 "leg.scheduled_at" = "預計 %@ 發車";
 "leg.arrives_at" = "%@ 抵達";
+"leg.ride_stops_fmt" = "搭乘 %@";
 "leg.walk_to" = "步行至 %@";
 "leg.walk_distance_duration" = "%1$@，約 %2$@";
 "leg.step_turn" = "%1$@ 進入 %2$@，步行 %3$@。";

@@ -182,6 +182,7 @@
 "leg.stop_id" = "Mã trạm: %@";
 "leg.scheduled_at" = "Theo lịch lúc %@";
 "leg.arrives_at" = "Đến lúc %@";
+"leg.ride_stops_fmt" = "Đi %@";
 "leg.walk_to" = "Đi bộ đến %@";
 "leg.walk_distance_duration" = "%1$@, khoảng %2$@";
 "leg.step_turn" = "%1$@ vào %2$@, đi bộ %3$@.";

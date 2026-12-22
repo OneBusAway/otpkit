@@ -181,6 +181,7 @@
 "leg.stop_id" = "站点编号：%@";
 "leg.scheduled_at" = "预计 %@ 发车";
 "leg.arrives_at" = "%@ 到达";
+"leg.ride_stops_fmt" = "乘车 %@";
 "leg.walk_to" = "步行至 %@";
 "leg.walk_distance_duration" = "%1$@，约 %2$@";
 "leg.step_turn" = "%1$@ 进入 %2$@，步行 %3$@。";

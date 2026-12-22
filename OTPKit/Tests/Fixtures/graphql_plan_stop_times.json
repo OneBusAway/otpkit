@@ -1,0 +1,115 @@
+{
+  "data": {
+    "plan": {
+      "date": 1797973860000,
+      "from": {"name": "Origin", "lon": -122.3125, "lat": 47.6235, "vertexType": "NORMAL"},
+      "to": {"name": "Destination", "lon": -122.3422, "lat": 47.6097, "vertexType": "NORMAL"},
+      "routingErrors": [],
+      "itineraries": [
+        {
+          "duration": 1363,
+          "startTime": 1797974355000,
+          "endTime": 1797975718000,
+          "walkTime": 466,
+          "waitingTime": 0,
+          "walkDistance": 468.03999999999996,
+          "elevationLost": 0.0,
+          "elevationGained": 0.0,
+          "numberOfTransfers": 0,
+          "legs": [
+            {
+              "startTime": 1797974355000,
+              "endTime": 1797974463000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {"name": "Origin", "lon": -122.3125, "lat": 47.6235, "vertexType": "NORMAL", "stop": null, "vehicleRentalStation": null, "rentalVehicle": null},
+              "to": {"name": "15th Ave E & E Republican St", "lon": -122.312737, "lat": 47.6228943, "vertexType": "TRANSIT", "stop": {"gtfsId": "kcm:11430", "code": "11430", "wheelchairBoarding": "POSSIBLE"}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "legGeometry": {"points": "{mtaHldpiVJ?P???BA?D?J?R?D^?@@@@?DB?DAF?@?@??C@C@?X??C", "length": 23},
+              "distance": 88.01,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 108.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": []
+            },
+            {
+              "startTime": 1797974463000,
+              "endTime": 1797975120000,
+              "mode": "BUS",
+              "route": {"shortName": "10", "longName": null, "type": 3, "color": "FDB71A", "textColor": "000000", "agency": {"name": "Metro Transit"}},
+              "trip": {"wheelchairAccessible": "POSSIBLE"},
+              "from": {"name": "15th Ave E & E Republican St", "lon": -122.312737, "lat": 47.6228943, "vertexType": "TRANSIT", "stop": {"gtfsId": "kcm:11430", "code": "11430", "wheelchairBoarding": "POSSIBLE"}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "to": {"name": "Pine St & 9th Ave", "lon": -122.332603, "lat": 47.6133766, "vertexType": "TRANSIT", "stop": {"gtfsId": "kcm:1085", "code": "1085", "wheelchairBoarding": "POSSIBLE"}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "legGeometry": {"points": "ajtaH|dpiV`DBZ?`DB`BH\\?hB@z@?bF@j@BdC?jF@hF??`B?bE@fG?dA@zD@fG@dG?lB@zC?Z?hB?B@~BA`G@pE@`C?nA?dC?zBCzA?|BPn@j@nBl@lBBHNd@Pj@HTDL`@pAr@|Bn@lBl@lBh@dB", "length": 47},
+              "distance": 2390.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 657.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": "Downtown Seattle",
+              "intermediatePlaces": [
+                {"name": "15th Ave E & E Thomas St", "lon": -122.312805, "lat": 47.6206436, "vertexType": "TRANSIT", "arrivalTime": 1797974520000, "departureTime": 1797974520000, "stop": {"gtfsId": "kcm:11566", "code": "11566"}},
+                {"name": "15th Ave & E Denny Way", "lon": -122.312851, "lat": 47.6183014, "vertexType": "TRANSIT", "arrivalTime": 1797974595000, "departureTime": 1797974595000, "stop": {"gtfsId": "kcm:11568", "code": "11568"}},
+                {"name": "E Pine St & 15th Ave", "lon": -122.313255, "lat": 47.6153564, "vertexType": "TRANSIT", "arrivalTime": 1797974702000, "departureTime": 1797974702000, "stop": {"gtfsId": "kcm:11480", "code": "11480"}},
+                {"name": "E Pine St & 13th Ave", "lon": -122.31591, "lat": 47.615345, "vertexType": "TRANSIT", "arrivalTime": 1797974759000, "departureTime": 1797974759000, "stop": {"gtfsId": "kcm:11490", "code": "11490"}},
+                {"name": "E Pine St & Broadway", "lon": -122.321495, "lat": 47.615303, "vertexType": "TRANSIT", "arrivalTime": 1797974880000, "departureTime": 1797974880000, "stop": {"gtfsId": "kcm:11080", "code": "11080"}},
+                {"name": "E Pine St & Belmont Ave", "lon": -122.325127, "lat": 47.6152878, "vertexType": "TRANSIT", "arrivalTime": 1797974954000, "departureTime": 1797974954000, "stop": {"gtfsId": "kcm:11090", "code": "11090"}},
+                {"name": "E Pine St & Bellevue Ave", "lon": -122.327271, "lat": 47.6152992, "vertexType": "TRANSIT", "arrivalTime": 1797974997000, "departureTime": 1797974997000, "stop": {"gtfsId": "kcm:11100", "code": "11100"}}
+              ],
+              "steps": []
+            },
+            {
+              "startTime": 1797975120000,
+              "endTime": 1797975360000,
+              "mode": "BUS",
+              "route": {"shortName": "10", "longName": null, "type": 3, "color": "FDB71A", "textColor": "000000", "agency": {"name": "Metro Transit"}},
+              "trip": {"wheelchairAccessible": "POSSIBLE"},
+              "from": {"name": "Pine St & 9th Ave", "lon": -122.332603, "lat": 47.6133766, "vertexType": "TRANSIT", "stop": {"gtfsId": "kcm:1085", "code": "1085", "wheelchairBoarding": "POSSIBLE"}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "to": {"name": "Pine St & 4th Ave", "lon": -122.338028, "lat": 47.6111031, "vertexType": "TRANSIT", "stop": {"gtfsId": "kcm:1120", "code": "1120", "wheelchairBoarding": "POSSIBLE"}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "legGeometry": {"points": "enraHlatiVDLj@jBFPd@tA?Dl@nBl@lBn@nBl@lBb@zA@BFLj@jBp@pBDNFRPf@", "length": 18},
+              "distance": 479.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 240.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": "Capitol Hill Via 15th Ave E",
+              "intermediatePlaces": [
+                {"name": "Pine St & 5th Ave", "lon": -122.336456, "lat": 47.6117668, "vertexType": "TRANSIT", "arrivalTime": 1797975290000, "departureTime": 1797975290000, "stop": {"gtfsId": "kcm:1110", "code": "1110"}}
+              ],
+              "steps": []
+            },
+            {
+              "startTime": 1797975360000,
+              "endTime": 1797975718000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {"name": "Pine St & 4th Ave", "lon": -122.338028, "lat": 47.6111031, "vertexType": "TRANSIT", "stop": {"gtfsId": "kcm:1120", "code": "1120", "wheelchairBoarding": "POSSIBLE"}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "to": {"name": "Destination", "lon": -122.3422, "lat": 47.6097, "vertexType": "NORMAL", "stop": null, "vehicleRentalStation": null, "rentalVehicle": null},
+              "legGeometry": {"points": "k`raHtcuiVCBHRPh@?@J\\HVAJBDDNFN@DB?B@`@pA`@pAABBB?BFRFP@B@@`@nATx@L^BDBH@JDP?B@AB?@@?@BFJ^Ph@Pd@DN?@?BS^A@?@?BGJIPBD", "length": 49},
+              "distance": 380.03,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 358.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
