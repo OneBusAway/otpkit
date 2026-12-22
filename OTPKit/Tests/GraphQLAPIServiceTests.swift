@@ -283,6 +283,89 @@ class GraphQLAPIServiceTests: OTPTestCase {
         XCTAssertEqual(rideLeg.to.bikeShareId, "pronto:BT-01")
     }
 
+    func testFetchPlanRentalOnlyItineraryHasZeroTransitTime() async throws {
+        mockDataLoader.mockResponse(data: Fixtures.loadData(file: "graphql_plan_rental.json"))
+
+        let response = try await service.fetchPlan(createTripPlanRequest(transportModes: [.bikeRental, .walk]))
+        let itinerary = try XCTUnwrap(response.plan?.itineraries.first)
+
+        // Walk (233s) + rental bicycle (699s), no transit legs: transitTime must be 0, not 699.
+        XCTAssertEqual(itinerary.duration, 932)
+        XCTAssertEqual(itinerary.walkTime, 233)
+        XCTAssertEqual(itinerary.transitTime, 0)
+    }
+
+    func testFetchPlanMixedBikeAndTransitItineraryExcludesBikeFromTransitTime() async throws {
+        let json = """
+        {
+          "data": {
+            "plan": {
+              "date": 1785340800000,
+              "from": { "name": "Origin", "lon": -122.3331, "lat": 47.6097, "vertexType": "NORMAL" },
+              "to": { "name": "Destination", "lon": -122.3493, "lat": 47.6205, "vertexType": "NORMAL" },
+              "routingErrors": [],
+              "itineraries": [
+                {
+                  "duration": 1200,
+                  "startTime": 1785341000000,
+                  "endTime": 1785342200000,
+                  "walkTime": 180,
+                  "waitingTime": 120,
+                  "walkDistance": 200.0,
+                  "elevationLost": 0.0,
+                  "elevationGained": 0.0,
+                  "numberOfTransfers": 0,
+                  "legs": [
+                    {
+                      "startTime": 1785341000000,
+                      "endTime": 1785341300000,
+                      "mode": "BICYCLE",
+                      "from": { "name": "Origin", "lon": -122.3331, "lat": 47.6097, "vertexType": "NORMAL" },
+                      "to": { "name": "Station", "lon": -122.34, "lat": 47.615, "vertexType": "TRANSIT" },
+                      "legGeometry": { "points": "AA@@", "length": 2 },
+                      "distance": 1200.0,
+                      "transitLeg": false,
+                      "duration": 300.0
+                    },
+                    {
+                      "startTime": 1785341420000,
+                      "endTime": 1785342020000,
+                      "mode": "BUS",
+                      "route": { "shortName": "40", "type": 3 },
+                      "from": { "name": "Station", "lon": -122.34, "lat": 47.615, "vertexType": "TRANSIT" },
+                      "to": { "name": "Dest Stop", "lon": -122.348, "lat": 47.620, "vertexType": "TRANSIT" },
+                      "legGeometry": { "points": "AA@@", "length": 2 },
+                      "distance": 3000.0,
+                      "transitLeg": true,
+                      "duration": 600.0
+                    },
+                    {
+                      "startTime": 1785342020000,
+                      "endTime": 1785342200000,
+                      "mode": "WALK",
+                      "from": { "name": "Dest Stop", "lon": -122.348, "lat": 47.620, "vertexType": "TRANSIT" },
+                      "to": { "name": "Destination", "lon": -122.3493, "lat": 47.6205, "vertexType": "NORMAL" },
+                      "legGeometry": { "points": "AA@@", "length": 2 },
+                      "distance": 200.0,
+                      "transitLeg": false,
+                      "duration": 180.0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+        """
+        mockDataLoader.mockResponse(data: Data(json.utf8))
+
+        let response = try await service.fetchPlan(createTripPlanRequest(transportModes: [.bike, .transit, .walk]))
+        let itinerary = try XCTUnwrap(response.plan?.itineraries.first)
+
+        // Bike (300s) + wait (120s) + bus (600s) + walk (180s): transitTime must count only the 600s bus leg.
+        XCTAssertEqual(itinerary.transitTime, 600)
+    }
+
     func testFetchPlanMapsRouteLongName() async throws {
         // Captured from an OTP 2.10.0 server loaded with the MBTA's GTFS feed, whose
         // subway, commuter rail and ferry routes have a long name and no short name.
