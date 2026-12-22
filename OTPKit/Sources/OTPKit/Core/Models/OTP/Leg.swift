@@ -221,7 +221,7 @@ public struct Leg: Encodable, Hashable {
             pathway: leg1.pathway,
             steps: leg1.steps,
             headsign: leg1.headsign,
-            intermediateStops: leg1.intermediateStops,
+            intermediateStops: joinedStops(leg1: leg1, leg2: leg2),
             // Interlined trips can differ; the merged ride is only as accessible as both.
             tripWheelchairAccessible: WheelchairAccess.least(of: [leg1.tripWheelchairAccessible, leg2.tripWheelchairAccessible]),
             departureDelay: leg1.departureDelay,
@@ -232,7 +232,17 @@ public struct Leg: Encodable, Hashable {
         )
     }
 
-    /// Returns true if the two legs should be merged (with mergeLegs) and false otherwise.
+    /// The stops a merged ride passes: the first half's, the stop where the halves meet
+    /// (once, since the rider stays aboard through it), then the second half's. Nil when
+    /// neither half lists its stops.
+    private static func joinedStops(leg1: Leg, leg2: Leg) -> [Place]? {
+        guard leg1.intermediateStops != nil || leg2.intermediateStops != nil else { return nil }
+        let junction = leg1.to.withTimes(arrival: leg1.endTime, departure: leg2.startTime)
+        return (leg1.intermediateStops ?? []) + [junction] + (leg2.intermediateStops ?? [])
+    }
+
+    /// Returns true if the two legs should be merged (with mergeLegs) and false otherwise:
+    /// the same route, continuing from the stop where the first leg ends.
     /// - Parameters:
     ///   - leg1: The earlier leg
     ///   - leg2: The later leg
@@ -247,6 +257,7 @@ public struct Leg: Encodable, Hashable {
         return leg1.route != nil &&
         leg2.route != nil &&
         leg1.route == leg2.route &&
+        leg1.to.stopId == leg2.from.stopId &&
         leg1.transitLeg == true &&
         leg2.transitLeg == true
     }

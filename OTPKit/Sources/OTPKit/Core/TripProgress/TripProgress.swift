@@ -360,9 +360,10 @@ public struct TripProgress {
         return toStop == fromStop
     }
 
-    /// The number of stops left before alighting leg `index`, estimated by
-    /// elapsed time across the leg's intermediate stops. Includes the final stop,
-    /// so the answer is at least 1 while the leg is underway.
+    /// The number of stops left before alighting leg `index`: read from the
+    /// stops' times when the server sent them, otherwise estimated by elapsed
+    /// time across the leg's intermediate stops. Includes the final stop, so the
+    /// answer is at least 1 while the leg is underway.
     public func stopsRemaining(onLegAt index: Int) -> Int? {
         guard index >= 0, index < legs.count else { return nil }
         let leg = legs[index]
@@ -372,6 +373,10 @@ public struct TripProgress {
 
         guard now > leg.startTime else { return stopCount }
         guard now < leg.endTime else { return 0 }
+
+        if let timed = timedStopsRemaining(onLegAt: index) {
+            return timed
+        }
 
         let fraction = now.timeIntervalSince(leg.startTime) / leg.endTime.timeIntervalSince(leg.startTime)
         let passed = Int(Double(stopCount) * fraction)

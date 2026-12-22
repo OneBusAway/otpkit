@@ -167,6 +167,11 @@ struct GraphQLPlace: Decodable {
     let stop: GraphQLStop?
     let vehicleRentalStation: GraphQLVehicleRentalStationRef?
     let rentalVehicle: GraphQLRentalVehicleRef?
+    /// Epoch milliseconds, queried on intermediate places only. OTP's schema deprecates
+    /// them for `arrival` and `departure`, but every 2.x release has them, so the query
+    /// works on any 2.x server.
+    let arrivalTime: Date?
+    let departureTime: Date?
 }
 
 struct GraphQLStop: Decodable {
@@ -337,7 +342,9 @@ extension GraphQLPlace {
             stopCode: stop?.code,
             bikeShareId: vehicleRentalStation?.stationId ?? rentalVehicle?.vehicleId,
             wheelchairBoarding: stop?.wheelchairBoarding,
-            isFlexArea: stop?.geometries?.geoJson.map { $0.type != "Point" }
+            isFlexArea: stop?.geometries?.geoJson.map { $0.type != "Point" },
+            arrival: arrivalTime,
+            departure: departureTime
         )
     }
 }

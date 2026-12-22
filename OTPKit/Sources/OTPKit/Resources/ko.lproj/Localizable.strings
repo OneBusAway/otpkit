@@ -182,6 +182,7 @@
 "leg.stop_id" = "정류장 ID: %@";
 "leg.scheduled_at" = "%@ 출발 예정";
 "leg.arrives_at" = "%@ 도착";
+"leg.ride_stops_fmt" = "%@ 이동";
 "leg.walk_to" = "%@까지 도보";
 "leg.walk_distance_duration" = "%1$@, 약 %2$@";
 "leg.step_turn" = "%2$@ 방향으로 %1$@ 후 %3$@ 도보.";

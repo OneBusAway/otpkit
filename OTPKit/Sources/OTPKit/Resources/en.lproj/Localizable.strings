@@ -182,6 +182,7 @@
 "leg.stop_id" = "Stop ID: %@";
 "leg.scheduled_at" = "Scheduled at %@";
 "leg.arrives_at" = "Arrives at %@";
+"leg.ride_stops_fmt" = "Ride %@";
 "leg.walk_to" = "Walk to %@";
 "leg.walk_distance_duration" = "%1$@, about %2$@";
 "leg.step_turn" = "%1$@ onto %2$@, walk %3$@.";

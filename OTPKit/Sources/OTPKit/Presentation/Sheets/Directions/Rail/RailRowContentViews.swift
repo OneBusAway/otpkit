@@ -315,18 +315,17 @@ struct RideRowContent: View {
         }
     }
 
-    /// The leg's last few stops before alighting (a fixed preview, not a live
-    /// countdown — per-stop times aren't decoded yet), with the final
-    /// intermediate stop emphasized as the "get ready" cue.
+    /// The next few stops before alighting, each with its time when the server
+    /// sent one. Passed stops drop off as the clock moves, and the final
+    /// intermediate stop is emphasized as the "get ready" cue.
     @ViewBuilder
     private var stopLadder: some View {
-        if let stops = leg.intermediateStops, !stops.isEmpty {
-            let upcoming = Array(stops.suffix(3))
+        let ahead = progress.upcomingStops(onLegAt: legIndex).filter { !$0.isAlighting }
+        if !ahead.isEmpty {
+            let shown = Array(ahead.prefix(3))
             VStack(alignment: .leading, spacing: 7) {
-                ForEach(Array(upcoming.enumerated()), id: \.offset) { index, stop in
-                    Text(stop.name)
-                        .font(.subheadline)
-                        .foregroundStyle(index == upcoming.count - 1 ? Color.primary : Color.secondary)
+                ForEach(Array(shown.enumerated()), id: \.offset) { index, stop in
+                    RideStopRow(name: stop.place.name, time: stop.time, emphasized: index == ahead.count - 1)
                 }
             }
             .padding(.leading, 12)

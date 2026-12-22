@@ -11,6 +11,7 @@ struct DirectionLegVehicleView: View {
     let leg: Leg
 
     @Environment(\.wheelchairRouting) private var wheelchairRouting
+    @State private var showsStops = false
 
     var body: some View {
         HStack {
@@ -59,6 +60,8 @@ struct DirectionLegVehicleView: View {
                 }
                 .padding(.bottom, 4)
 
+                rideStops
+
                 // Alighting section
                 DirectionLegContainerView {
                     // Empty space to align with the route badge
@@ -92,6 +95,37 @@ struct DirectionLegVehicleView: View {
                 }
             }
             Spacer()
+        }
+    }
+
+    // MARK: - Stops along the ride
+
+    /// "Ride 5 stops", which expands to the stops passed on the way, each with
+    /// its time when the server sent one. The stop where the rider gets off
+    /// follows in the alighting section, so it isn't repeated here.
+    @ViewBuilder
+    private var rideStops: some View {
+        if let stops = leg.intermediateStops, !stops.isEmpty {
+            DirectionLegContainerView {
+                Color.clear
+            } rightContent: {
+                DisclosureGroup(isExpanded: $showsStops) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
+                            RideStopRow(name: stop.name, time: stop.arrival ?? stop.departure)
+                        }
+                    }
+                    .padding(.top, 6)
+                } label: {
+                    Text(OTPLoc("leg.ride_stops_fmt",
+                                comment: "Expandable list of the stops on a transit ride; the argument is a stop count such as 5 stops",
+                                RailText.stops(stops.count + 1)))
+                        .font(.subheadline)
+                        // A plain color: `.secondary` would shade the label's tint and read pale.
+                        .foregroundStyle(Color.secondary)
+                }
+            }
+            .padding(.bottom, 4)
         }
     }
 
