@@ -70,8 +70,9 @@ public class TripPlanner {
             notificationCenter: notificationCenter
         )
 
-        // TODO: this class should be the one that owns notification sending so that
-        // it can be used as the object to remove observers later if needed
+        // The view model posts, naming this planner as the object, so a host with more
+        // than one planner can observe or remove observers per planner.
+        viewModel.owner = self
     }
 
     // MARK: - Presentation & Dismissal
