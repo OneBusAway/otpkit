@@ -190,19 +190,25 @@ extension GraphQLRoutingError {
 
 extension GraphQLItinerary {
     func toItinerary() -> Itinerary {
-        Itinerary(
+        let mappedLegs = legs.map { $0.toLeg() }
+        // Sum transit leg durations directly so non-transit rides (bicycle, rental, car)
+        // are not counted as transit time.
+        let transitTime = mappedLegs
+            .filter(\.isTransitRide)
+            .reduce(0) { $0 + max(0, $1.duration) }
+        return Itinerary(
             duration: duration,
             startTime: startTime,
             endTime: endTime,
             walkTime: walkTime,
-            transitTime: max(0, duration - walkTime - waitingTime),
+            transitTime: transitTime,
             waitingTime: waitingTime,
             walkDistance: walkDistance ?? 0,
             walkLimitExceeded: false,
             elevationLost: elevationLost ?? 0,
             elevationGained: elevationGained ?? 0,
             transfers: numberOfTransfers,
-            legs: legs.map { $0.toLeg() }
+            legs: mappedLegs
         )
     }
 }
