@@ -71,6 +71,7 @@
 
 /* Search Bar */
 "search_bar.placeholder" = "Поиск мест";
+"search_bar.clear" = "Очистить текст";
 
 /* Trip Results */
 "trip_results.no_trips_found" = "Маршруты не найдены";
@@ -80,8 +81,6 @@
 "trip_preview.arrive_label" = "Прибытие:";
 
 /* Option Row */
-"option_row.selected_hint" = "Выбрано";
-"option_row.tap_to_select_hint" = "Нажмите, чтобы выбрать";
 "option_row.preview_section" = "Предпросмотр";
 "option_row.fastest_trip_title" = "Самый быстрый маршрут";
 "option_row.fastest_trip_desc" = "Приоритет наименьшему времени в пути";
@@ -189,6 +188,9 @@
 "leg.step_continue" = "Идите вдоль %1$@ %2$@.";
 "leg.unknown_mode" = "Неизвестный вид транспорта";
 "leg.mode_duration" = "%1$@: %2$@";
+"leg.mode_route_fmt" = "%1$@ %2$@";
+"leg.show_steps" = "Показать пеший маршрут";
+"leg.hide_steps" = "Скрыть пеший маршрут";
 
 /* Wheelchair access */
 "wheelchair.trip.not_accessible" = "Недоступно для инвалидных колясок";
@@ -284,6 +286,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "Прибытие: %@";
+"rail.scheduled_arrival_fmt" = "Прибытие по расписанию в %@";
 "rail.time_left_fmt" = "Осталось %@";
 "rail.transfer_one" = "1 пересадка";
 "rail.transfers_fmt" = "Пересадок: %d";
@@ -324,6 +327,8 @@
 "rail.step_of_previewing_fmt" = "Шаг %1$d из %2$d · предпросмотр";
 "rail.next_leg_fmt" = "%1$@ · %2$@ в %3$@";
 "rail.last_step" = "Последний шаг";
+"rail.previous_step" = "Предыдущий шаг";
+"rail.next_step" = "Следующий шаг";
 "rail.arrive_time_fmt" = "Прибытие в %@";
 "rail.now" = "сейчас";
 

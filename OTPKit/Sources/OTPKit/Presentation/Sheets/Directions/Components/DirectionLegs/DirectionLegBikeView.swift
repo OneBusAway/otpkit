@@ -14,6 +14,7 @@ struct DirectionLegBikeView: View {
             Image(systemName: "bicycle")
                 .font(.system(size: 24))
                 .foregroundStyle(leg.isRentalRide ? Color.otpRentalPurple : Color.primary)
+                .accessibilityHidden(true)
         } rightContent: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(instruction)
@@ -21,15 +22,15 @@ struct DirectionLegBikeView: View {
                     .fontWeight(.bold)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text(OTPLoc(
-                    "leg.walk_distance_duration",
-                    comment: "Walking distance followed by approximate duration",
-                    Formatters.formatDistance(Int(leg.distance)),
-                    Formatters.formatTimeDuration(leg.duration)
-                ))
+                Text(SpokenText.duration(leg.duration) {
+                    OTPLoc("leg.walk_distance_duration",
+                           comment: "Walking distance followed by approximate duration",
+                           Formatters.formatDistance(Int(leg.distance)), $0)
+                })
                 .foregroundStyle(.gray)
                 .fixedSize(horizontal: false, vertical: true)
             }
+            .accessibilityElement(children: .combine)
         }
     }
 

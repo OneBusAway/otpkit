@@ -13,16 +13,24 @@ struct ErrorCardView: View {
 
     @Environment(\.otpTheme) private var theme
 
+    /// The card's title and message as one VoiceOver stop: "Error, <message>".
+    static func spokenText(message: String) -> String {
+        OTPLoc("common.error", comment: "Title of the error card") + ", " + message
+    }
+
     var body: some View {
         VStack(spacing: 16) {
             HStack {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(.red)
                     .font(.title2)
+                    .accessibilityHidden(true)
 
+                // Reads the message too, so the card is one stop before its Close button.
                 Text(OTPLoc("common.error", comment: "Title of the error card"))
                     .font(.headline)
                     .foregroundColor(.primary)
+                    .accessibilityLabel(Self.spokenText(message: message))
 
                 Spacer()
 
@@ -38,6 +46,7 @@ struct ErrorCardView: View {
                 .foregroundColor(theme.secondaryColor)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
         }
         .padding()
         .background(

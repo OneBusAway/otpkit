@@ -39,16 +39,31 @@ enum RailText {
     /// What to say while waiting to board: a live countdown when the data is
     /// real-time, the scheduled departure otherwise. That gate is a product
     /// rule, so it lives here once.
-    static func boardingCountdown(for leg: Leg, now: Date) -> String {
+    static func boardingCountdown(for leg: Leg, now: Date) -> SpokenText {
         let seconds = leg.startTime.timeIntervalSince(now)
         if seconds > 0, leg.realTime == true {
-            return OTPLoc("rail.arriving_in_fmt",
-                          comment: "Countdown until the vehicle arrives at the rider's stop",
-                          Formatters.formatCountdown(seconds))
+            return .countdown(seconds) {
+                OTPLoc("rail.arriving_in_fmt",
+                       comment: "Countdown until the vehicle arrives at the rider's stop", $0)
+            }
         }
-        return OTPLoc("rail.departs_at_fmt",
-                      comment: "Scheduled departure time of the vehicle",
-                      Formatters.formatDateToTime(leg.startTime))
+        return SpokenText(OTPLoc("rail.departs_at_fmt",
+                                 comment: "Scheduled departure time of the vehicle",
+                                 Formatters.formatDateToTime(leg.startTime)))
+    }
+
+    /// The tip's countdown before the trip: "1m" on screen, "Leave in 1 minute" spoken.
+    static func leaveCountdown(seconds: TimeInterval) -> SpokenText {
+        let text = SpokenText.countdown(seconds)
+        return SpokenText(shown: text.shown,
+                          spoken: OTPLoc("rail.leave_in_fmt", comment: "Countdown until the rider must leave", text.spoken))
+    }
+
+    /// The tip's countdown on a walk: "2m" on screen, "2 minutes left" spoken.
+    static func timeLeft(seconds: TimeInterval) -> SpokenText {
+        let text = SpokenText.countdown(seconds)
+        return SpokenText(shown: text.shown,
+                          spoken: OTPLoc("rail.time_left_fmt", comment: "Time remaining until arrival", text.spoken))
     }
 
     /// The rider-facing name of a rental place, or nil when the feed sent a known
@@ -77,7 +92,7 @@ enum RailText {
 
     /// Wait description after a leg: "Wait 6m for Route 2", using the same-stop
     /// variant when no street crossing is needed.
-    static func waitDescription(progress: TripProgress, afterLegAt index: Int) -> String? {
+    static func waitDescription(progress: TripProgress, afterLegAt index: Int) -> SpokenText? {
         guard let wait = progress.waitAfterLeg(at: index),
               index + 1 < progress.legs.count,
               progress.legs[index + 1].transitLeg == true else {
@@ -85,13 +100,16 @@ enum RailText {
         }
 
         let nextRoute = routeName(progress.legs[index + 1])
-        let waitString = Formatters.formatTimeDuration(Int(wait))
         if progress.isSameStopTransfer(fromLegAt: index) {
-            return OTPLoc("rail.wait_same_stop_fmt",
-                          comment: "Wait duration; the next route leaves from the same stop",
-                          waitString, nextRoute)
+            return .duration(Int(wait)) {
+                OTPLoc("rail.wait_same_stop_fmt",
+                       comment: "Wait duration; the next route leaves from the same stop",
+                       $0, nextRoute)
+            }
         }
-        return OTPLoc("rail.wait_for_fmt", comment: "Wait duration for the next route", waitString, nextRoute)
+        return .duration(Int(wait)) {
+            OTPLoc("rail.wait_for_fmt", comment: "Wait duration for the next route", $0, nextRoute)
+        }
     }
 }
 
@@ -119,9 +137,9 @@ struct WalkRowContent: View {
                             Formatters.formatDistance(Int(leg.distance)), leg.riderFacingToName))
                     .font(.body.weight(.semibold))
 
-                Text(OTPLoc("rail.about_duration_fmt",
-                            comment: "Approximate duration of a walking leg",
-                            Formatters.formatTimeDuration(leg.duration)))
+                Text(SpokenText.duration(leg.duration) {
+                    OTPLoc("rail.about_duration_fmt", comment: "Approximate duration of a walking leg", $0)
+                })
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
@@ -255,12 +273,14 @@ struct BoardRowContent: View {
     @ViewBuilder
     private var rideSummaryLine: some View {
         if let headsign = leg.headsign, let total = progress.totalStops(onLegAt: legIndex) {
-            let ride = OTPLoc("rail.ride_stops_duration_fmt",
-                              comment: "Stop count and duration of the ride",
-                              RailText.stops(total),
-                              Formatters.formatTimeDuration(leg.duration))
-            Text(OTPLoc("rail.toward_stops_fmt",
-                        comment: "Vehicle headsign, then ride summary", headsign, ride))
+            let ride = SpokenText.duration(leg.duration) {
+                OTPLoc("rail.ride_stops_duration_fmt",
+                       comment: "Stop count and duration of the ride",
+                       RailText.stops(total), $0)
+            }
+            Text(ride.map {
+                OTPLoc("rail.toward_stops_fmt", comment: "Vehicle headsign, then ride summary", headsign, $0)
+            })
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         } else {
@@ -271,10 +291,10 @@ struct BoardRowContent: View {
     private var subtitleLine: some View {
         // Without a headsign (some agencies omit it) the stop count or duration
         // still stands on its own — never drop the whole line.
-        let stops = progress.totalStops(onLegAt: legIndex).map(RailText.stops) ??
-            Formatters.formatTimeDuration(leg.duration)
-        let text = leg.headsign.map {
-            OTPLoc("rail.toward_stops_fmt", comment: "Vehicle headsign, then ride summary", $0, stops)
+        let stops = progress.totalStops(onLegAt: legIndex).map { SpokenText(RailText.stops($0)) } ??
+            SpokenText.duration(leg.duration)
+        let text = leg.headsign.map { headsign in
+            stops.map { OTPLoc("rail.toward_stops_fmt", comment: "Vehicle headsign, then ride summary", headsign, $0) }
         } ?? stops
         return Text(text)
             .font(.subheadline)
@@ -415,10 +435,11 @@ struct PickUpVehicleRowContent: View {
                 }
 
                 if isExpanded {
-                    Text(OTPLoc("rail.ride_distance_duration_fmt",
-                                comment: "Distance, then approximate duration of the rental ride",
-                                Formatters.formatDistance(Int(leg.distance)),
-                                Formatters.formatTimeDuration(leg.duration)))
+                    Text(SpokenText.duration(leg.duration) {
+                        OTPLoc("rail.ride_distance_duration_fmt",
+                               comment: "Distance, then approximate duration of the rental ride",
+                               Formatters.formatDistance(Int(leg.distance)), $0)
+                    })
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -442,10 +463,11 @@ struct RideRentalRowContent: View {
                             comment: "Riding instruction: where the rental ride ends", leg.riderFacingToName))
                     .font(.title3.weight(.semibold))
 
-                Text(OTPLoc("rail.ride_distance_duration_fmt",
-                            comment: "Distance, then approximate duration of the rental ride",
-                            Formatters.formatDistance(Int(leg.distance)),
-                            Formatters.formatTimeDuration(leg.duration)))
+                Text(SpokenText.duration(leg.duration) {
+                    OTPLoc("rail.ride_distance_duration_fmt",
+                           comment: "Distance, then approximate duration of the rental ride",
+                           Formatters.formatDistance(Int(leg.distance)), $0)
+                })
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

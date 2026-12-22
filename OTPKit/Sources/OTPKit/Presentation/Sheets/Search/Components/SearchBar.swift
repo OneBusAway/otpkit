@@ -19,6 +19,7 @@ struct SearchBar: View {
             Image(systemName: "magnifyingglass")
                 .foregroundColor(theme.secondaryColor)
                 .font(.system(size: 16))
+                .accessibilityHidden(true)
 
             TextField(OTPLoc("search_bar.placeholder", comment: "Placeholder for the location search field"), text: $searchText)
                 .focused($isSearchFocused)
@@ -27,6 +28,8 @@ struct SearchBar: View {
                 .onChange(of: searchText) { _, newValue in
                     onSearchTextChange(newValue)
                 }
+                .accessibilityLabel(OTPLoc("search_bar.placeholder", comment: "Placeholder for the location search field"))
+                .accessibilityAddTraits(.isSearchField)
 
             if !searchText.isEmpty {
                 Button(action: {
@@ -37,6 +40,7 @@ struct SearchBar: View {
                         .foregroundColor(theme.secondaryColor)
                         .font(.system(size: 16))
                 })
+                .accessibilityLabel(OTPLoc("search_bar.clear", comment: "Clears the text in the location search field"))
             }
         }
         .padding(.horizontal, 12)

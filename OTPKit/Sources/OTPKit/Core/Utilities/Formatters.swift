@@ -30,7 +30,12 @@ class Formatters {
 
     // MARK: - Duration Formatting
 
-    private lazy var durationFormatter: DateComponentsFormatter = {
+    private lazy var durationFormatter = makeDurationFormatter(unitsStyle: .abbreviated)
+
+    /// Units written out, for VoiceOver: the abbreviated "4m" can be read as meters.
+    private lazy var spokenDurationFormatter = makeDurationFormatter(unitsStyle: .full)
+
+    private func makeDurationFormatter(unitsStyle: DateComponentsFormatter.UnitsStyle) -> DateComponentsFormatter {
         let formatter = DateComponentsFormatter()
         if let localeProvider {
             var calendar = Calendar(identifier: .gregorian)
@@ -40,10 +45,10 @@ class Formatters {
             formatter.calendar = .autoupdatingCurrent
         }
         formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .abbreviated
+        formatter.unitsStyle = unitsStyle
         formatter.zeroFormattingBehavior = .dropAll
         return formatter
-    }()
+    }
 
     func formatTimeDuration(_ duration: Int) -> String {
         let components = DateComponents(second: duration)
@@ -52,6 +57,17 @@ class Formatters {
 
     static func formatTimeDuration(_ duration: Int) -> String {
         shared.formatTimeDuration(duration)
+    }
+
+    /// The same duration as `formatTimeDuration`, with its units written out:
+    /// "21 minutes" for "21m", "1 hour, 5 minutes" for "1h 5m".
+    func spokenDuration(_ duration: Int) -> String {
+        let components = DateComponents(second: duration)
+        return spokenDurationFormatter.string(from: components) ?? "?"
+    }
+
+    static func spokenDuration(_ duration: Int) -> String {
+        shared.spokenDuration(duration)
     }
 
     /// Formats a countdown for display, never showing less than one minute —

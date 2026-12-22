@@ -71,6 +71,7 @@
 
 /* Search Bar */
 "search_bar.placeholder" = "Search for places";
+"search_bar.clear" = "Clear text";
 
 /* Trip Results */
 "trip_results.no_trips_found" = "No trips found";
@@ -80,8 +81,6 @@
 "trip_preview.arrive_label" = "Arrive:";
 
 /* Option Row */
-"option_row.selected_hint" = "Selected";
-"option_row.tap_to_select_hint" = "Tap to select";
 "option_row.preview_section" = "Preview";
 "option_row.fastest_trip_title" = "Fastest Trip";
 "option_row.fastest_trip_desc" = "Prioritize shortest travel time";
@@ -189,6 +188,9 @@
 "leg.step_continue" = "Walk along %1$@ for %2$@.";
 "leg.unknown_mode" = "Unknown Transit Mode";
 "leg.mode_duration" = "%1$@: %2$@";
+"leg.mode_route_fmt" = "%1$@ %2$@";
+"leg.show_steps" = "Show walking directions";
+"leg.hide_steps" = "Hide walking directions";
 
 /* Wheelchair access */
 "wheelchair.trip.not_accessible" = "Not wheelchair accessible";
@@ -285,6 +287,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "Arrive at %@";
+"rail.scheduled_arrival_fmt" = "Scheduled to arrive at %@";
 "rail.time_left_fmt" = "%@ left";
 "rail.transfer_one" = "1 transfer";
 "rail.transfers_fmt" = "%d transfers";
@@ -325,6 +328,8 @@
 "rail.step_of_previewing_fmt" = "Step %1$d of %2$d · previewing";
 "rail.next_leg_fmt" = "%1$@ · %2$@ at %3$@";
 "rail.last_step" = "Last step";
+"rail.previous_step" = "Previous step";
+"rail.next_step" = "Next step";
 "rail.arrive_time_fmt" = "Arrive %@";
 "rail.now" = "now";
 

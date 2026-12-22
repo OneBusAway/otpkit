@@ -41,6 +41,7 @@ struct FavoritesSectionView: View {
                 .font(.title3)
                 .fontWeight(.semibold)
                 .foregroundColor(.primary)
+                .accessibilityAddTraits(.isHeader)
 
             Spacer()
         }

@@ -27,6 +27,7 @@ struct TripHeaderView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var rowLayout: some View {
@@ -59,7 +60,7 @@ struct TripHeaderView: View {
                 arrivalTime(stacked: true)
             }
 
-            Text(verbatim: "\(remainingText) · \(transfersText)")
+            Text(summaryLine)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -92,25 +93,36 @@ struct TripHeaderView: View {
                 .foregroundStyle(isLate ? status.color : Color.primary)
 
             if isLate, let delay = progress.legs.last(where: { $0.transitLeg == true })?.arrivalDelay {
-                Text(Formatters.formatDateToTime(progress.itinerary.endTime.addingTimeInterval(-Double(delay))))
+                let scheduled = Formatters.formatDateToTime(progress.itinerary.endTime.addingTimeInterval(-Double(delay)))
+                Text(scheduled)
                     .font(.body)
                     .strikethrough()
                     .foregroundStyle(.secondary)
+                    // The strikethrough is what says this time was the plan.
+                    .accessibilityLabel(OTPLoc("rail.scheduled_arrival_fmt",
+                                               comment: "Spoken label of the struck-through time a late trip was scheduled to arrive at", scheduled))
             }
         }
     }
 
-    private var remainingText: String {
+    private var remainingText: SpokenText {
         switch progress.phase {
         case .notStarted:
-            return Formatters.formatTimeDuration(progress.itinerary.duration)
+            return .duration(progress.itinerary.duration)
         case .arrived:
-            return OTPLoc("rail.arrived", comment: "The rider has reached the destination")
+            return SpokenText(OTPLoc("rail.arrived", comment: "The rider has reached the destination"))
         default:
-            return OTPLoc("rail.time_left_fmt",
-                          comment: "Time remaining until arrival",
-                          Formatters.formatTimeDuration(Int(progress.secondsRemaining)))
+            return .duration(Int(progress.secondsRemaining)) {
+                OTPLoc("rail.time_left_fmt", comment: "Time remaining until arrival", $0)
+            }
         }
+    }
+
+    /// The stacked layout's one summary line: "12m · 1 transfer" on screen, and
+    /// "12 minutes, 1 transfer" for VoiceOver, as the row layout's two lines read.
+    private var summaryLine: SpokenText {
+        SpokenText(shown: "\(remainingText.shown) · \(transfersText)",
+                   spoken: "\(remainingText.spoken), \(transfersText)")
     }
 
     private var transfersText: String {

@@ -16,6 +16,7 @@ struct DirectionLegWalkView: View {
             DirectionLegContainerView {
                 Image(systemName: "figure.walk")
                     .font(.system(size: 24))
+                    .accessibilityHidden(true)
             } rightContent: {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
@@ -24,15 +25,15 @@ struct DirectionLegWalkView: View {
                             .fontWeight(.bold)
                             .fixedSize(horizontal: false, vertical: true)
 
-                        Text(OTPLoc(
-                            "leg.walk_distance_duration",
-                            comment: "Walking distance followed by approximate duration",
-                            Formatters.formatDistance(Int(leg.distance)),
-                            Formatters.formatTimeDuration(leg.duration)
-                        ))
+                        Text(SpokenText.duration(leg.duration) {
+                            OTPLoc("leg.walk_distance_duration",
+                                   comment: "Walking distance followed by approximate duration",
+                                   Formatters.formatDistance(Int(leg.distance)), $0)
+                        })
                         .foregroundStyle(.gray)
                         .fixedSize(horizontal: false, vertical: true)
                     }
+                    .accessibilityElement(children: .combine)
 
                     Spacer()
 
@@ -44,6 +45,9 @@ struct DirectionLegWalkView: View {
                                 .foregroundColor(.blue)
                         })
                         .buttonStyle(PlainButtonStyle())
+                        .accessibilityLabel(showSteps
+                            ? OTPLoc("leg.hide_steps", comment: "Hides a walking leg's turn-by-turn directions")
+                            : OTPLoc("leg.show_steps", comment: "Shows a walking leg's turn-by-turn directions"))
                     }
                 }
             }

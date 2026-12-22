@@ -14,7 +14,7 @@ struct ItineraryLegBikeView: View {
         HStack(spacing: 4) {
             Image(systemName: "bicycle")
                 .font(.caption)
-            Text(Formatters.formatTimeDuration(leg.duration))
+            Text(SpokenText.duration(leg.duration))
                 .font(.caption)
         }
         .padding(.horizontal, 8)

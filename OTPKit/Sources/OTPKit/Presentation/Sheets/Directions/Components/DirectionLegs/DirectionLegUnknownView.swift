@@ -15,6 +15,7 @@ struct DirectionLegUnknownView: View {
             Image(systemName: "questionmark.circle.fill")
                 .font(.system(size: 24))
                 .foregroundColor(.gray)
+                .accessibilityHidden(true)
         } rightContent: {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
@@ -24,6 +25,7 @@ struct DirectionLegUnknownView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
+                .accessibilityElement(children: .combine)
 
                 Spacer()
             }

@@ -124,6 +124,7 @@ private extension AdvancedOptionsSheet {
                 Image(systemName: "figure.walk")
                     .foregroundColor(theme.primaryColor)
                     .iconColumn()
+                    .accessibilityHidden(true)
 
                 Picker(
                     OTPLoc("advanced_options.max_walking_distance",
@@ -136,11 +137,6 @@ private extension AdvancedOptionsSheet {
                 }
                 .pickerStyle(.menu)
                 .tint(theme.primaryColor)
-                .accessibilityLabel(
-                    OTPLoc("advanced_options.max_walking_distance",
-                           comment: "Maximum walking distance accessibility label")
-                )
-                .accessibilityValue(draft.maxWalkingDistance.title)
             }
         }
     }

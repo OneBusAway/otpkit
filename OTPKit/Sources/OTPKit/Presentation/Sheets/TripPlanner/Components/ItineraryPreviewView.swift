@@ -19,7 +19,7 @@ struct ItineraryPreviewView: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 0) {
-                Text(Formatters.formatTimeDuration(itinerary.duration))
+                Text(SpokenText.duration(itinerary.duration))
                     .font(.title)
                     .fontWeight(.semibold)
                 ItineraryTimesView(itinerary: itinerary)
@@ -68,13 +68,14 @@ struct ItineraryPreviewView: View {
 
     @ViewBuilder
     private func legView(for leg: Leg) -> some View {
-        if leg.walkMode {
+        switch LegChipKind(leg) {
+        case .walk:
             ItineraryLegWalkView(leg: leg)
-        } else if leg.isRentalRide || LegMode(otpMode: leg.mode) == .bicycle {
+        case .bike:
             ItineraryLegBikeView(leg: leg)
-        } else if let routeType = leg.routeType, routeType != .nonTransit {
+        case .vehicle:
             ItineraryLegVehicleView(leg: leg)
-        } else {
+        case .unknown:
             ItineraryLegUnknownView(leg: leg)
         }
     }

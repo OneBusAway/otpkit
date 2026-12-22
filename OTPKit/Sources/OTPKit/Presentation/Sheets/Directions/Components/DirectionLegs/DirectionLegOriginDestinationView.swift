@@ -27,6 +27,7 @@ struct DirectionLegOriginDestinationView: View {
                 .clipShape(Circle())
                 .frame(width: 40, height: 40)
                 .padding(.bottom, 16)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
@@ -35,6 +36,7 @@ struct DirectionLegOriginDestinationView: View {
                 Text(description)
                     .foregroundStyle(.gray)
             }
+            .accessibilityElement(children: .combine)
         }
     }
 }
