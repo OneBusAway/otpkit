@@ -189,6 +189,16 @@
 "leg.unknown_mode" = "알 수 없는 교통수단";
 "leg.mode_duration" = "%1$@: %2$@";
 
+/* Wheelchair access */
+"wheelchair.trip.not_accessible" = "휠체어 이용 불가";
+"wheelchair.trip.unknown" = "휠체어 이용 가능 여부 알 수 없음";
+"wheelchair.vehicle.accessible" = "차량: 휠체어 이용 가능";
+"wheelchair.vehicle.not_accessible" = "차량: 휠체어 이용 불가";
+"wheelchair.vehicle.unknown" = "차량: 휠체어 이용 가능 여부 알 수 없음";
+"wheelchair.stop.accessible" = "정류장: 휠체어 이용 가능";
+"wheelchair.stop.not_accessible" = "정류장: 휠체어 이용 불가";
+"wheelchair.stop.unknown" = "정류장: 휠체어 이용 가능 여부 알 수 없음";
+
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "%@ 출발";
 "trip_options.arrive_by_time" = "%@까지 도착";
