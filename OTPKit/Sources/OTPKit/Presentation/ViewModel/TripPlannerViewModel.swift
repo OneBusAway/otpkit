@@ -93,6 +93,12 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
     /// Currently previewed itinerary for map display
     @Published var selectedItinerary: Itinerary?
 
+    /// The started trip with the latest times the server has for its rides. Nil until a
+    /// fetch changes a time, and while no trip is underway. The trip as planned stays in
+    /// `selectedItinerary` and in the directions sheet, so neither changes identity as
+    /// the times do; read the live times through `itineraryWithLiveTimes(_:)`.
+    @Published private(set) var liveItinerary: Itinerary?
+
     // MARK: - Configuration
 
     /// OTP configuration containing server URL and enabled transport modes
@@ -113,6 +119,12 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
 
     private let currentLocationProvider: @MainActor () async -> Location?
 
+    /// The clock, waits and lifecycle notifications that live trip times use.
+    private let liveTimesEnvironment: LiveTripTimesEnvironment
+
+    /// Fetches the started trip's times, with the trip as it was planned.
+    private var liveTrip: (planned: Itinerary, times: LiveTripTimes)?
+
     private var resetCount = 0
 
     /// Flag to prevent saving during initialization
@@ -126,13 +138,15 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         notificationCenter: NotificationCenter = NotificationCenter.default,
         currentLocationProvider: @escaping @MainActor () async -> Location? = {
             await LocationManager.shared.getCurrentLocation()
-        }
+        },
+        liveTimesEnvironment: LiveTripTimesEnvironment = LiveTripTimesEnvironment()
     ) {
         self.config = config
         self.apiService = apiService
         self.mapCoordinator = mapCoordinator
         self.notificationCenter = notificationCenter
         self.currentLocationProvider = currentLocationProvider
+        self.liveTimesEnvironment = liveTimesEnvironment
 
         // Set the first *available* transport mode as default, fallback to transit.
         // (Static helper because computed properties aren't usable until init completes.)
@@ -370,6 +384,7 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
 
         let trip = Trip(origin: selectedOrigin, destination: selectedDestination, itinerary: itinerary)
         presentSheet(.directions(trip))
+        startLiveTimes(for: itinerary)
 
         post(Notifications.tripStarted, itinerary: itinerary)
     }
@@ -414,6 +429,7 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         activePlanTask?.cancel()
         activePlanTask = nil
         cancelPaging()
+        stopLiveTimes()
 
         // Clear location selections
         selectedOrigin = nil
@@ -509,6 +525,7 @@ extension TripPlannerViewModel {
         cancelPaging()
         tripPlanResponse = nil
         selectedItinerary = nil
+        stopLiveTimes()
 
         switch activeSheet {
         case .directions, .preview:
@@ -668,6 +685,49 @@ extension TripPlannerViewModel {
 
     private func announce(_ message: String) {
         AccessibilityNotification.Announcement(message).post()
+    }
+}
+
+// MARK: - Live Trip Times
+
+extension TripPlannerViewModel {
+    /// `itinerary` with the latest times the server has for it, when it is the trip the
+    /// rider started, and as it is otherwise.
+    func itineraryWithLiveTimes(_ itinerary: Itinerary) -> Itinerary {
+        guard let liveItinerary, liveTrip?.planned == itinerary else { return itinerary }
+        return liveItinerary
+    }
+
+    /// Tells the started trip's live times whether its directions are on screen, so they
+    /// are fetched only while someone can see them.
+    func setLiveTimesOnScreen(_ onScreen: Bool) {
+        liveTrip?.times.setOnScreen(onScreen)
+    }
+
+    /// The running fetches of the started trip's times, for tests to wait on.
+    var liveTimesTask: Task<Void, Never>? {
+        liveTrip?.times.runningTask
+    }
+
+    /// Starts fetching the started trip's times. A REST server can't fetch legs, so its
+    /// trips keep their planned times, as they always have.
+    private func startLiveTimes(for itinerary: Itinerary) {
+        stopLiveTimes()
+        guard let service = apiService as? LegTimesService else { return }
+
+        let times = LiveTripTimes(itinerary: itinerary, service: service, environment: liveTimesEnvironment) { [weak self] current in
+            self?.liveItinerary = current
+        }
+        liveTrip = (planned: itinerary, times: times)
+        times.start()
+    }
+
+    private func stopLiveTimes() {
+        liveTrip?.times.stop()
+        liveTrip = nil
+        if liveItinerary != nil {
+            liveItinerary = nil
+        }
     }
 }
 

@@ -1,0 +1,16 @@
+{
+  "errors": [
+    {
+      "message": "Validation error (FieldUndefined@[plan/itineraries/legs/id]) : Field 'id' in type 'Leg' is undefined",
+      "locations": [
+        {
+          "line": 36,
+          "column": 9
+        }
+      ],
+      "extensions": {
+        "classification": "ValidationError"
+      }
+    }
+  ]
+}

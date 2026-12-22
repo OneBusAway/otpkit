@@ -18,6 +18,7 @@ import Foundation
 
 extension Leg: Decodable {
     private enum DecodingKeys: String, CodingKey {
+        case id
         case startTime
         case endTime
         case mode
@@ -48,6 +49,10 @@ extension Leg: Decodable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: DecodingKeys.self)
+        // OTP's REST API sends no leg id; the key is the one `Leg` encodes, so an
+        // encoded leg reads back the same. One that isn't a string is dropped: it
+        // only turns off live times, and must never cost the plan.
+        id = (try? container.decodeIfPresent(String.self, forKey: .id)) ?? nil
         startTime = try container.decode(Date.self, forKey: .startTime)
         endTime = try container.decode(Date.self, forKey: .endTime)
         mode = try container.decode(String.self, forKey: .mode)
