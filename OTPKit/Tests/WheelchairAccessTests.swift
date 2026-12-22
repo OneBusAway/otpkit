@@ -112,6 +112,33 @@ struct WheelchairAccessTests {
         #expect(Self.itinerary(accessibleRide, inaccessibleStop).wheelchairAccess == .notAccessible)
     }
 
+    @Test("Only a stop counts as a place with wheelchair access to report")
+    func placeIsStop() {
+        #expect(Place(name: "Everett Station", lon: 0, lat: 0, vertexType: "TRANSIT").isStop)
+        #expect(Place(name: "Everett Station", lon: 0, lat: 0, vertexType: "NORMAL", stopId: "29_2836").isStop)
+        #expect(!Place(name: "4th Ave & Main St", lon: 0, lat: 0, vertexType: "NORMAL").isStop)
+    }
+
+    @Test("A flex ride's end that isn't a stop is left out, so it can't make the ride unknown")
+    func flexEndpointIsNotAStop() {
+        let pickup = Self.leg(trip: .accessible, to: .accessible, fromStop: false)
+        #expect(pickup.wheelchairAccess == .accessible)
+        #expect(Self.itinerary(pickup).wheelchairAccess == .accessible)
+        #expect(Self.leg(trip: .notAccessible, fromStop: false, toStop: false).wheelchairAccess == .notAccessible)
+        #expect(Self.leg(fromStop: false, toStop: false).wheelchairAccess == nil)
+
+        // A real stop the server says nothing about still reads as unknown.
+        #expect(Self.leg(trip: .accessible, to: .accessible).wheelchairAccess == .unknown)
+    }
+
+    @Test("A flex ride's end that isn't a stop gets no stop mark, even with wheelchair routing on")
+    func flexEndpointHasNoStopMark() {
+        let ride = WheelchairAccessMark.Ride(Self.leg(trip: .accessible, to: .accessible, fromStop: false), wheelchairRouting: true)
+        #expect(ride.vehicle == .symbol("Vehicle: wheelchair accessible"))
+        #expect(ride.boardingStop == nil)
+        #expect(ride.alightingStop == .symbol("Stop: wheelchair accessible"))
+    }
+
     @Test("An interlined ride is only as accessible as both of its trips")
     func mergedRide() {
         let first = Self.leg(trip: .accessible, from: .accessible, to: .accessible)
@@ -210,9 +237,14 @@ struct WheelchairAccessTests {
         mode: String = "BUS",
         trip: WheelchairAccess? = nil,
         from: WheelchairAccess? = nil,
-        to: WheelchairAccess? = nil
+        to: WheelchairAccess? = nil,
+        fromStop: Bool = true,
+        toStop: Bool = true
     ) -> Leg {
-        Leg(
+        // A flex ride can start or end at a place that isn't a stop.
+        let pickup = Place(name: "4th Ave & Main St", lon: -122.20, lat: 47.98, vertexType: "NORMAL")
+        let dropoff = Place(name: "Alderwood Mall", lon: -122.27, lat: 47.83, vertexType: "NORMAL")
+        return Leg(
             startTime: Date(timeIntervalSince1970: 1_766_400_000),
             endTime: Date(timeIntervalSince1970: 1_766_400_900),
             mode: mode,
@@ -221,8 +253,8 @@ struct WheelchairAccessTests {
             routeTextColor: nil,
             route: mode == "WALK" ? nil : "Swift Blue",
             agencyName: "Community Transit",
-            from: Place(name: "Everett Station", lon: -122.19, lat: 47.97, vertexType: "TRANSIT", stopCode: "2836", wheelchairBoarding: from),
-            to: Place(name: "Lynnwood City Center", lon: -122.29, lat: 47.81, vertexType: "TRANSIT", stopCode: "2764", wheelchairBoarding: to),
+            from: fromStop ? Place(name: "Everett Station", lon: -122.19, lat: 47.97, vertexType: "TRANSIT", stopCode: "2836", wheelchairBoarding: from) : pickup,
+            to: toStop ? Place(name: "Lynnwood City Center", lon: -122.29, lat: 47.81, vertexType: "TRANSIT", stopCode: "2764", wheelchairBoarding: to) : dropoff,
             legGeometry: LegGeometry(points: "AA@@", length: 4),
             distance: 1000,
             transitLeg: mode != "WALK",

@@ -63,3 +63,12 @@ public struct Place: Codable, Hashable {
         self.wheelchairBoarding = wheelchairBoarding
     }
 }
+
+extension Place {
+    /// True when this place is a transit stop, the only kind of place with a
+    /// `wheelchairBoarding` to report. A flex ride can pick a rider up or drop them
+    /// off somewhere that isn't a stop.
+    var isStop: Bool {
+        stopId != nil || vertexType == "TRANSIT"
+    }
+}
