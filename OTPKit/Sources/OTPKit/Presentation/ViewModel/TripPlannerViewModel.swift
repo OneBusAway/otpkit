@@ -125,6 +125,10 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
     /// Fetches the started trip's times, with the trip as it was planned.
     private var liveTrip: (planned: Itinerary, times: LiveTripTimes)?
 
+    /// The departures after the started trip's rides, which the rail shows a rider who
+    /// missed one. Nil for a server that can't find them: a REST server.
+    let laterDepartures: LaterDepartures?
+
     private var resetCount = 0
 
     /// Flag to prevent saving during initialization
@@ -147,6 +151,9 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         self.notificationCenter = notificationCenter
         self.currentLocationProvider = currentLocationProvider
         self.liveTimesEnvironment = liveTimesEnvironment
+        self.laterDepartures = (apiService as? LaterDeparturesService).map {
+            LaterDepartures(service: $0, environment: liveTimesEnvironment)
+        }
 
         // Set the first *available* transport mode as default, fallback to transit.
         // (Static helper because computed properties aren't usable until init completes.)

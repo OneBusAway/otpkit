@@ -362,3 +362,8 @@
 "service_alerts.more_fmt" = "还有 %d 条提醒";
 "service_alerts.sheet_title" = "服务提醒";
 "service_alerts.more_info" = "更多信息";
+
+/* Later departures, for a rider who missed a ride or will miss a connection */
+"rail.later_departures" = "后续班次";
+"rail.missed_it_later_departures" = "错过了？后续班次";
+"rail.missed_connection_fmt" = "您可能赶不上 %@";

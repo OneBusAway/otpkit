@@ -72,6 +72,7 @@ struct DirectionsSheetView: View {
         TimelineView(.periodic(from: .now, by: 10)) { context in
             content(now: context.date)
         }
+        .environment(\.laterDepartures, tripPlannerVM.laterDepartures)
         .presentationDragIndicator(.visible)
         .presentationDetents(
             [DirectionsSheetView.tipDetent, .medium, .large], selection: $sheetDetent

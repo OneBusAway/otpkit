@@ -1,0 +1,137 @@
+{
+  "data": {
+    "leg": {
+      "nextLegs": [
+        {
+          "id": "rO0ABXeGABhTQ0hFRFVMRURfVFJBTlNJVF9MRUdfVjMAQTQwOkxMUl8yMDI2LTEwLTE5XzIwMjYwOTAzX0xpbmtfRmFsbDI2UEhBY3RpdmVfV2Vla2RheV8yTElORV8zMDcyAAoyMDI2LTEyLTIyAAAADwAAABEABzQwOjExMjEACDQwOjk5NjA1AAA=",
+          "startTime": 1797981474000,
+          "endTime": 1797981864000,
+          "mode": "TRAM",
+          "transitLeg": true,
+          "distance": 5429.0,
+          "duration": 390.0,
+          "realTime": true,
+          "departureDelay": 114,
+          "arrivalDelay": 114,
+          "headsign": "Lynnwood City Center",
+          "route": {
+            "shortName": "2 Line",
+            "longName": "Lynnwood - Downtown Redmond",
+            "type": 0,
+            "color": "007CAD",
+            "textColor": "FFFFFF",
+            "agency": {
+              "name": "Sound Transit"
+            }
+          },
+          "from": {
+            "name": "Westlake",
+            "lon": -122.335785,
+            "lat": 47.611759,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "40:1121",
+              "code": null
+            }
+          },
+          "to": {
+            "name": "Univ of Washington",
+            "lon": -122.303736,
+            "lat": 47.650312,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "40:99605",
+              "code": null
+            }
+          }
+        },
+        {
+          "id": "rO0ABXeHABhTQ0hFRFVMRURfVFJBTlNJVF9MRUdfVjMAQjQwOkxMUl8yMDI2LTEwLTE5XzIwMjYwOTAzX0xpbmtfRmFsbDI2UEhBY3RpdmVfV2Vla2RheV8xMDA0NzlfMTA3MwAKMjAyNi0xMi0yMgAAABAAAAASAAc0MDoxMTIxAAg0MDo5OTYwNQAA",
+          "startTime": 1797981623000,
+          "endTime": 1797982013000,
+          "mode": "TRAM",
+          "transitLeg": true,
+          "distance": 5430.0,
+          "duration": 390.0,
+          "realTime": true,
+          "departureDelay": 23,
+          "arrivalDelay": 23,
+          "headsign": "Lynnwood City Center",
+          "route": {
+            "shortName": "1 Line",
+            "longName": "Lynnwood - Federal Way",
+            "type": 0,
+            "color": "28813F",
+            "textColor": "FFFFFF",
+            "agency": {
+              "name": "Sound Transit"
+            }
+          },
+          "from": {
+            "name": "Westlake",
+            "lon": -122.335785,
+            "lat": 47.611759,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "40:1121",
+              "code": null
+            }
+          },
+          "to": {
+            "name": "Univ of Washington",
+            "lon": -122.303736,
+            "lat": 47.650312,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "40:99605",
+              "code": null
+            }
+          }
+        },
+        {
+          "id": "rO0ABXeGABhTQ0hFRFVMRURfVFJBTlNJVF9MRUdfVjMAQTQwOkxMUl8yMDI2LTEwLTE5XzIwMjYwOTAzX0xpbmtfRmFsbDI2UEhBY3RpdmVfV2Vla2RheV8yTElORV8zMDczAAoyMDI2LTEyLTIyAAAADwAAABEABzQwOjExMjEACDQwOjk5NjA1AAA=",
+          "startTime": 1797982004000,
+          "endTime": 1797982394000,
+          "mode": "TRAM",
+          "transitLeg": true,
+          "distance": 5430.0,
+          "duration": 390.0,
+          "realTime": true,
+          "departureDelay": 164,
+          "arrivalDelay": 164,
+          "headsign": "Lynnwood City Center",
+          "route": {
+            "shortName": "2 Line",
+            "longName": "Lynnwood - Downtown Redmond",
+            "type": 0,
+            "color": "007CAD",
+            "textColor": "FFFFFF",
+            "agency": {
+              "name": "Sound Transit"
+            }
+          },
+          "from": {
+            "name": "Westlake",
+            "lon": -122.335785,
+            "lat": 47.611759,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "40:1121",
+              "code": null
+            }
+          },
+          "to": {
+            "name": "Univ of Washington",
+            "lon": -122.303736,
+            "lat": 47.650312,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "40:99605",
+              "code": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

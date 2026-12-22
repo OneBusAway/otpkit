@@ -205,6 +205,7 @@ struct BoardRowContent: View {
                     .font(.body.weight(.semibold))
             }
             subtitleLine
+            laterDepartures
         }
     }
 
@@ -221,6 +222,16 @@ struct BoardRowContent: View {
             stopReferenceLine
             rideSummaryLine
             RailAlertsRow(leg: leg)
+            laterDepartures
+        }
+    }
+
+    /// The rides after this one, while the rider waits for it or will reach its stop too
+    /// late to catch it.
+    @ViewBuilder
+    private var laterDepartures: some View {
+        if let reason = progress.laterDeparturesReason(forLegAt: legIndex) {
+            LaterDeparturesSection(leg: leg, reason: reason, now: progress.now)
         }
     }
 
@@ -253,6 +264,7 @@ struct BoardRowContent: View {
             }
 
             RailAlertsRow(leg: leg)
+            laterDepartures
         }
     }
 
@@ -331,6 +343,10 @@ struct RideRowContent: View {
 
                 stopLadder
                 RailAlertsRow(leg: leg)
+
+                if let reason = progress.laterDeparturesReason(forLegAt: legIndex) {
+                    LaterDeparturesSection(leg: leg, reason: reason, now: progress.now)
+                }
             }
         }
     }

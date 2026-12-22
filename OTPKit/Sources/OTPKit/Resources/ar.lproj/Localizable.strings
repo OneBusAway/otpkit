@@ -363,3 +363,8 @@
 "service_alerts.more_fmt" = "تنبيهات أخرى: %d";
 "service_alerts.sheet_title" = "تنبيهات الخدمة";
 "service_alerts.more_info" = "مزيد من المعلومات";
+
+/* Later departures, for a rider who missed a ride or will miss a connection */
+"rail.later_departures" = "المغادرات التالية";
+"rail.missed_it_later_departures" = "فاتتك؟ المغادرات التالية";
+"rail.missed_connection_fmt" = "قد يفوتك %@";
