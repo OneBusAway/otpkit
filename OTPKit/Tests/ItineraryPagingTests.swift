@@ -263,18 +263,37 @@ struct ItineraryMergeTests {
 // MARK: - View model
 
 /// Answers the first page from `plan` and each page from `pages`, keyed by cursor.
-/// `@unchecked Sendable`: used on the main actor only.
+/// `@unchecked Sendable`: `fetchPlan` runs off the main actor, and a page and a new plan
+/// can be in flight at once, so every read and write goes through `lock`.
 private final class PagingAPIService: APIService, @unchecked Sendable {
-    var plan: OTPResponse
-    var pages: [String: Result<OTPResponse, Error>] = [:]
-    private(set) var requests: [TripPlanRequest] = []
+    private let lock = NSLock()
+    private var storedPlan: OTPResponse
+    private var storedPages: [String: Result<OTPResponse, Error>] = [:]
+    private var storedRequests: [TripPlanRequest] = []
+
+    var plan: OTPResponse {
+        get { lock.withLock { storedPlan } }
+        set { lock.withLock { storedPlan = newValue } }
+    }
+
+    var pages: [String: Result<OTPResponse, Error>] {
+        get { lock.withLock { storedPages } }
+        set { lock.withLock { storedPages = newValue } }
+    }
+
+    var requests: [TripPlanRequest] {
+        lock.withLock { storedRequests }
+    }
 
     init(plan: OTPResponse) {
-        self.plan = plan
+        storedPlan = plan
     }
 
     func fetchPlan(_ request: TripPlanRequest) async throws -> OTPResponse {
-        requests.append(request)
+        let (plan, pages) = lock.withLock {
+            storedRequests.append(request)
+            return (storedPlan, storedPages)
+        }
         guard let cursor = request.pageCursor else { return plan }
         guard let page = pages[cursor] else { throw URLError(.badServerResponse) }
         return try page.get()
