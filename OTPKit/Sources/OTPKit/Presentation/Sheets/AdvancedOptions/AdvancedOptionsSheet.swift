@@ -76,7 +76,7 @@ private extension AdvancedOptionsSheet {
             HStack {
                 Image(systemName: "figure.roll")
                     .foregroundColor(theme.primaryColor)
-                    .frame(width: 24)
+                    .iconColumn()
 
                 Text(OTPLoc("advanced_options.wheelchair_accessible", comment: "Wheelchair accessible toggle label"))
 
@@ -123,7 +123,7 @@ private extension AdvancedOptionsSheet {
             HStack {
                 Image(systemName: "figure.walk")
                     .foregroundColor(theme.primaryColor)
-                    .frame(width: 24)
+                    .iconColumn()
                     .accessibilityHidden(true)
 
                 Picker(

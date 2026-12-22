@@ -43,6 +43,7 @@ extension Leg: Decodable {
         case steps
         case headsign
         case intermediateStops
+        case alerts
     }
 
     public init(from decoder: Decoder) throws {
@@ -77,5 +78,9 @@ extension Leg: Decodable {
         steps = try container.decodeIfPresent([Step].self, forKey: .steps)
         headsign = try container.decodeIfPresent(String.self, forKey: .headsign)
         intermediateStops = try container.decodeIfPresent([Place].self, forKey: .intermediateStops)
+
+        // An alert the decoder can't read costs only that alert, never the leg's
+        // other alerts or the trip plan.
+        alerts = ServiceAlert.cleaned(try container.decodeIfPresent(LossyList<ServiceAlert>.self, forKey: .alerts)?.elements ?? [])
     }
 }

@@ -341,3 +341,10 @@
 "rail.ride_bike_to_fmt" = "Sumakay papuntang %@";
 "rail.drop_off_bike" = "Ibalik ang bisikleta";
 "rail.ride_distance_duration_fmt" = "%1$@, mga %2$@";
+
+/* Service alerts on a planned trip */
+"service_alerts.badge" = "Abiso sa serbisyo";
+"service_alerts.more_one" = "1 pang abiso";
+"service_alerts.more_fmt" = "%d pang abiso";
+"service_alerts.sheet_title" = "Mga Abiso sa Serbisyo";
+"service_alerts.more_info" = "Higit Pang Impormasyon";

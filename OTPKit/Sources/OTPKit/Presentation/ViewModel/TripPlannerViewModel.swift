@@ -231,7 +231,8 @@ public class TripPlannerViewModel: ObservableObject {
             maxWalkDistance: maxWalkingDistance.meters,
             wheelchairAccessible: isWheelchairAccessible,
             arriveBy: timePreference == .arriveBy,
-            viaPoint: viaPoint
+            viaPoint: viaPoint,
+            routePreference: routePreference
         )
 
         // Start loading state

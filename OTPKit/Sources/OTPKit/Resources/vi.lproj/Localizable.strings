@@ -341,3 +341,10 @@
 "rail.ride_bike_to_fmt" = "Đi đến %@";
 "rail.drop_off_bike" = "Trả xe đạp";
 "rail.ride_distance_duration_fmt" = "%1$@, khoảng %2$@";
+
+/* Service alerts on a planned trip */
+"service_alerts.badge" = "Thông báo dịch vụ";
+"service_alerts.more_one" = "Thêm 1 thông báo";
+"service_alerts.more_fmt" = "Thêm %d thông báo";
+"service_alerts.sheet_title" = "Thông báo dịch vụ";
+"service_alerts.more_info" = "Thêm thông tin";

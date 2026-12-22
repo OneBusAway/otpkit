@@ -96,6 +96,12 @@ public struct Itinerary: Codable, Hashable {
         return mergedLegs
     }
 
+    /// Every service alert on this itinerary's transit legs, each once, in the order
+    /// the legs run. See `Leg.serviceAlerts` for why other legs' alerts are left out.
+    public var serviceAlerts: [ServiceAlert] {
+        ServiceAlert.deduplicated(legs.flatMap(\.serviceAlerts))
+    }
+
     public var summary: String {
         let time = Formatters.formatDateToTime(startTime)
         let formattedDuration = Formatters.formatTimeDuration(duration)

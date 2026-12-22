@@ -341,3 +341,10 @@
 "rail.ride_bike_to_fmt" = "Roulez jusqu'à %@";
 "rail.drop_off_bike" = "Déposez le vélo";
 "rail.ride_distance_duration_fmt" = "%1$@, environ %2$@";
+
+/* Service alerts on a planned trip */
+"service_alerts.badge" = "Alerte de service";
+"service_alerts.more_one" = "1 autre alerte";
+"service_alerts.more_fmt" = "%d autres alertes";
+"service_alerts.sheet_title" = "Alertes de service";
+"service_alerts.more_info" = "Plus d'informations";

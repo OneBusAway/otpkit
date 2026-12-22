@@ -341,3 +341,10 @@
 "rail.ride_bike_to_fmt" = "%@까지 타고 가기";
 "rail.drop_off_bike" = "자전거 반납";
 "rail.ride_distance_duration_fmt" = "%1$@, 약 %2$@";
+
+/* Service alerts on a planned trip */
+"service_alerts.badge" = "운행 알림";
+"service_alerts.more_one" = "알림 1개 더";
+"service_alerts.more_fmt" = "알림 %d개 더";
+"service_alerts.sheet_title" = "운행 알림";
+"service_alerts.more_info" = "자세한 정보";

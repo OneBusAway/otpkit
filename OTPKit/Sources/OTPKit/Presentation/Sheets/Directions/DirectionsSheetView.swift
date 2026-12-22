@@ -116,7 +116,11 @@ struct DirectionsSheetView: View {
                     focusInstruction: $focusTipInstruction
                 )
             } else {
+                // The rail between them scrolls, so on a short sheet it gives way
+                // before the header or the buttons are squeezed. The header goes
+                // first: at equal priority it got half the sheet and lost a line.
                 TripHeaderView(trip: trip, progress: progress)
+                    .layoutPriority(2)
 
                 Divider()
 
@@ -126,6 +130,7 @@ struct DirectionsSheetView: View {
                 )
 
                 footer(progress)
+                    .layoutPriority(1)
             }
         }
         .onChange(of: progress.phase) { _, _ in

@@ -475,6 +475,23 @@ struct TripPlannerViewModelTests {
         #expect(mockAPIService.lastRequest?.maxWalkDistance == WalkingDistance.halfMile.meters)
     }
 
+    @Test("planTrip uses routePreference setting")
+    func planTripUsesRoutePreference() async throws {
+        let mockAPIService = TestFixtures.MockAPIService()
+        mockAPIService.mockResponse = TestHelpers.response(with: [])
+
+        let viewModel = createViewModel(mockAPIService: mockAPIService)
+        viewModel.selectedOrigin = TestHelpers.location(title: "Origin")
+        viewModel.selectedDestination = TestHelpers.location(title: "Destination")
+        viewModel.routePreference = .fewestTransfers
+
+        viewModel.planTrip()
+
+        await waitForLoadingComplete(viewModel)
+
+        #expect(mockAPIService.lastRequest?.routePreference == .fewestTransfers)
+    }
+
     @Test("planTrip uses arriveBy when timePreference is arriveBy")
     func planTripUsesArriveBy() async throws {
         let mockAPIService = TestFixtures.MockAPIService()

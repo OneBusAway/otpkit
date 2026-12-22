@@ -47,11 +47,17 @@ public actor RestAPIService: APIService {
             arriveBy: request.arriveBy,
             maxWalkDistance: request.maxWalkDistance,
             wheelchair: request.wheelchairAccessible,
-            intermediatePlaces: request.viaPoint.map { [$0.formattedForAPI] } ?? []
+            intermediatePlaces: request.viaPoint.map { [$0.formattedForAPI] } ?? [],
+            walkReluctance: request.planningWeights.walkReluctance,
+            transferPenalty: request.planningWeights.transferPenalty
         )
     }
 
-    /// Fetches a trip plan from the API
+    /// Fetches a trip plan from the API.
+    ///
+    /// `maxWalkDistance` is always sent: OTP 1 still limits walking with it. OTP 2 ignores
+    /// it, so `walkReluctance` carries the walking choice there; it and `transferPenalty`
+    /// are sent only when set, leaving the server's defaults otherwise.
     public func fetchPlan(
         fromPlace: String,
         toPlace: String,
@@ -61,7 +67,9 @@ public actor RestAPIService: APIService {
         arriveBy: Bool,
         maxWalkDistance: Int,
         wheelchair: Bool,
-        intermediatePlaces: [String] = []
+        intermediatePlaces: [String] = [],
+        walkReluctance: Double? = nil,
+        transferPenalty: Int? = nil
     ) async throws -> OTPResponse {
         var components = URLComponents(
             url: buildURL(endpoint: "plan"),
@@ -84,6 +92,12 @@ public actor RestAPIService: APIService {
         components.queryItems?.append(contentsOf: intermediatePlaces.map {
             .init(name: "intermediatePlaces", value: $0)
         })
+        if let walkReluctance {
+            components.queryItems?.append(.init(name: "walkReluctance", value: String(walkReluctance)))
+        }
+        if let transferPenalty {
+            components.queryItems?.append(.init(name: "transferPenalty", value: String(transferPenalty)))
+        }
 
         let request = URLRequest(url: components.url!)
 

@@ -80,8 +80,10 @@ struct TopControlsOverlay: View {
 
     // MARK: - Action Buttons
 
+    /// Side by side until the accessibility sizes, where two buttons on one line broke
+    /// their labels letter by letter; there each gets the full width.
     private var actionButtons: some View {
-        HStack(spacing: 16) {
+        LargeTextStack(rowSpacing: 16, columnSpacing: 12) {
             Button(action: { tripPlannerVM.presentSheet(.advancedOptions) }) {
                 HStack(spacing: 8) {
                     Image(systemName: "slider.horizontal.3")

@@ -19,7 +19,7 @@ struct OptionRowView: View {
         HStack {
             Image(systemName: iconName)
                 .foregroundColor(.blue)
-                .frame(width: 24)
+                .iconColumn()
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

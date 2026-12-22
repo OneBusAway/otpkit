@@ -22,26 +22,18 @@ struct ItineraryPreviewView: View {
                 Text(SpokenText.duration(itinerary.duration))
                     .font(.title)
                     .fontWeight(.semibold)
-                HStack(spacing: 4) {
-                    Text(OTPLoc("trip_preview.depart_label"))
-                        .foregroundStyle(.secondary)
-                    Text(Formatters.formatDateToTime(itinerary.startTime))
-                        .fontWeight(.medium)
-                    Text("•")
-                        .foregroundStyle(.secondary)
-                    Text(OTPLoc("trip_preview.arrive_label"))
-                        .foregroundStyle(.secondary)
-                    Text(Formatters.formatDateToTime(itinerary.endTime))
-                        .fontWeight(.medium)
-                        .foregroundStyle(.secondary)
-                }
-                .font(.subheadline)
+                ItineraryTimesView(itinerary: itinerary)
 
                 legsFlow(itinerary: itinerary)
                     .frame(
                         maxWidth: .infinity,
                         alignment: .leading
                     )
+
+                if let alertStyle = ServiceAlertStyle.style(for: itinerary.serviceAlerts) {
+                    ServiceAlertBadge(style: alertStyle)
+                        .padding(.top, 4)
+                }
 
                 if let text = WheelchairAccessMark.tripLine(for: itinerary.wheelchairAccess, wheelchairRouting: wheelchairRouting) {
                     WheelchairAccessLine(text: text)
