@@ -10,6 +10,8 @@ import SwiftUI
 struct DirectionLegVehicleView: View {
     let leg: Leg
 
+    @Environment(\.wheelchairRouting) private var wheelchairRouting
+
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
@@ -29,9 +31,12 @@ struct DirectionLegVehicleView: View {
                         Text(boardingText)
                             .font(.headline)
 
-                        Text(leg.headsign ?? "")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(leg.headsign ?? "")
+                            wheelchairSymbol(for: wheelchairMarks.vehicle)
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
 
                         HStack {
                             // The boarding stop, not `leg.to` — that is where the rider gets off,
@@ -46,7 +51,12 @@ struct DirectionLegVehicleView: View {
                                         Formatters.formatDateToTime(leg.startTime)))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
+
+                            wheelchairSymbol(for: wheelchairMarks.boardingStop)
                         }
+
+                        wheelchairLine(for: wheelchairMarks.vehicle)
+                        wheelchairLine(for: wheelchairMarks.boardingStop)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -76,12 +86,39 @@ struct DirectionLegVehicleView: View {
                                         Formatters.formatDateToTime(leg.endTime)))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
+
+                            wheelchairSymbol(for: wheelchairMarks.alightingStop)
                         }
+
+                        wheelchairLine(for: wheelchairMarks.alightingStop)
                     }
                 }
                 .accessibilityElement(children: .combine)
             }
             Spacer()
+        }
+    }
+
+    // MARK: - Wheelchair access
+
+    private var wheelchairMarks: WheelchairAccessMark.Ride {
+        WheelchairAccessMark.Ride(leg, wheelchairRouting: wheelchairRouting)
+    }
+
+    @ViewBuilder
+    private func wheelchairSymbol(for mark: WheelchairAccessMark?) -> some View {
+        if case .symbol(let label) = mark {
+            WheelchairAccessSymbol(label: label)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func wheelchairLine(for mark: WheelchairAccessMark?) -> some View {
+        if case .line(let text) = mark {
+            WheelchairAccessLine(text: text)
+                .font(.subheadline)
         }
     }
 

@@ -39,6 +39,7 @@ struct ItineraryDetailsView: View {
                                 .padding(.horizontal, 20)
                                 Divider()
                             }
+                            .environment(\.wheelchairRouting, tripPlannerVM.isWheelchairAccessible)
 
                             DirectionLegOriginDestinationView(
                                 title: OTPLoc("map.destination", comment: "The destination of a trip"),

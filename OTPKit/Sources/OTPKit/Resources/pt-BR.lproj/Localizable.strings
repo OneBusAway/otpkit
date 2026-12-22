@@ -191,6 +191,16 @@
 "leg.show_steps" = "Mostrar instruções a pé";
 "leg.hide_steps" = "Ocultar instruções a pé";
 
+/* Wheelchair access */
+"wheelchair.trip.not_accessible" = "Não acessível para cadeira de rodas";
+"wheelchair.trip.unknown" = "Acessibilidade para cadeira de rodas desconhecida";
+"wheelchair.vehicle.accessible" = "Veículo: acessível para cadeira de rodas";
+"wheelchair.vehicle.not_accessible" = "Veículo: não acessível para cadeira de rodas";
+"wheelchair.vehicle.unknown" = "Veículo: acessibilidade para cadeira de rodas desconhecida";
+"wheelchair.stop.accessible" = "Parada: acessível para cadeira de rodas";
+"wheelchair.stop.not_accessible" = "Parada: não acessível para cadeira de rodas";
+"wheelchair.stop.unknown" = "Parada: acessibilidade para cadeira de rodas desconhecida";
+
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "Partir às %@";
 "trip_options.arrive_by_time" = "Chegar até %@";

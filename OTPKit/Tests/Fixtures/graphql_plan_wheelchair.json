@@ -1,0 +1,523 @@
+{
+  "data": {
+    "plan": {
+      "date": 1797962400000,
+      "from": {
+        "name": "Origin",
+        "lon": -122.2021,
+        "lat": 47.979,
+        "vertexType": "NORMAL"
+      },
+      "to": {
+        "name": "Destination",
+        "lon": -122.3151,
+        "lat": 47.8209,
+        "vertexType": "NORMAL"
+      },
+      "routingErrors": [],
+      "itineraries": [
+        {
+          "duration": 2816,
+          "startTime": 1797962532000,
+          "endTime": 1797965348000,
+          "walkTime": 776,
+          "waitingTime": 0,
+          "walkDistance": 709.82,
+          "elevationLost": 0.0,
+          "elevationGained": 0.0,
+          "numberOfTransfers": 0,
+          "legs": [
+            {
+              "startTime": 1797962532000,
+              "endTime": 1797963180000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {
+                "name": "Origin",
+                "lon": -122.2021,
+                "lat": 47.979,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Wetmore Ave SB Station",
+                "lon": -122.206805,
+                "lat": 47.976667,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:2836",
+                  "code": "2836",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "g|ycHbrzhVA|C?r@CfCAzAjECFFDA?NA`@B@@B?B?B@tA?L@`BAFABT@D?xBEpBC?X?F?P?@@tDB?",
+                "length": 29
+              },
+              "distance": 622.73,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 648.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 162.72,
+                  "streetName": "Hewitt Avenue",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.202098,
+                  "lat": 47.9790848
+                }
+              ]
+            },
+            {
+              "startTime": 1797963180000,
+              "endTime": 1797965220000,
+              "mode": "BUS",
+              "route": {
+                "shortName": "Swift Blue",
+                "longName": "Everett Station - Shoreline North/185th Station",
+                "type": 3,
+                "color": "006CFF",
+                "textColor": "FFFFFF",
+                "agency": {
+                  "name": "Community Transit"
+                }
+              },
+              "trip": {
+                "wheelchairAccessible": "POSSIBLE"
+              },
+              "from": {
+                "name": "Wetmore Ave SB Station",
+                "lon": -122.206805,
+                "lat": 47.976667,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:2836",
+                  "code": "2836",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Crossroads SB Station at 196th St SW",
+                "lon": -122.315656,
+                "lat": 47.820787,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:2764",
+                  "code": "2764",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "slycHpo{hV?@@z@@fB@d@?R?H?T@zA@dB?N?R?R@V@r@?l@@jA@tA?l@?T?v@bACR?ZAzACz@Ad@AR?l@AhBEt@A^Ad@A`EGhDGzACr@AjACn@AN?D?~@ArACxACR?J?x@Cr@AR?d@Aj@A`@APAt@A^Ah@AL?R?d@A\\Al@AF?b@A`CG`CGbAAJ?h@AH?^AT?R?X?l@AnAAFAL?J?NAN?r@Ar@Ab@AfAC\\Ab@A^?V?`@?r@@R@VBLBLBPBb@JB@PDTFd@Pl@Xn@Z~E`CRJnB~@p@Z`@Rb@Nr@RLBj@NLBNBRDVDXDf@FnANb@D^Dd@FdAJ|@HF@nALh@DL@tANJ@j@HjALXDNBLBH@TDLBJBb@HRDLBHBNBt@Nz@VVHt@TvAd@t@Vt@VfA^JDt@VHBp@Tl@TpAd@PFVHHBPFVHLDn@Tn@TTHXJf@PVHNDHBHB\\LRF\\LLDXJ`@N\\LNDNFND\\JRFNDVFh@LH@NDl@L~@PH@F@J@LB`@H^FD@RDPDd@Hj@JTDF@^FXF@@B?j@JtAVpATvAVh@Hh@Jz@Nn@JVDH@pATj@J|@N`@HTDl@JPB\\FJ@h@Jb@HhAR|AX`@HNBXFn@JXFXDJB\\FXFVDh@HZFPBRDRDj@JJB^FXDn@JF@RDNBj@JLBNBHBd@Hl@JNBz@ND@l@JPDp@Lf@NNDXHlAb@t@\\h@VFDJFHFLFNHXPp@b@JHVRPLt@n@j@f@x@t@f@d@x@t@~BvBjBdB|@x@vArA`@^hBbBxArAVTTTb@`@\\ZfAbA^ZZXFFLJ\\ZRRjAdALJh@d@\\ZXVXVTRTTRRZX@@b@`@f@b@VT`@^l@h@\\Zb@`@ZXhBbB\\ZFFHHr@l@fB~ABBFFTRJHVTPPLJt@p@n@l@p@l@JJ`BzAPNl@j@HH`@^xBnBPNJJXVt@p@XVh@f@f@d@HHNL\\\\TTTR\\\\^Zt@r@TRn@j@n@j@NNVTNLVTXTp@l@JJb@^DDv@r@t@p@d@b@^^n@n@d@d@\\ZZXVTNLf@b@jAfAn@j@XVLL\\Xx@t@^\\n@j@FFPNNLXV\\XdB`BVTFFRP~@z@r@n@HF\\\\VT`A|@HFhAfAj@h@XVJJbA~@VVbA~@NNXVJJf@d@JJlAhADDLJFF^Zv@r@HFd@d@jBbBPNj@h@bA~@zBrBb@`@~@z@f@b@RPx@t@NLv@t@FFHFTT`A|@zAtAn@j@bA|@v@r@tArApAjABBRR`@^`@^JJVRFFXXNL`Az@`A|@d@b@l@h@fAbAj@h@^^d@b@^\\XVRRrAnAPPNNTP\\ZXVTRjAfAx@t@^^NL`@\\|@v@b@^j@f@tAnAt@p@^\\\\ZRPXVLLXVd@b@h@f@\\ZRP~@x@HHNNvApAXVz@v@ZXf@d@RPhBbBd@b@tBlBXVt@p@TTj@f@b@`@d@b@|AvA|ArARRPPb@^VTfA~@v@v@~@x@h@f@NN`Az@XVd@b@d@b@NL`@^d@b@n@l@f@d@LJp@l@v@r@dA`Af@d@t@p@ZXTRp@n@JHd@`@fAbAXV|@x@LJlAfAZVLJt@p@VTNLRPNNRRZXZX^\\ZXPPTRj@h@RR^\\d@d@bA~@pAjABBXTLLTRRPb@`@l@j@RPJJRPVVZXNNd@b@FXHF~@|@~@|@b@b@h@d@`Az@VTTRNNfAbAXVr@n@d@b@l@h@f@d@\\ZPNNLTBtAhAd@b@h@d@VT`A|@`@^dA~@j@j@hAbAx@t@HFxAtApAhAPPDDLJFF\\Zp@l@PNZXFF\\Zb@`@r@p@LJHH\\Z\\ZJHJJZVDDXVPNZXTR\\\\NL\\Zx@t@DDd@b@p@l@zAtA^\\\\Z`@^ZXf@d@b@`@d@b@l@h@VTt@p@^\\j@f@tApAv@r@tAnAPPrCfCRRl@h@LL`A|@h@b@HHlA~@~@l@HFTNl@Zj@ZXLbA`@NDd@NNDxAf@RFZHl@PJDh@NbAXnBj@hBh@j@PRFl@P`@LXHVH`@JlBj@LDJBPDTHNDj@NZHLDND`Bd@jA^b@LF@VHx@TD@^JZJd@NZJj@PNDl@R`AZFBFB`A^PJ^RtAx@`Ar@XR~ApA~@t@j@f@pAdAt@l@NLJHXVZVd@^\\XXTFFx@p@jA`An@f@TRVRVRDDNLr@j@b@^j@d@rAfAHHfBvAJHVRNLf@b@^Zt@l@LJt@n@h@b@r@l@NLTPn@h@JHLJPNTRb@^h@b@XThA~@n@h@j@d@l@f@VTd@^v@n@RPZVNLVRZVLJrAfAd@`@z@r@^Zf@`@LJbAz@dCrBj@d@ZV~ApA`BtATPl@f@NJ^ZPNb@\\HFRPl@f@NL`@^NLn@f@`@\\RPf@`@jA`Ad@^t@l@v@p@JHRP^ZZVHFNLNLb@\\PNJHTRPLd@^TPd@^VRPNVTXTd@^n@h@^Zb@^fA|@bAz@XT",
+                "length": 852
+              },
+              "distance": 19706.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 2040.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": "Shoreline North/185th Station",
+              "intermediatePlaces": [
+                {
+                  "name": "41st St SB Station",
+                  "lon": -122.210975,
+                  "lat": 47.962858,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "CommTrans:2820",
+                    "code": "2820"
+                  }
+                },
+                {
+                  "name": "50th St SB Station",
+                  "lon": -122.213903,
+                  "lat": 47.951626,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "CommTrans:2816",
+                    "code": "2816"
+                  }
+                }
+              ],
+              "steps": []
+            },
+            {
+              "startTime": 1797965220000,
+              "endTime": 1797965348000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {
+                "name": "Crossroads SB Station at 196th St SW",
+                "lon": -122.315656,
+                "lat": 47.820787,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:2764",
+                  "code": "2764",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Destination",
+                "lon": -122.3151,
+                "lat": 47.8209,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "{~zbHzwpiVA@]WMAABACCGACCE@I@U@_@@Q@CHFNL",
+                "length": 16
+              },
+              "distance": 87.09,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 128.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 28.38,
+                  "streetName": "Pacific Highway",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.3156659,
+                  "lat": 47.8207906
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "duration": 2971,
+          "startTime": 1797963451000,
+          "endTime": 1797966422000,
+          "walkTime": 995,
+          "waitingTime": 116,
+          "walkDistance": 868.75,
+          "elevationLost": 0.0,
+          "elevationGained": 0.0,
+          "numberOfTransfers": 1,
+          "legs": [
+            {
+              "startTime": 1797963451000,
+              "endTime": 1797964260000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {
+                "name": "Origin",
+                "lon": -122.2021,
+                "lat": 47.979,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Broadway & 34th St",
+                "lon": -122.201491,
+                "lat": 47.972819,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:2367",
+                  "code": "2367",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "g|ycHbrzhV?_A@AB?hDCR?@?T?PAv@AB?pACf@ARAL?HHT?PABGBEDC|@AT?z@AJA?BT??CD?ZADBL?H?BED?BDRArBCJE~@CD@F@L?D?H??C@AP?|BE~@AL??@",
+                "length": 52
+              },
+              "distance": 731.77,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 809.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 23.72,
+                  "streetName": "Hewitt Avenue",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.202098,
+                  "lat": 47.9790848
+                }
+              ]
+            },
+            {
+              "startTime": 1797964260000,
+              "endTime": 1797965820000,
+              "mode": "BUS",
+              "route": {
+                "shortName": "512",
+                "longName": "Everett Station - Lynnwood City Center Station",
+                "type": 3,
+                "color": "2B376E",
+                "textColor": "FFFFFF",
+                "agency": {
+                  "name": "Sound Transit"
+                }
+              },
+              "trip": {
+                "wheelchairAccessible": "POSSIBLE"
+              },
+              "from": {
+                "name": "Broadway & 34th St",
+                "lon": -122.201491,
+                "lat": 47.972819,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:2367",
+                  "code": "2367",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Lynnwood City Center Station Bay D3",
+                "lon": -122.296312,
+                "lat": 47.815878,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:2422",
+                  "code": "2422",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "cuxcHdmzhVXAd@AX?\\AdBC~@Af@AP?b@Al@AR?`@AZAd@Ab@ARAJ?ZAP?D?TAr@ChACf@AH?R?\\Ad@AZ?V?hAA~@AxAC`@AdAA`BCd@Ab@Af@Ah@A|AIRC\\Ep@In@I\\Gt@Kv@AZAf@G`@Cr@OVEh@ExAI|AGr@E`@C\\G^In@SxAk@x@U^Id@En@C~@A\\?v@?~B?vAAhACxACfCErACvB@n@@tADfABh@B`AD|ENNA`AGxAO`AOJAv@MbAQnAWj@MbAUp@Oh@Kb@KxFmAzMuCfDs@`AQp@Iv@Et@Al@Ap@Bx@F~ANd@DbBLVBZBd@D\\B\\BT@X@`@@f@?P?r@Ct@Gp@Ip@K`@GpB[r@KzB]f@I`BWx@Mp@KrASd@Ib@I`@Gb@Gn@Ij@Gb@Cj@Cz@Af@B^B`@Dr@Jl@L\\Hz@ZPHNF\\N^RZPt@h@bAz@j@l@\\^\\b@X`@Zd@^n@\\p@l@lAx@hBl@nAf@fAx@fB|@fBR^^n@RZRXV\\VZZ^TVZZXVXTRNNJVNPJXNRJVLXLb@N`@N^Ln@RfCv@pBl@bDbApBn@XJxE`B|CdAlDjAvBp@NFxFpB`LvDpS`HlGjBlP`FdBj@xAj@pDjApGvBtCf@jGxArJtCZeCZJxCjAzAl@lAd@nCfA[jBpCnAhD|A|DnBvBfBhAlAd@j@fAzAjBtCjBhDb@j@v@bAr@bAp@|@r@`ArAnBp@z@fClDzHnKhQhVX^nH`KlJtMlAbBxG`JvBtClIhL`DjEjA~AlBhCv@hA`ApAx@dAz@bAbAbA|@x@`BlA|@j@rAp@nAf@fA^jAZ~AXfC`@pBZhG~@tDj@xB\\rBZbBVz@LlAR^Fd@JdAX`AZZLbA`@nAn@v@d@r@f@ZTlA`ApAdA|@r@dA|@RNRP`@\\~[~WjI|GpFpEpAfApAfAFDlA`BFHJLl@j@n@l@TTRRRRPRRVRXTZhCrDTXHHFFJHFDJFFBHBF@N@H?VRPNJPLR?j@AfBAdBkE[iAIc@Ca@G]Ic@Qc@Ue@]OMQQe@o@Yg@c@w@k@kAUe@MU_@k@Ya@b@q@Lc@b@f@BZNn@Pf@Zn@PZ\\@JWEi@W[_@e@SW[_@OEc@g@Bm@C_AB}AJiAXmAHMHGJAL@t@l@bAt@vAz@rAl@tAf@dBb@lB^f@JvLtB`@JZHZF\\Jp@Tl@RdA^|@NrATtEt@pATr@Jr@Ll@JdB\\rDl@`Dh@fFx@nCd@bEp@xIvAzB^xDl@fAR~AXdAVzAd@h@Rn@TLFj@Vt@\\ZNTLdAf@n@^`Aj@r@f@dAv@t@n@`A|@hAhA~@fAb@f@t@`At@bAp@`Ad@t@Zf@Zh@Xf@Vd@Zl@b@|@x@hB`@~@Vj@dB~DrBxERb@Th@N\\d@fARd@`BrD\\t@xB|EtA~CbA`ClAvCLXvAdDhExJhE~JnFbMdB~DbCtFbCvFlBlE~AnCx@~Av@~AzA|Cj@fAbCrFx@lB|BpFW^QPKLUZg@j@]Xg@Xq@T[DW@Y?a@?wDEgAA?jAKBEFEJAJ?L?p@CxEAt@@LBHDHDBH?FCDEBI@K@{@@iC",
+                "length": 499
+              },
+              "distance": 22446.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 1560.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": "Lynnwood City Center Station",
+              "intermediatePlaces": [
+                {
+                  "name": "South Everett Fwy Station Bay 3",
+                  "lon": -122.214478,
+                  "lat": 47.899018,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "CommTrans:2868",
+                    "code": "2868"
+                  }
+                },
+                {
+                  "name": "Ash Way Park & Ride Bay 2",
+                  "lon": -122.258253,
+                  "lat": 47.852882,
+                  "vertexType": "TRANSIT",
+                  "stop": {
+                    "gtfsId": "CommTrans:2131",
+                    "code": "2131"
+                  }
+                }
+              ],
+              "steps": []
+            },
+            {
+              "startTime": 1797965820000,
+              "endTime": 1797965884000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {
+                "name": "Lynnwood City Center Station Bay D3",
+                "lon": -122.296312,
+                "lat": 47.815878,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:2422",
+                  "code": "2422",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Lynnwood City Center Station Bay C5",
+                "lon": -122.295813,
+                "lat": 47.816041,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:3244",
+                  "code": "3244",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "e`zbH~~liVA?@mAOAO??SA?",
+                "length": 7
+              },
+              "distance": 54.65,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 64.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 54.67,
+                  "streetName": "platform",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.2963117,
+                  "lat": 47.8158858
+                }
+              ]
+            },
+            {
+              "startTime": 1797966000000,
+              "endTime": 1797966300000,
+              "mode": "BUS",
+              "route": {
+                "shortName": "Swift Orange",
+                "longName": "Edmonds College - McCollum Park P&R",
+                "type": 3,
+                "color": "F24C21",
+                "textColor": "FFFFFF",
+                "agency": {
+                  "name": "Community Transit"
+                }
+              },
+              "trip": {
+                "wheelchairAccessible": "POSSIBLE"
+              },
+              "from": {
+                "name": "Lynnwood City Center Station Bay C5",
+                "lon": -122.295813,
+                "lat": 47.816041,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:3244",
+                  "code": "3244",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Hwy 99 WB Station",
+                "lon": -122.314391,
+                "lat": 47.82128,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:3246",
+                  "code": "3246",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "u`zbHz{liVARAvEAz@AJCHEDGB?z@W?u@?iA?gA@c@?cF@c@?aB@sA?oB@o@@qA@m@CAtAAl@?`@?XAn@?d@?`A?TAjAAdA?d@?f@A|@?VAnB?J?\\?X?R?HAvBAdA?DAr@?XCx@Er@QvCCTKvAKpBCd@Af@An@?d@@f@@b@FjAFx@H|@NtAB^Bh@@^@d@?F@\\?P?N?N?J?v@AhC?^?D@lB?x@?`A?v@@j@?D@t@?~@?J?H?J?|@?f@?L?bA",
+                "length": 92
+              },
+              "distance": 1949.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 300.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": "Edmonds College",
+              "intermediatePlaces": [],
+              "steps": []
+            },
+            {
+              "startTime": 1797966300000,
+              "endTime": 1797966422000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {
+                "name": "Hwy 99 WB Station",
+                "lon": -122.314391,
+                "lat": 47.82128,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "CommTrans:3246",
+                  "code": "3246",
+                  "wheelchairBoarding": "NO_INFORMATION"
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Destination",
+                "lon": -122.3151,
+                "lat": 47.8209,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "_b{bH~opiV@??HAZAHCJ@@?@?D@DDBFBRJHD@?@HBJHFNL",
+                "length": 19
+              },
+              "distance": 82.33,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 122.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 66.52,
+                  "streetName": "196th Street Southwest",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.3143911,
+                  "lat": 47.8212726
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

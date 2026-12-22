@@ -191,6 +191,16 @@
 "leg.show_steps" = "顯示步行路線";
 "leg.hide_steps" = "隱藏步行路線";
 
+/* Wheelchair access */
+"wheelchair.trip.not_accessible" = "輪椅不可通行";
+"wheelchair.trip.unknown" = "輪椅通行情況未知";
+"wheelchair.vehicle.accessible" = "車輛：輪椅可乘坐";
+"wheelchair.vehicle.not_accessible" = "車輛：輪椅不可乘坐";
+"wheelchair.vehicle.unknown" = "車輛：輪椅乘坐情況未知";
+"wheelchair.stop.accessible" = "站點：輪椅可通行";
+"wheelchair.stop.not_accessible" = "站點：輪椅不可通行";
+"wheelchair.stop.unknown" = "站點：輪椅通行情況未知";
+
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "%@ 出發";
 "trip_options.arrive_by_time" = "%@ 前抵達";
