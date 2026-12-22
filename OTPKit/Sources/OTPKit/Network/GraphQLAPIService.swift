@@ -45,7 +45,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// Fetches a trip plan using a `TripPlanRequest`
     public func fetchPlan(_ request: TripPlanRequest) async throws -> OTPResponse {
         let urlRequest = try makeGraphQLRequest(
-            query: Self.planQuery(includingVia: request.viaPoint != nil),
+            query: Self.planQuery(includingVia: request.viaPoint != nil, weights: request.planningWeights),
             variables: Self.planVariables(for: request)
         )
 
@@ -154,6 +154,16 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             "maxWalkDistance": Double(request.maxWalkDistance)
         ]
 
+        // Each weight is sent only when the rider's choices set one, so the default
+        // choices send what they always have.
+        let weights = request.planningWeights
+        if let walkReluctance = weights.walkReluctance {
+            variables["walkReluctance"] = walkReluctance
+        }
+        if let transferPenalty = weights.transferPenalty {
+            variables["transferPenalty"] = transferPenalty
+        }
+
         // Omitted entirely when absent: a null `via` and a missing `via` are not
         // guaranteed to be treated identically by every OTP build.
         if let viaPoint = request.viaPoint {
@@ -226,9 +236,27 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// argument (with its `PlanViaLocationInput` type) only exists on OTP 2.7+ — a
     /// document that always declared it would break every plan request, transit
     /// included, against older 2.x servers.
-    static func planQuery(includingVia: Bool) -> String { // swiftlint:disable:this function_body_length
-        let viaDeclaration = includingVia ? "\n      $via: [PlanViaLocationInput!]" : ""
-        let viaArgument = includingVia ? "\n        via: $via" : ""
+    ///
+    /// `walkReluctance` and `transferPenalty` are in the document only when `weights` sets
+    /// them, so a request with the default Advanced Options is the same document as before.
+    static func planQuery( // swiftlint:disable:this function_body_length
+        includingVia: Bool,
+        weights: PlanningWeights = PlanningWeights()
+    ) -> String {
+        var declarations = ""
+        var arguments = ""
+        if includingVia {
+            declarations += "\n      $via: [PlanViaLocationInput!]"
+            arguments += "\n        via: $via"
+        }
+        if weights.walkReluctance != nil {
+            declarations += "\n      $walkReluctance: Float"
+            arguments += "\n        walkReluctance: $walkReluctance"
+        }
+        if weights.transferPenalty != nil {
+            declarations += "\n      $transferPenalty: Int"
+            arguments += "\n        transferPenalty: $transferPenalty"
+        }
         return """
     query TripPlan(
       $from: InputCoordinates!
@@ -238,7 +266,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
       $transportModes: [TransportMode!]
       $arriveBy: Boolean
       $wheelchair: Boolean
-      $maxWalkDistance: Float\(viaDeclaration)
+      $maxWalkDistance: Float\(declarations)
     ) {
       plan(
         from: $from
@@ -248,7 +276,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
         transportModes: $transportModes
         arriveBy: $arriveBy
         wheelchair: $wheelchair
-        maxWalkDistance: $maxWalkDistance\(viaArgument)
+        maxWalkDistance: $maxWalkDistance\(arguments)
       ) {
         date
         from { name lon lat vertexType }
