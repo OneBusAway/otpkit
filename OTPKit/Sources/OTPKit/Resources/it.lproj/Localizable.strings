@@ -285,6 +285,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "Arrivo alle %@";
+"rail.scheduled_arrival_fmt" = "Arrivo previsto alle %@";
 "rail.time_left_fmt" = "Ancora %@";
 "rail.transfer_one" = "1 cambio";
 "rail.transfers_fmt" = "%d cambi";

@@ -60,8 +60,8 @@ struct TripHeaderView: View {
                     .strikethrough()
                     .foregroundStyle(.secondary)
                     // The strikethrough is what says this time was the plan.
-                    .accessibilityLabel(OTPLoc("leg.scheduled_at",
-                                               comment: "Scheduled departure time for a transit leg", scheduled))
+                    .accessibilityLabel(OTPLoc("rail.scheduled_arrival_fmt",
+                                               comment: "Spoken label of the struck-through time a late trip was scheduled to arrive at", scheduled))
             }
         }
     }

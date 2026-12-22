@@ -285,6 +285,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "Dumating sa %@";
+"rail.scheduled_arrival_fmt" = "Nakaiskedyul na dumating nang %@";
 "rail.time_left_fmt" = "%@ na lang";
 "rail.transfer_one" = "1 paglipat";
 "rail.transfers_fmt" = "%d paglipat";

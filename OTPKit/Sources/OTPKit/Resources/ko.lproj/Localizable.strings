@@ -285,6 +285,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "%@ 도착";
+"rail.scheduled_arrival_fmt" = "%@ 도착 예정";
 "rail.time_left_fmt" = "%@ 남음";
 "rail.transfer_one" = "환승 1회";
 "rail.transfers_fmt" = "환승 %d회";

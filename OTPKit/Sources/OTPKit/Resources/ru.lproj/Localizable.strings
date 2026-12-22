@@ -285,6 +285,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "Прибытие: %@";
+"rail.scheduled_arrival_fmt" = "Прибытие по расписанию в %@";
 "rail.time_left_fmt" = "Осталось %@";
 "rail.transfer_one" = "1 пересадка";
 "rail.transfers_fmt" = "Пересадок: %d";

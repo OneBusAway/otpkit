@@ -285,6 +285,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "الوصول في %@";
+"rail.scheduled_arrival_fmt" = "الوصول المُجدول في %@";
 "rail.time_left_fmt" = "متبقٍّ %@";
 "rail.transfer_one" = "تحويلة واحدة";
 "rail.transfers_fmt" = "%d تحويلات";

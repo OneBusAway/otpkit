@@ -284,6 +284,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "%@ 到达";
+"rail.scheduled_arrival_fmt" = "预计 %@ 到达";
 "rail.time_left_fmt" = "剩余 %@";
 "rail.transfer_one" = "1 次换乘";
 "rail.transfers_fmt" = "%d 次换乘";

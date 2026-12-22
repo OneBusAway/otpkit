@@ -285,6 +285,7 @@
 
 /* In-trip progress rail */
 "rail.arrive_at_fmt" = "Đến %@";
+"rail.scheduled_arrival_fmt" = "Theo lịch đến lúc %@";
 "rail.time_left_fmt" = "Còn %@";
 "rail.transfer_one" = "1 lần chuyển tuyến";
 "rail.transfers_fmt" = "%d lần chuyển tuyến";
