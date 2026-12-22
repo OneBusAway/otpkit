@@ -81,15 +81,15 @@ enum WheelchairAccessMark: Equatable {
 
         /// A part the server left out reads as unknown when it reported the ride's other
         /// parts, as in `Leg.wheelchairAccess`, and every part reads as nothing when it
-        /// reported none.
+        /// reported none. An end that isn't a stop gets no stop mark.
         init(_ leg: Leg, wheelchairRouting: Bool) {
             let reported = leg.wheelchairAccess != nil
             func mark(_ access: WheelchairAccess?, of part: Part) -> WheelchairAccessMark? {
                 reported ? WheelchairAccessMark(access ?? .unknown, of: part, wheelchairRouting: wheelchairRouting) : nil
             }
             vehicle = mark(leg.tripWheelchairAccessible, of: .vehicle)
-            boardingStop = mark(leg.from.wheelchairBoarding, of: .stop)
-            alightingStop = mark(leg.to.wheelchairBoarding, of: .stop)
+            boardingStop = leg.from.isStop ? mark(leg.from.wheelchairBoarding, of: .stop) : nil
+            alightingStop = leg.to.isStop ? mark(leg.to.wheelchairBoarding, of: .stop) : nil
         }
     }
 }

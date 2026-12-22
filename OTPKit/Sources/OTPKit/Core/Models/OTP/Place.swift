@@ -44,6 +44,12 @@ public struct Place: Codable, Hashable {
     /// Nil when the place isn't a stop or the server doesn't say; OTP's REST API never does.
     public let wheelchairBoarding: WheelchairAccess?
 
+    /// True when this place is a flex area, where a flex ride picks a rider up or drops them off
+    /// anywhere inside, and not a single stop. OTP 2 sends that end of a flex ride as a
+    /// `TRANSIT` place whose stop is the area, and only the stop's geometry tells them apart.
+    /// Nil when the server doesn't say; OTP's REST API never does.
+    let isFlexArea: Bool?
+
     /// Custom initializer for creating Place instances
     public init(name: String,
                 lon: Double,
@@ -53,6 +59,19 @@ public struct Place: Codable, Hashable {
                 stopCode: String? = nil,
                 bikeShareId: String? = nil,
                 wheelchairBoarding: WheelchairAccess? = nil) {
+        self.init(name: name, lon: lon, lat: lat, vertexType: vertexType, stopId: stopId, stopCode: stopCode,
+                  bikeShareId: bikeShareId, wheelchairBoarding: wheelchairBoarding, isFlexArea: nil)
+    }
+
+    init(name: String,
+         lon: Double,
+         lat: Double,
+         vertexType: String,
+         stopId: String? = nil,
+         stopCode: String? = nil,
+         bikeShareId: String? = nil,
+         wheelchairBoarding: WheelchairAccess? = nil,
+         isFlexArea: Bool?) {
         self.name = name
         self.lon = lon
         self.lat = lat
@@ -61,5 +80,15 @@ public struct Place: Codable, Hashable {
         self.stopCode = stopCode
         self.bikeShareId = bikeShareId
         self.wheelchairBoarding = wheelchairBoarding
+        self.isFlexArea = isFlexArea
+    }
+}
+
+extension Place {
+    /// True when this place is a single transit stop, the only kind of place with a
+    /// `wheelchairBoarding` to report. A flex ride can pick a rider up or drop them off
+    /// anywhere in an area, and that end isn't a stop even though OTP sends it with one.
+    var isStop: Bool {
+        isFlexArea != true && (stopId != nil || vertexType == "TRANSIT")
     }
 }

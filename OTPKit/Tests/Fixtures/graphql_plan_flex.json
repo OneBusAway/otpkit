@@ -1,0 +1,65 @@
+{
+  "data": {
+    "plan": {
+      "date": 1638464400000,
+      "from": {"name": "Origin", "lon": -84.60271, "lat": 33.85281, "vertexType": "NORMAL"},
+      "to": {"name": "Destination (part of Flex Zone 2)", "lon": -84.6178794, "lat": 33.8670126, "vertexType": "TRANSIT"},
+      "routingErrors": [],
+      "itineraries": [
+        {
+          "duration": 2312,
+          "startTime": 1638467488000,
+          "endTime": 1638469800000,
+          "walkTime": 512,
+          "waitingTime": 0,
+          "walkDistance": 612.51,
+          "elevationLost": 0.0,
+          "elevationGained": 0.0,
+          "numberOfTransfers": 0,
+          "legs": [
+            {
+              "startTime": 1638467488000,
+              "endTime": 1638468000000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {"name": "Origin", "lon": -84.60271, "lat": 33.85281, "vertexType": "NORMAL", "stop": null, "vehicleRentalStation": null, "rentalVehicle": null},
+              "to": {"name": "Transfer Point for Route 30", "lon": -84.60039, "lat": 33.85465, "vertexType": "TRANSIT", "stop": {"gtfsId": "1:cujv", "code": null, "wheelchairBoarding": "POSSIBLE", "geometries": {"geoJson": {"type": "Point", "coordinates": [-84.60039, 33.85465]}}}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "legGeometry": {"points": "c{rmEr}jcOID?U@W@YGUKe@EQGQOe@MD]KMI[uAKe@Mi@Ke@Mi@Ke@Ke@Mg@Ke@Me@I]QFKNIRKFKJMHM@SKa@eATdAPp@UJXhAHZE@", "length": 39},
+              "distance": 612.51,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 512.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": null,
+              "steps": []
+            },
+            {
+              "startTime": 1638468000000,
+              "endTime": 1638469800000,
+              "mode": "BUS",
+              "route": {"shortName": "Zone 2", "longName": "Horseshoe Bend Pizza", "type": 3, "color": "a9ca95", "textColor": "FFFFFF", "agency": {"name": "Cobblinc"}},
+              "trip": {"wheelchairAccessible": "POSSIBLE"},
+              "from": {"name": "Transfer Point for Route 30", "lon": -84.60039, "lat": 33.85465, "vertexType": "TRANSIT", "stop": {"gtfsId": "1:cujv", "code": null, "wheelchairBoarding": "POSSIBLE", "geometries": {"geoJson": {"type": "Point", "coordinates": [-84.60039, 33.85465]}}}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "to": {"name": "Destination (part of Flex Zone 2)", "lon": -84.6178794, "lat": 33.8670126, "vertexType": "TRANSIT", "stop": {"gtfsId": "1:zone_2", "code": null, "wheelchairBoarding": "NO_INFORMATION", "geometries": {"geoJson": {"type": "Polygon", "coordinates": [[[-84.634895, 33.871983], [-84.634638, 33.871146], [-84.633415, 33.869204], [-84.631999, 33.86818], [-84.631591, 33.867975], [-84.624596, 33.865997], [-84.619575, 33.860634], [-84.615068, 33.85568], [-84.613084, 33.854299], [-84.606947, 33.854264], [-84.607612, 33.859885], [-84.600016, 33.858888], [-84.595242, 33.864144], [-84.60494, 33.874193], [-84.604597, 33.88025], [-84.602537, 33.88196], [-84.592581, 33.885095], [-84.589748, 33.888871], [-84.583569, 33.895283], [-84.585414, 33.89564], [-84.591293, 33.896495], [-84.593825, 33.902265], [-84.595542, 33.907697], [-84.596057, 33.908463], [-84.596508, 33.909549], [-84.596443, 33.91117], [-84.598846, 33.909887], [-84.60434, 33.905756], [-84.608502, 33.90483], [-84.613996, 33.90369], [-84.620347, 33.902586], [-84.628158, 33.899772], [-84.628243, 33.898418], [-84.62893, 33.897421], [-84.630561, 33.896138], [-84.632192, 33.893645], [-84.635324, 33.891828], [-84.637084, 33.890688], [-84.637599, 33.889406], [-84.637341, 33.885487], [-84.636998, 33.881817], [-84.634895, 33.871983]]]}}}, "vehicleRentalStation": null, "rentalVehicle": null},
+              "legGeometry": {"points": "qfsmElojcODABLT`ALf@F`@Ln@LpA@DDp@@D@j@B~@GPIJEDGDG@E?G?YEWSo@e@SQOKUOa@UIEQK_By@qBcA_@S_@SaAi@{@k@}@o@[UAAOKo@g@cDmCuAkA}@u@gA}@}DeDeCsBm@g@a@]c@]MTk@pAINS^e@z@_AdBm@x@g@d@UJ_@Pm@Zi@d@Yd@k@lA[p@}AvDc@dAQ`@O\\Qb@O`@_@bAITSp@g@tAs@dCSp@m@jCi@vCa@~Bu@bCMXe@l@o@v@c@^CBWXMJWf@EDUnACf@PrJ?DGbCKlA?BMjBg@tEWpBGl@AZA\\?hC?vCBdDBjCf@LNFvBdBPHt@JN?ZCjBC~@A", "length": 115},
+              "distance": 3744.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 1800.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "intermediatePlaces": [],
+              "steps": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
