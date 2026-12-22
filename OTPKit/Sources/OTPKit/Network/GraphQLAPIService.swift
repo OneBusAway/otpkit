@@ -17,6 +17,8 @@
 import Foundation
 import OSLog
 
+// swiftlint:disable file_length
+
 /// Actor-based GraphQL API client for OTP 2.x trip planning and vehicle rentals
 /// via the GTFS GraphQL API.
 ///
@@ -45,7 +47,11 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// Fetches a trip plan using a `TripPlanRequest`
     public func fetchPlan(_ request: TripPlanRequest) async throws -> OTPResponse {
         let urlRequest = try makeGraphQLRequest(
-            query: Self.planQuery(includingVia: request.viaPoint != nil, includingPageCursor: request.pageCursor != nil),
+            query: Self.planQuery(
+                includingVia: request.viaPoint != nil,
+                includingPageCursor: request.pageCursor != nil,
+                weights: request.planningWeights
+            ),
             variables: Self.planVariables(for: request)
         )
 
@@ -156,6 +162,16 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             "maxWalkDistance": Double(request.maxWalkDistance)
         ]
 
+        // Each weight is sent only when the rider's choices set one, so the default
+        // choices send what they always have.
+        let weights = request.planningWeights
+        if let walkReluctance = weights.walkReluctance {
+            variables["walkReluctance"] = walkReluctance
+        }
+        if let transferPenalty = weights.transferPenalty {
+            variables["transferPenalty"] = transferPenalty
+        }
+
         // Omitted entirely when absent: a null `via` and a missing `via` are not
         // guaranteed to be treated identically by every OTP build.
         if let viaPoint = request.viaPoint {
@@ -233,15 +249,31 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// document that always declared it would break every plan request, transit
     /// included, against older 2.x servers.
     ///
+    /// `walkReluctance` and `transferPenalty` are in the document only when `weights` sets
+    /// them, so a request with the default Advanced Options is the same document as before.
+    ///
     /// `pageCursor` is in the document only for a page after the first, so a first-page
     /// request sends the same arguments as before. The plan's `previousPageCursor` and
     /// `nextPageCursor` are always asked for: every 2.x server OTPKit's regions use has them.
     static func planQuery( // swiftlint:disable:this function_body_length
         includingVia: Bool,
-        includingPageCursor: Bool = false
+        includingPageCursor: Bool = false,
+        weights: PlanningWeights = PlanningWeights()
     ) -> String {
-        var declarations = includingVia ? "\n      $via: [PlanViaLocationInput!]" : ""
-        var arguments = includingVia ? "\n        via: $via" : ""
+        var declarations = ""
+        var arguments = ""
+        if includingVia {
+            declarations += "\n      $via: [PlanViaLocationInput!]"
+            arguments += "\n        via: $via"
+        }
+        if weights.walkReluctance != nil {
+            declarations += "\n      $walkReluctance: Float"
+            arguments += "\n        walkReluctance: $walkReluctance"
+        }
+        if weights.transferPenalty != nil {
+            declarations += "\n      $transferPenalty: Int"
+            arguments += "\n        transferPenalty: $transferPenalty"
+        }
         if includingPageCursor {
             declarations += "\n      $pageCursor: String"
             arguments += "\n        pageCursor: $pageCursor"
@@ -295,13 +327,14 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
               textColor
               agency { name }
             }
+            trip { wheelchairAccessible }
             from {
-              name lon lat vertexType stop { gtfsId code }
+              name lon lat vertexType stop { gtfsId code wheelchairBoarding }
               vehicleRentalStation { stationId }
               rentalVehicle { vehicleId }
             }
             to {
-              name lon lat vertexType stop { gtfsId code }
+              name lon lat vertexType stop { gtfsId code wheelchairBoarding }
               vehicleRentalStation { stationId }
               rentalVehicle { vehicleId }
             }
@@ -373,3 +406,5 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     }
     """
 }
+
+// swiftlint:enable file_length

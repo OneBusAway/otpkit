@@ -65,4 +65,31 @@ struct FormattersTests {
         #expect(Formatters.formatCountdown(25) == Formatters.formatTimeDuration(60))
         #expect(Formatters.formatCountdown(180) == Formatters.formatTimeDuration(180))
     }
+
+    @Test("Cached measurement formatters update unit symbols and decimal separators when the locale changes at runtime")
+    func cachedMeasurementFormattersFollowRuntimeLocaleChanges() {
+        var currentLocale = Locale(identifier: "en_US")
+        let formatters = Formatters(localeProvider: { currentLocale })
+
+        #expect(formatters.formatDistance(100) == "328 ft")
+        #expect(formatters.formatDistance(805) == "0.5 mi")
+
+        // Switch language to French while keeping US imperial units: unit symbol must update from "ft" to "pi"
+        // while keeping 0 decimal places on feet and 1 decimal place on miles.
+        currentLocale = Locale(identifier: "fr_US")
+        #expect(currentLocale.measurementSystem == .us)
+        #expect(normalizedSpaces(formatters.formatDistance(100)) == "328 pi")
+        let frUSDecimal = currentLocale.decimalSeparator ?? "."
+        #expect(normalizedSpaces(formatters.formatDistance(805)) == "0\(frUSDecimal)5 mi")
+
+        // Switch to metric French: units and decimal separator must follow the new locale.
+        currentLocale = Locale(identifier: "fr_FR")
+        #expect(normalizedSpaces(formatters.formatDistance(100)) == "100 m")
+        #expect(normalizedSpaces(formatters.formatDistance(1500)) == "1,5 km")
+
+        // Switch back to UK imperial English: cached formatters must return to "ft" / "0.5 mi".
+        currentLocale = Locale(identifier: "en_GB")
+        #expect(formatters.formatDistance(100) == "328 ft")
+        #expect(formatters.formatDistance(805) == "0.5 mi")
+    }
 }

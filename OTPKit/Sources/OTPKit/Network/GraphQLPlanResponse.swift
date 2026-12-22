@@ -67,6 +67,7 @@ struct GraphQLLeg: Decodable {
     let endTime: Date
     let mode: String
     let route: GraphQLRoute?
+    let trip: GraphQLTrip?
     let from: GraphQLPlace
     let to: GraphQLPlace
     let legGeometry: GraphQLLegGeometry?
@@ -95,6 +96,14 @@ struct GraphQLAgency: Decodable {
     let name: String
 }
 
+/// GraphQL rejects the whole query when a server lacks one field in it. These two,
+/// `Trip.wheelchairAccessible` and `Stop.wheelchairBoarding`, are in OTP's GTFS GraphQL
+/// schema at every 2.x release from 2.0 to 2.8 with the same three values, and the
+/// Puget Sound, Huntsville and Boston servers all have both.
+struct GraphQLTrip: Decodable {
+    let wheelchairAccessible: WheelchairAccess?
+}
+
 struct GraphQLPlace: Decodable {
     let name: String?
     let lon: Double
@@ -108,6 +117,7 @@ struct GraphQLPlace: Decodable {
 struct GraphQLStop: Decodable {
     let gtfsId: String?
     let code: String?
+    let wheelchairBoarding: WheelchairAccess?
 }
 
 struct GraphQLVehicleRentalStationRef: Decodable {
@@ -222,6 +232,7 @@ extension GraphQLLeg {
             steps: steps?.map { $0.toStep() },
             headsign: headsign,
             intermediateStops: intermediatePlaces?.map { $0.toPlace() },
+            tripWheelchairAccessible: trip?.wheelchairAccessible,
             departureDelay: departureDelay,
             arrivalDelay: arrivalDelay,
             rentedBike: rentedBike,
@@ -239,7 +250,8 @@ extension GraphQLPlace {
             vertexType: vertexType ?? "NORMAL",
             stopId: stop?.gtfsId,
             stopCode: stop?.code,
-            bikeShareId: vehicleRentalStation?.stationId ?? rentalVehicle?.vehicleId
+            bikeShareId: vehicleRentalStation?.stationId ?? rentalVehicle?.vehicleId,
+            wheelchairBoarding: stop?.wheelchairBoarding
         )
     }
 }

@@ -23,6 +23,6 @@ extension TripPlannerViewModel {
             Notifications.tripPlanEmptyDestinationLatitudeKey: request.destination.latitude,
             Notifications.tripPlanEmptyDestinationLongitudeKey: request.destination.longitude
         ]
-        notificationCenter.post(name: Notifications.tripPlanEmpty, object: nil, userInfo: userInfo)
+        post(Notifications.tripPlanEmpty, userInfo: userInfo)
     }
 }

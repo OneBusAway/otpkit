@@ -40,6 +40,10 @@ public struct Place: Codable, Hashable {
     /// free-floating vehicle's `vehicleId`, whichever the leg references. Nil for non-rental places.
     public let bikeShareId: String?
 
+    /// Whether a rider in a wheelchair can board at this stop (GTFS `wheelchair_boarding`).
+    /// Nil when the place isn't a stop or the server doesn't say; OTP's REST API never does.
+    public let wheelchairBoarding: WheelchairAccess?
+
     /// Custom initializer for creating Place instances
     public init(name: String,
                 lon: Double,
@@ -47,7 +51,8 @@ public struct Place: Codable, Hashable {
                 vertexType: String,
                 stopId: String? = nil,
                 stopCode: String? = nil,
-                bikeShareId: String? = nil) {
+                bikeShareId: String? = nil,
+                wheelchairBoarding: WheelchairAccess? = nil) {
         self.name = name
         self.lon = lon
         self.lat = lat
@@ -55,5 +60,6 @@ public struct Place: Codable, Hashable {
         self.stopId = stopId
         self.stopCode = stopCode
         self.bikeShareId = bikeShareId
+        self.wheelchairBoarding = wheelchairBoarding
     }
 }

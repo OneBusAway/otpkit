@@ -203,6 +203,16 @@
 "leg.unknown_mode" = "Mezzo di trasporto sconosciuto";
 "leg.mode_duration" = "%1$@: %2$@";
 
+/* Wheelchair access */
+"wheelchair.trip.not_accessible" = "Non accessibile in sedia a rotelle";
+"wheelchair.trip.unknown" = "Accessibilità in sedia a rotelle sconosciuta";
+"wheelchair.vehicle.accessible" = "Veicolo: accessibile in sedia a rotelle";
+"wheelchair.vehicle.not_accessible" = "Veicolo: non accessibile in sedia a rotelle";
+"wheelchair.vehicle.unknown" = "Veicolo: accessibilità in sedia a rotelle sconosciuta";
+"wheelchair.stop.accessible" = "Fermata: accessibile in sedia a rotelle";
+"wheelchair.stop.not_accessible" = "Fermata: non accessibile in sedia a rotelle";
+"wheelchair.stop.unknown" = "Fermata: accessibilità in sedia a rotelle sconosciuta";
+
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "Partenza alle %@";
 "trip_options.arrive_by_time" = "Arrivo entro le %@";

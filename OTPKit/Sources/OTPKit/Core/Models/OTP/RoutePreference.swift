@@ -8,7 +8,7 @@
 import Foundation
 
 /// Enum representing route optimization preferences for trip planning
-public enum RoutePreference: String, CaseIterable, Sendable {
+public enum RoutePreference: String, CaseIterable, Codable, Sendable {
     case fastestTrip = "fastest"
     case fewestTransfers = "transfers"
 

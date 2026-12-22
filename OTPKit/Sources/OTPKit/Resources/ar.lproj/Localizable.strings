@@ -203,6 +203,16 @@
 "leg.unknown_mode" = "وسيلة نقل غير معروفة";
 "leg.mode_duration" = "%1$@: %2$@";
 
+/* Wheelchair access */
+"wheelchair.trip.not_accessible" = "غير مهيأ للكراسي المتحركة";
+"wheelchair.trip.unknown" = "إمكانية الوصول بالكرسي المتحرك غير معروفة";
+"wheelchair.vehicle.accessible" = "المركبة: مهيأة للكراسي المتحركة";
+"wheelchair.vehicle.not_accessible" = "المركبة: غير مهيأة للكراسي المتحركة";
+"wheelchair.vehicle.unknown" = "المركبة: إمكانية الوصول بالكرسي المتحرك غير معروفة";
+"wheelchair.stop.accessible" = "المحطة: مهيأة للكراسي المتحركة";
+"wheelchair.stop.not_accessible" = "المحطة: غير مهيأة للكراسي المتحركة";
+"wheelchair.stop.unknown" = "المحطة: إمكانية الوصول بالكرسي المتحرك غير معروفة";
+
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "المغادرة في %@";
 "trip_options.arrive_by_time" = "الوصول بحلول %@";

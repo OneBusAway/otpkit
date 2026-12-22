@@ -116,6 +116,10 @@ public struct Leg: Encodable, Hashable {
     /// Optional head sign of the transit legs, bus and trams
     public let headsign: String?
 
+    /// Whether this ride's vehicle can carry a rider in a wheelchair (GTFS
+    /// `wheelchair_accessible`). Nil when the server doesn't say; OTP's REST API never does.
+    public let tripWheelchairAccessible: WheelchairAccess?
+
     /// Optional list of intermediate stops along this transit leg
     public let intermediateStops: [Place]?
 
@@ -140,6 +144,7 @@ public struct Leg: Encodable, Hashable {
         steps: [Step]?,
         headsign: String?,
         intermediateStops: [Place]?,
+        tripWheelchairAccessible: WheelchairAccess? = nil,
         departureDelay: Int? = nil,
         arrivalDelay: Int? = nil,
         rentedBike: Bool? = nil,
@@ -165,6 +170,7 @@ public struct Leg: Encodable, Hashable {
         self.steps = steps
         self.headsign = headsign
         self.intermediateStops = intermediateStops
+        self.tripWheelchairAccessible = tripWheelchairAccessible
         self.departureDelay = departureDelay
         self.arrivalDelay = arrivalDelay
         self.rentedBike = rentedBike
@@ -198,6 +204,8 @@ public struct Leg: Encodable, Hashable {
             steps: leg1.steps,
             headsign: leg1.headsign,
             intermediateStops: leg1.intermediateStops,
+            // Interlined trips can differ; the merged ride is only as accessible as both.
+            tripWheelchairAccessible: WheelchairAccess.least(of: [leg1.tripWheelchairAccessible, leg2.tripWheelchairAccessible]),
             departureDelay: leg1.departureDelay,
             arrivalDelay: leg2.arrivalDelay,
             rentedBike: leg1.rentedBike,

@@ -39,6 +39,8 @@ public struct TripPlanRequest: Codable, Hashable {
     /// vehicle's location for "plan a trip using this bike". Servers may require a
     /// transit mode in `transportModes` to route through a via point.
     public let viaPoint: CLLocationCoordinate2D?
+    /// Whether the rider prefers the fastest trip or the one with the fewest transfers
+    public let routePreference: RoutePreference
     /// An OTP 2 page cursor from an earlier response's `previousPageCursor` or
     /// `nextPageCursor`. OTP only honours it when every other field matches the request
     /// that response answered, so make it with `page(_:)`.
@@ -55,6 +57,7 @@ public struct TripPlanRequest: Codable, Hashable {
     ///   - wheelchairAccessible: Whether the route should be wheelchair accessible (defaults to false)
     ///   - arriveBy: Whether the time parameter refers to arrival time (defaults to false)
     ///   - viaPoint: An intermediate coordinate the trip must pass through (defaults to nil)
+    ///   - routePreference: Fastest trip or fewest transfers (defaults to fastest trip)
     ///   - pageCursor: A page cursor from an earlier response (defaults to nil, the first page)
     public init(
         origin: CLLocationCoordinate2D,
@@ -66,6 +69,7 @@ public struct TripPlanRequest: Codable, Hashable {
         wheelchairAccessible: Bool = false,
         arriveBy: Bool = false,
         viaPoint: CLLocationCoordinate2D? = nil,
+        routePreference: RoutePreference = .fastestTrip,
         pageCursor: String? = nil
     ) {
         self.origin = origin
@@ -77,7 +81,14 @@ public struct TripPlanRequest: Codable, Hashable {
         self.wheelchairAccessible = wheelchairAccessible
         self.arriveBy = arriveBy
         self.viaPoint = viaPoint
+        self.routePreference = routePreference
         self.pageCursor = pageCursor
+    }
+
+    /// What the services ask OTP to weigh for this request's route preference and
+    /// walking distance. See `PlanningWeights.weights(routePreference:maxWalkDistance:)`.
+    var planningWeights: PlanningWeights {
+        PlanningWeights.weights(routePreference: routePreference, maxWalkDistance: maxWalkDistance)
     }
 
     /// This request for the page `cursor` points to. A copy, so every other field stays
@@ -140,6 +151,7 @@ public struct TripPlanRequest: Codable, Hashable {
         hasher.combine(arriveBy)
         hasher.combine(viaPoint?.latitude)
         hasher.combine(viaPoint?.longitude)
+        hasher.combine(routePreference)
         hasher.combine(pageCursor)
     }
 
@@ -156,6 +168,7 @@ public struct TripPlanRequest: Codable, Hashable {
                lhs.arriveBy == rhs.arriveBy &&
                lhs.viaPoint?.latitude == rhs.viaPoint?.latitude &&
                lhs.viaPoint?.longitude == rhs.viaPoint?.longitude &&
+               lhs.routePreference == rhs.routePreference &&
                lhs.pageCursor == rhs.pageCursor
     }
 }
