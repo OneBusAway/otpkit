@@ -285,13 +285,14 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
               textColor
               agency { name }
             }
+            trip { wheelchairAccessible }
             from {
-              name lon lat vertexType stop { gtfsId code }
+              name lon lat vertexType stop { gtfsId code wheelchairBoarding }
               vehicleRentalStation { stationId }
               rentalVehicle { vehicleId }
             }
             to {
-              name lon lat vertexType stop { gtfsId code }
+              name lon lat vertexType stop { gtfsId code wheelchairBoarding }
               vehicleRentalStation { stationId }
               rentalVehicle { vehicleId }
             }

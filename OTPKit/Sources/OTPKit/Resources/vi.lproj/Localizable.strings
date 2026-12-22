@@ -189,6 +189,16 @@
 "leg.unknown_mode" = "Phương tiện không xác định";
 "leg.mode_duration" = "%1$@: %2$@";
 
+/* Wheelchair access */
+"wheelchair.trip.not_accessible" = "Không hỗ trợ xe lăn";
+"wheelchair.trip.unknown" = "Không rõ có hỗ trợ xe lăn không";
+"wheelchair.vehicle.accessible" = "Phương tiện: hỗ trợ xe lăn";
+"wheelchair.vehicle.not_accessible" = "Phương tiện: không hỗ trợ xe lăn";
+"wheelchair.vehicle.unknown" = "Phương tiện: không rõ có hỗ trợ xe lăn không";
+"wheelchair.stop.accessible" = "Trạm: hỗ trợ xe lăn";
+"wheelchair.stop.not_accessible" = "Trạm: không hỗ trợ xe lăn";
+"wheelchair.stop.unknown" = "Trạm: không rõ có hỗ trợ xe lăn không";
+
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "Khởi hành lúc %@";
 "trip_options.arrive_by_time" = "Đến trước %@";

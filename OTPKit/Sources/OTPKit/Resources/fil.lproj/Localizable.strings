@@ -189,6 +189,16 @@
 "leg.unknown_mode" = "Hindi Kilalang Uri ng Transportasyon";
 "leg.mode_duration" = "%1$@: %2$@";
 
+/* Wheelchair access */
+"wheelchair.trip.not_accessible" = "Hindi accessible sa wheelchair";
+"wheelchair.trip.unknown" = "Hindi alam kung accessible sa wheelchair";
+"wheelchair.vehicle.accessible" = "Sasakyan: accessible sa wheelchair";
+"wheelchair.vehicle.not_accessible" = "Sasakyan: hindi accessible sa wheelchair";
+"wheelchair.vehicle.unknown" = "Sasakyan: hindi alam kung accessible sa wheelchair";
+"wheelchair.stop.accessible" = "Hintuan: accessible sa wheelchair";
+"wheelchair.stop.not_accessible" = "Hintuan: hindi accessible sa wheelchair";
+"wheelchair.stop.unknown" = "Hintuan: hindi alam kung accessible sa wheelchair";
+
 /* Trip Options Summary */
 "trip_options.depart_at_time" = "Aalis nang %@";
 "trip_options.arrive_by_time" = "Darating bago ang %@";

@@ -11,6 +11,7 @@ import Flow
 /// Renders an entire Itinerary preview for a trip.
 struct ItineraryPreviewView: View {
     @Environment(\.otpTheme) private var theme
+    @Environment(\.wheelchairRouting) private var wheelchairRouting
 
     let itinerary: Itinerary
     let onItinerarySelected: (Itinerary) -> Void
@@ -44,6 +45,12 @@ struct ItineraryPreviewView: View {
 
                 if let alertStyle = ServiceAlertStyle.style(for: itinerary.serviceAlerts) {
                     ServiceAlertBadge(style: alertStyle)
+                        .padding(.top, 4)
+                }
+
+                if let text = WheelchairAccessMark.tripLine(for: itinerary.wheelchairAccess, wheelchairRouting: wheelchairRouting) {
+                    WheelchairAccessLine(text: text)
+                        .font(.subheadline)
                         .padding(.top, 4)
                 }
             }

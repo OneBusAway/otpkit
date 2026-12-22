@@ -32,6 +32,7 @@ extension Leg: Decodable {
         case legGeometry
         case distance
         case transitLeg
+        case tripWheelchairAccessible
         case rentedBike
         case duration
         case realTime
@@ -64,6 +65,9 @@ extension Leg: Decodable {
         legGeometry = try container.decode(LegGeometry.self, forKey: .legGeometry)
         distance = try container.decode(Double.self, forKey: .distance)
         transitLeg = try container.decodeIfPresent(Bool.self, forKey: .transitLeg)
+        // OTP's REST API never sends this; the key is the one `Leg` encodes, so an
+        // encoded leg reads back the same.
+        tripWheelchairAccessible = try container.decodeIfPresent(WheelchairAccess.self, forKey: .tripWheelchairAccessible)
         rentedBike = try container.decodeIfPresent(Bool.self, forKey: .rentedBike)
         duration = try container.decode(Int.self, forKey: .duration)
         realTime = try container.decodeIfPresent(Bool.self, forKey: .realTime)

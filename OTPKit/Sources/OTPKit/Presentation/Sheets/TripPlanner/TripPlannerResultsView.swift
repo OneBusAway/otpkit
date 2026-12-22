@@ -63,6 +63,7 @@ public struct TripPlannerResultsView: View {
             }
         }
         .padding(.horizontal, 16)
+        .environment(\.wheelchairRouting, tripPlannerVM.isWheelchairAccessible)
     }
 
     // MARK: - Helper Methods
