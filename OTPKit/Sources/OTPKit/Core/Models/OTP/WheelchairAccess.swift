@@ -59,7 +59,7 @@ public enum WheelchairAccess: String, Codable, Hashable, Sendable {
 extension Leg {
     /// How a rider in a wheelchair can make this ride: the least accessible of its
     /// vehicle and the stops where the rider gets on and off. An end that isn't a stop,
-    /// like a flex ride's pickup point, has nothing to report and doesn't count. Nil for
+    /// like the area where a flex ride picks a rider up, doesn't count. Nil for
     /// a leg that isn't a transit ride, and when the server reported none of its parts
     /// (OTP's REST API never does).
     public var wheelchairAccess: WheelchairAccess? {
