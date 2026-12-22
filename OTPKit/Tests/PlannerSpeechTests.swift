@@ -132,6 +132,24 @@ struct PlannerSpeechTests {
         #expect(row(.notAccessible, routing: false).hasSuffix(", Bus 1"))
     }
 
+    @Test("A trip result says its service alert where the row shows the badge, and says nothing when there's none")
+    func itineraryRowServiceAlert() {
+        func row(alerts: [ServiceAlert], wheelchair: WheelchairAccess? = nil, routing: Bool = false) -> String {
+            let itinerary = Self.itinerary(legs: [
+                Self.leg(mode: "WALK", routeType: .nonTransit, duration: 240),
+                Self.leg(mode: "BUS", routeType: .bus, route: "1", duration: 780, wheelchair: wheelchair, alerts: alerts)
+            ])
+            return PlannerSpeech.itineraryRow(itinerary, wheelchairRouting: routing)
+        }
+        let detour = ServiceAlert(header: "Detour", details: nil, severity: .warning)
+
+        #expect(row(alerts: [detour]).hasSuffix(", Bus 1, Service alert"))
+        #expect(row(alerts: []).hasSuffix(", Bus 1"))
+        // The badge sits above the wheelchair line, so it's said first.
+        #expect(row(alerts: [detour], wheelchair: .notAccessible, routing: true)
+            .hasSuffix(", Bus 1, Service alert, Not wheelchair accessible"))
+    }
+
     @Test("The error card's title and message read as one stop")
     func errorCard() {
         #expect(ErrorCardView.spokenText(message: "No route is available for this trip.") ==
@@ -148,7 +166,8 @@ struct PlannerSpeechTests {
         route: String? = nil,
         duration: Int = 600,
         // The vehicle and both stops; a part left out would make the trip's access unknown.
-        wheelchair: WheelchairAccess? = nil
+        wheelchair: WheelchairAccess? = nil,
+        alerts: [ServiceAlert] = []
     ) -> Leg {
         Leg(
             startTime: start,
@@ -171,7 +190,8 @@ struct PlannerSpeechTests {
             steps: nil,
             headsign: nil,
             intermediateStops: nil,
-            tripWheelchairAccessible: wheelchair
+            tripWheelchairAccessible: wheelchair,
+            alerts: alerts
         )
     }
 

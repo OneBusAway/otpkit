@@ -52,15 +52,20 @@ enum PlannerSpeech {
 
     /// A trip result as one label: "21 minutes, Depart: 11:25 AM, Arrive: 11:46 AM,
     /// Walk: 4 minutes, Bus 1, Walk: 4 minutes". The label replaces everything the row
-    /// would say, so it ends with the row's wheelchair line whenever the row shows one.
+    /// would say, so it ends with the row's service alert badge and wheelchair line,
+    /// in the row's order, whenever the row shows them.
     static func itineraryRow(_ itinerary: Itinerary, wheelchairRouting: Bool) -> String {
         let summary = [
             Formatters.spokenDuration(itinerary.duration),
             OTPLoc("trip_preview.depart_label") + " " + Formatters.formatDateToTime(itinerary.startTime),
             OTPLoc("trip_preview.arrive_label") + " " + Formatters.formatDateToTime(itinerary.endTime)
         ]
+        // The row draws the badge when the alerts have a style, so the label asks the same.
+        let alertBadge = ServiceAlertStyle.style(for: itinerary.serviceAlerts).map { _ in
+            OTPLoc("service_alerts.badge", comment: "Label for a service alert on a trip, such as a detour or a closed stop")
+        }
         let wheelchairLine = WheelchairAccessMark.tripLine(for: itinerary.wheelchairAccess, wheelchairRouting: wheelchairRouting)
-        return (summary + itinerary.relevantLegs.map(legChip) + [wheelchairLine].compactMap { $0 })
+        return (summary + itinerary.relevantLegs.map(legChip) + [alertBadge, wheelchairLine].compactMap { $0 })
             .joined(separator: ", ")
     }
 }
