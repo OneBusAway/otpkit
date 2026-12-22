@@ -74,6 +74,20 @@
 
 /* Trip Results */
 "trip_results.no_trips_found" = "未找到行程";
+"trip_results.earlier" = "更早的行程";
+"trip_results.later" = "更晚的行程";
+"trip_results.earlier_hint" = "显示出发时间更早的行程";
+"trip_results.later_hint" = "显示出发时间更晚的行程";
+"trip_results.loading_earlier" = "正在加载更早的行程";
+"trip_results.loading_later" = "正在加载更晚的行程";
+"trip_results.added_earlier_one" = "已添加 1 个更早的行程";
+"trip_results.added_earlier_fmt" = "已添加 %d 个更早的行程";
+"trip_results.added_later_one" = "已添加 1 个更晚的行程";
+"trip_results.added_later_fmt" = "已添加 %d 个更晚的行程";
+"trip_results.none_earlier" = "未找到更早的行程";
+"trip_results.none_later" = "未找到更晚的行程";
+"trip_results.failed_earlier" = "无法加载更早的行程";
+"trip_results.failed_later" = "无法加载更晚的行程";
 
 /* Trip Preview */
 "trip_preview.depart_label" = "出发：";

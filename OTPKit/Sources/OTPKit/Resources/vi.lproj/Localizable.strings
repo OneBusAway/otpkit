@@ -75,6 +75,20 @@
 
 /* Trip Results */
 "trip_results.no_trips_found" = "Không tìm thấy chuyến đi nào";
+"trip_results.earlier" = "Chuyến đi sớm hơn";
+"trip_results.later" = "Chuyến đi muộn hơn";
+"trip_results.earlier_hint" = "Hiển thị các chuyến đi khởi hành sớm hơn";
+"trip_results.later_hint" = "Hiển thị các chuyến đi khởi hành muộn hơn";
+"trip_results.loading_earlier" = "Đang tải chuyến đi sớm hơn";
+"trip_results.loading_later" = "Đang tải chuyến đi muộn hơn";
+"trip_results.added_earlier_one" = "Đã thêm 1 chuyến đi sớm hơn";
+"trip_results.added_earlier_fmt" = "Đã thêm %d chuyến đi sớm hơn";
+"trip_results.added_later_one" = "Đã thêm 1 chuyến đi muộn hơn";
+"trip_results.added_later_fmt" = "Đã thêm %d chuyến đi muộn hơn";
+"trip_results.none_earlier" = "Không tìm thấy chuyến đi sớm hơn";
+"trip_results.none_later" = "Không tìm thấy chuyến đi muộn hơn";
+"trip_results.failed_earlier" = "Không thể tải chuyến đi sớm hơn";
+"trip_results.failed_later" = "Không thể tải chuyến đi muộn hơn";
 
 /* Trip Preview */
 "trip_preview.depart_label" = "Khởi hành:";

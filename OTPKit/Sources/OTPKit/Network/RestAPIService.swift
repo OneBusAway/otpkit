@@ -49,7 +49,8 @@ public actor RestAPIService: APIService {
             wheelchair: request.wheelchairAccessible,
             intermediatePlaces: request.viaPoint.map { [$0.formattedForAPI] } ?? [],
             walkReluctance: request.planningWeights.walkReluctance,
-            transferPenalty: request.planningWeights.transferPenalty
+            transferPenalty: request.planningWeights.transferPenalty,
+            pageCursor: request.pageCursor
         )
     }
 
@@ -58,6 +59,9 @@ public actor RestAPIService: APIService {
     /// `maxWalkDistance` is always sent: OTP 1 still limits walking with it. OTP 2 ignores
     /// it, so `walkReluctance` carries the walking choice there; it and `transferPenalty`
     /// are sent only when set, leaving the server's defaults otherwise.
+    ///
+    /// `pageCursor` asks an OTP 2 server for the page an earlier response's cursor points
+    /// to; OTP 1 servers have no paging.
     public func fetchPlan(
         fromPlace: String,
         toPlace: String,
@@ -69,7 +73,8 @@ public actor RestAPIService: APIService {
         wheelchair: Bool,
         intermediatePlaces: [String] = [],
         walkReluctance: Double? = nil,
-        transferPenalty: Int? = nil
+        transferPenalty: Int? = nil,
+        pageCursor: String? = nil
     ) async throws -> OTPResponse {
         var components = URLComponents(
             url: buildURL(endpoint: "plan"),
@@ -97,6 +102,9 @@ public actor RestAPIService: APIService {
         }
         if let transferPenalty {
             components.queryItems?.append(.init(name: "transferPenalty", value: String(transferPenalty)))
+        }
+        if let pageCursor {
+            components.queryItems?.append(.init(name: "pageCursor", value: pageCursor))
         }
 
         let request = URLRequest(url: components.url!)

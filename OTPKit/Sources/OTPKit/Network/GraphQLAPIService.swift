@@ -17,6 +17,8 @@
 import Foundation
 import OSLog
 
+// swiftlint:disable file_length
+
 /// Actor-based GraphQL API client for OTP 2.x trip planning and vehicle rentals
 /// via the GTFS GraphQL API.
 ///
@@ -45,7 +47,11 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// Fetches a trip plan using a `TripPlanRequest`
     public func fetchPlan(_ request: TripPlanRequest) async throws -> OTPResponse {
         let urlRequest = try makeGraphQLRequest(
-            query: Self.planQuery(includingVia: request.viaPoint != nil, weights: request.planningWeights),
+            query: Self.planQuery(
+                includingVia: request.viaPoint != nil,
+                includingPageCursor: request.pageCursor != nil,
+                weights: request.planningWeights
+            ),
             variables: Self.planVariables(for: request)
         )
 
@@ -70,7 +76,9 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
         return OTPResponse(
             requestParameters: Self.requestParameters(for: request),
             plan: plan.toPlan(),
-            error: plan.toErrorResponse()
+            error: plan.toErrorResponse(),
+            previousPageCursor: plan.previousPageCursor,
+            nextPageCursor: plan.nextPageCursor
         )
     }
 
@@ -177,6 +185,10 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             ]
         }
 
+        if let pageCursor = request.pageCursor {
+            variables["pageCursor"] = pageCursor
+        }
+
         return variables
     }
 
@@ -248,8 +260,13 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     ///
     /// `walkReluctance` and `transferPenalty` are in the document only when `weights` sets
     /// them, so a request with the default Advanced Options is the same document as before.
+    ///
+    /// `pageCursor` is in the document only for a page after the first, so a first-page
+    /// request sends the same arguments as before. The plan's `previousPageCursor` and
+    /// `nextPageCursor` are always asked for: every 2.x server OTPKit's regions use has them.
     static func planQuery( // swiftlint:disable:this function_body_length
         includingVia: Bool,
+        includingPageCursor: Bool = false,
         weights: PlanningWeights = PlanningWeights()
     ) -> String {
         var declarations = ""
@@ -265,6 +282,10 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
         if weights.transferPenalty != nil {
             declarations += "\n      $transferPenalty: Int"
             arguments += "\n        transferPenalty: $transferPenalty"
+        }
+        if includingPageCursor {
+            declarations += "\n      $pageCursor: String"
+            arguments += "\n        pageCursor: $pageCursor"
         }
         return """
     query TripPlan(
@@ -291,6 +312,8 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
         from { name lon lat vertexType }
         to { name lon lat vertexType }
         routingErrors { code description }
+        previousPageCursor
+        nextPageCursor
         itineraries {
           duration
           startTime
@@ -393,3 +416,5 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     }
     """
 }
+
+// swiftlint:enable file_length

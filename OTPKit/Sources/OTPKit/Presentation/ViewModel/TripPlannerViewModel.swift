@@ -15,7 +15,7 @@ import OSLog
 /// Main view model for handling trip planning functionality
 /// Manages location selection, transport modes, API calls, and UI state
 @MainActor
-public class TripPlannerViewModel: ObservableObject {
+public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this type_body_length
     // MARK: - Published Properties
 
     /// Currently active sheet being presented
@@ -74,8 +74,15 @@ public class TripPlannerViewModel: ObservableObject {
     /// instead of polling `isLoading`.
     private(set) var activePlanTask: Task<Void, Never>?
 
-    /// Response from the OTP API containing trip plans
+    /// Response from the OTP API containing trip plans. After a page of earlier or later
+    /// trips loads, its plan holds the merged list and its cursors are the next steps.
     @Published var tripPlanResponse: OTPResponse?
+
+    /// Earlier and later trips for the results on screen, or nil without a plan.
+    @Published private(set) var paging: ItineraryPaging?
+
+    /// Handle to the in-flight page load, if any. Exposed so tests can await it.
+    private(set) var activePageTask: Task<Void, Never>?
 
     /// Error message to display to user
     @Published var errorMessage: String?
@@ -235,19 +242,28 @@ public class TripPlannerViewModel: ObservableObject {
             routePreference: routePreference
         )
 
+        let inputs = planInputs
+
         // Start loading state
         isLoading = true
         errorMessage = nil
         showingError = false
 
-        // A newer plan supersedes any request still in flight; its late response must not
-        // overwrite this one's results or notify the host about stale endpoints.
+        // A newer plan supersedes any request still in flight, and any page of the old
+        // results; their late responses must not overwrite this one's results or notify
+        // the host about stale endpoints.
+        cancelPaging()
         activePlanTask?.cancel()
         activePlanTask = Task {
             do {
                 let response = try await apiService.fetchPlan(request)
                 await MainActor.run {
                     guard !Task.isCancelled else { return }
+                    // Before the response is handled: an itinerariesUpdated observer that
+                    // clears the results then clears their pages with them.
+                    if response.error == nil, let inputs {
+                        self.paging = ItineraryPaging(request: request, inputs: inputs, response: response)
+                    }
                     self.handlePlanResponse(response, for: request)
                 }
             } catch {
@@ -397,6 +413,7 @@ public class TripPlannerViewModel: ObservableObject {
         // Drop any plan still in flight so its response can't repopulate the cleared state.
         activePlanTask?.cancel()
         activePlanTask = nil
+        cancelPaging()
 
         // Clear location selections
         selectedOrigin = nil
@@ -489,6 +506,7 @@ extension TripPlannerViewModel {
     }
 
     private func clearTripPlanResults() {
+        cancelPaging()
         tripPlanResponse = nil
         selectedItinerary = nil
 
@@ -531,4 +549,126 @@ extension TripPlannerViewModel {
         await setCurrentLocationAsOrigin()
     }
 }
+// MARK: - Earlier and Later Trips
+
+extension TripPlannerViewModel {
+    /// The inputs a plan made now would use, or nil without both ends.
+    var planInputs: PlanInputs? {
+        guard let selectedOrigin, let selectedDestination else { return nil }
+        let usesClock = timePreference != .leaveNow
+        return PlanInputs(
+            originLatitude: selectedOrigin.coordinate.latitude,
+            originLongitude: selectedOrigin.coordinate.longitude,
+            destinationLatitude: selectedDestination.coordinate.latitude,
+            destinationLongitude: selectedDestination.coordinate.longitude,
+            transportMode: selectedTransportMode,
+            viaLatitude: viaPoint?.latitude,
+            viaLongitude: viaPoint?.longitude,
+            timePreference: timePreference,
+            departureDate: usesClock ? departureDate : nil,
+            departureTime: usesClock ? departureTime : nil,
+            wheelchairAccessible: isWheelchairAccessible,
+            maxWalkingDistance: maxWalkingDistance,
+            routePreference: routePreference
+        )
+    }
+
+    /// Whether the results still belong to the planner's inputs, so their page cursors
+    /// are still good. False as soon as any input changes.
+    private var pagingIsCurrent: Bool {
+        guard let paging else { return false }
+        return paging.inputs == planInputs && !itineraries.isEmpty
+    }
+
+    /// Whether to offer the trips in `direction`: the server gave a cursor for them,
+    /// there are trips on screen, and nothing the plan was made with has changed.
+    func offersPage(_ direction: ResultsPageDirection) -> Bool {
+        pagingIsCurrent && paging?.cursor(for: direction) != nil
+    }
+
+    /// The note to show beside `direction`'s button, while the results are current.
+    func pageNote(_ direction: ResultsPageDirection) -> ItineraryPaging.Note? {
+        pagingIsCurrent ? paging?.notes[direction] : nil
+    }
+
+    /// Loads the page of trips in `direction` and adds them to the results. One page at a
+    /// time; does nothing when that page is not on offer.
+    func loadPage(_ direction: ResultsPageDirection) {
+        guard offersPage(direction), var paging, paging.loading == nil,
+              let cursor = paging.cursor(for: direction) else { return }
+
+        paging.loading = direction
+        paging.notes[direction] = nil
+        self.paging = paging
+
+        let planID = paging.planID
+        let request = paging.request.page(cursor)
+        activePageTask = Task {
+            do {
+                let response = try await apiService.fetchPlan(request)
+                await MainActor.run {
+                    guard !Task.isCancelled, self.paging?.planID == planID else { return }
+                    self.handlePage(response, direction: direction)
+                }
+            } catch {
+                await MainActor.run {
+                    guard !Task.isCancelled, self.paging?.planID == planID else { return }
+                    self.handlePageFailure(error, direction: direction)
+                }
+            }
+        }
+    }
+
+    /// Adds a page's new trips to the results.
+    ///
+    /// Only the list changes. The trip the rider picked, its preview, a started trip and
+    /// the map stay as they are. Neither `itinerariesUpdated` nor `tripPlanEmpty` is
+    /// posted: both mean a new plan arrived, and a host acts on them (OBA iOS moves its
+    /// planner panel to full height and clears its on-demand card), which a rider who
+    /// asked for later trips must not see.
+    private func handlePage(_ response: OTPResponse, direction: ResultsPageDirection) {
+        guard var paging, let current = tripPlanResponse, let plan = current.plan else { return }
+        paging.loading = nil
+
+        let page = response.error == nil ? (response.plan?.itineraries ?? []) : []
+        let merge = ItineraryPaging.merged(
+            plan.itineraries, page: page, direction: direction, arriveBy: paging.request.arriveBy
+        )
+        paging.takeCursor(for: direction, from: response)
+        paging.notes[direction] = merge.added == 0 ? .noneFound : nil
+
+        if merge.added > 0 {
+            tripPlanResponse = OTPResponse(
+                requestParameters: current.requestParameters,
+                plan: Plan(date: plan.date, from: plan.from, to: plan.to, itineraries: merge.itineraries),
+                error: current.error,
+                previousPageCursor: paging.cursor(for: .earlier),
+                nextPageCursor: paging.cursor(for: .later)
+            )
+        }
+        self.paging = paging
+        announce(ResultsPageText.announcement(added: merge.added, direction: direction))
+    }
+
+    private func handlePageFailure(_ error: Error, direction: ResultsPageDirection) {
+        Logger.main.warning("Could not load a page of trips: \(error.localizedDescription)")
+        guard var paging else { return }
+        paging.loading = nil
+        paging.notes[direction] = .failed
+        self.paging = paging
+        announce(ResultsPageText.note(.failed, direction: direction))
+    }
+
+    /// Drops the pages of the results on screen and any page still loading.
+    private func cancelPaging() {
+        activePageTask?.cancel()
+        activePageTask = nil
+        paging = nil
+    }
+
+    private func announce(_ message: String) {
+        AccessibilityNotification.Announcement(message).post()
+    }
+}
+
 // swiftlint:enable file_length

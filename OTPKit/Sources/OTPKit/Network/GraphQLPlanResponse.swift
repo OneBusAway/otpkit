@@ -85,6 +85,8 @@ struct GraphQLPlan: Decodable {
     let to: GraphQLPlace
     let routingErrors: [GraphQLRoutingError]
     let itineraries: [GraphQLItinerary]
+    let previousPageCursor: String?
+    let nextPageCursor: String?
 }
 
 struct GraphQLRoutingError: Decodable {

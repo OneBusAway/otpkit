@@ -75,6 +75,20 @@
 
 /* Trip Results */
 "trip_results.no_trips_found" = "Aucun trajet trouvé";
+"trip_results.earlier" = "Trajets plus tôt";
+"trip_results.later" = "Trajets plus tard";
+"trip_results.earlier_hint" = "Affiche les trajets qui partent plus tôt";
+"trip_results.later_hint" = "Affiche les trajets qui partent plus tard";
+"trip_results.loading_earlier" = "Chargement des trajets plus tôt";
+"trip_results.loading_later" = "Chargement des trajets plus tard";
+"trip_results.added_earlier_one" = "1 trajet plus tôt ajouté";
+"trip_results.added_earlier_fmt" = "%d trajets plus tôt ajoutés";
+"trip_results.added_later_one" = "1 trajet plus tard ajouté";
+"trip_results.added_later_fmt" = "%d trajets plus tard ajoutés";
+"trip_results.none_earlier" = "Aucun trajet plus tôt trouvé";
+"trip_results.none_later" = "Aucun trajet plus tard trouvé";
+"trip_results.failed_earlier" = "Impossible de charger les trajets plus tôt";
+"trip_results.failed_later" = "Impossible de charger les trajets plus tard";
 
 /* Trip Preview */
 "trip_preview.depart_label" = "Départ :";

@@ -75,6 +75,20 @@
 
 /* Trip Results */
 "trip_results.no_trips_found" = "Nessun viaggio trovato";
+"trip_results.earlier" = "Viaggi precedenti";
+"trip_results.later" = "Viaggi successivi";
+"trip_results.earlier_hint" = "Mostra i viaggi che partono prima";
+"trip_results.later_hint" = "Mostra i viaggi che partono dopo";
+"trip_results.loading_earlier" = "Caricamento dei viaggi precedenti";
+"trip_results.loading_later" = "Caricamento dei viaggi successivi";
+"trip_results.added_earlier_one" = "Aggiunto 1 viaggio precedente";
+"trip_results.added_earlier_fmt" = "Aggiunti %d viaggi precedenti";
+"trip_results.added_later_one" = "Aggiunto 1 viaggio successivo";
+"trip_results.added_later_fmt" = "Aggiunti %d viaggi successivi";
+"trip_results.none_earlier" = "Nessun viaggio precedente trovato";
+"trip_results.none_later" = "Nessun viaggio successivo trovato";
+"trip_results.failed_earlier" = "Impossibile caricare i viaggi precedenti";
+"trip_results.failed_later" = "Impossibile caricare i viaggi successivi";
 
 /* Trip Preview */
 "trip_preview.depart_label" = "Partenza:";

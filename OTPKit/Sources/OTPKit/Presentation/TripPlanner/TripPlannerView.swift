@@ -155,11 +155,7 @@ public struct TripPlannerView: View {
     // MARK: - Trip Results Section
 
     private var tripResultsSection: some View {
-        TripPlannerResultsView(
-            availableItineraries: tripPlannerVM.itineraries,
-            onItinerarySelected: tripPlannerVM.handleTripStarted,
-            onItineraryPreview: tripPlannerVM.handleItineraryPreview
-        )
+        PagedTripResults(viewModel: tripPlannerVM)
     }
 }
 

@@ -75,6 +75,20 @@
 
 /* Trip Results */
 "trip_results.no_trips_found" = "No trips found";
+"trip_results.earlier" = "Earlier trips";
+"trip_results.later" = "Later trips";
+"trip_results.earlier_hint" = "Shows trips that leave earlier";
+"trip_results.later_hint" = "Shows trips that leave later";
+"trip_results.loading_earlier" = "Loading earlier trips";
+"trip_results.loading_later" = "Loading later trips";
+"trip_results.added_earlier_one" = "Added 1 earlier trip";
+"trip_results.added_earlier_fmt" = "Added %d earlier trips";
+"trip_results.added_later_one" = "Added 1 later trip";
+"trip_results.added_later_fmt" = "Added %d later trips";
+"trip_results.none_earlier" = "No earlier trips found";
+"trip_results.none_later" = "No later trips found";
+"trip_results.failed_earlier" = "Couldn't load earlier trips";
+"trip_results.failed_later" = "Couldn't load later trips";
 
 /* Trip Preview */
 "trip_preview.depart_label" = "Depart:";

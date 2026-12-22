@@ -75,6 +75,20 @@
 
 /* Trip Results */
 "trip_results.no_trips_found" = "Маршруты не найдены";
+"trip_results.earlier" = "Более ранние маршруты";
+"trip_results.later" = "Более поздние маршруты";
+"trip_results.earlier_hint" = "Показывает маршруты с более ранним отправлением";
+"trip_results.later_hint" = "Показывает маршруты с более поздним отправлением";
+"trip_results.loading_earlier" = "Загрузка более ранних маршрутов";
+"trip_results.loading_later" = "Загрузка более поздних маршрутов";
+"trip_results.added_earlier_one" = "Добавлен 1 более ранний маршрут";
+"trip_results.added_earlier_fmt" = "Добавлено более ранних маршрутов: %d";
+"trip_results.added_later_one" = "Добавлен 1 более поздний маршрут";
+"trip_results.added_later_fmt" = "Добавлено более поздних маршрутов: %d";
+"trip_results.none_earlier" = "Более ранние маршруты не найдены";
+"trip_results.none_later" = "Более поздние маршруты не найдены";
+"trip_results.failed_earlier" = "Не удалось загрузить более ранние маршруты";
+"trip_results.failed_later" = "Не удалось загрузить более поздние маршруты";
 
 /* Trip Preview */
 "trip_preview.depart_label" = "Отправление:";

@@ -75,6 +75,20 @@
 
 /* Trip Results */
 "trip_results.no_trips_found" = "Walang nahanap na biyahe";
+"trip_results.earlier" = "Mas maagang biyahe";
+"trip_results.later" = "Mas huling biyahe";
+"trip_results.earlier_hint" = "Ipinapakita ang mga biyaheng mas maagang aalis";
+"trip_results.later_hint" = "Ipinapakita ang mga biyaheng mas huling aalis";
+"trip_results.loading_earlier" = "Nilo-load ang mas maagang biyahe";
+"trip_results.loading_later" = "Nilo-load ang mas huling biyahe";
+"trip_results.added_earlier_one" = "Nagdagdag ng 1 mas maagang biyahe";
+"trip_results.added_earlier_fmt" = "Nagdagdag ng %d mas maagang biyahe";
+"trip_results.added_later_one" = "Nagdagdag ng 1 mas huling biyahe";
+"trip_results.added_later_fmt" = "Nagdagdag ng %d mas huling biyahe";
+"trip_results.none_earlier" = "Walang nahanap na mas maagang biyahe";
+"trip_results.none_later" = "Walang nahanap na mas huling biyahe";
+"trip_results.failed_earlier" = "Hindi ma-load ang mas maagang biyahe";
+"trip_results.failed_later" = "Hindi ma-load ang mas huling biyahe";
 
 /* Trip Preview */
 "trip_preview.depart_label" = "Alis:";

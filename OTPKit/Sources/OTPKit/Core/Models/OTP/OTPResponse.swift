@@ -26,4 +26,25 @@ public struct OTPResponse: Codable, Hashable {
 
     /// Optional `ErrorResponse` object containing error details if the request failed.
     public let error: ErrorResponse?
+
+    /// The cursor for the trips that leave before these. OTP 2 only: nil from OTP 1
+    /// servers and for plans without transit. Pass it to `TripPlanRequest.page(_:)`.
+    public let previousPageCursor: String?
+
+    /// The cursor for the trips that leave after these. OTP 2 only, as above.
+    public let nextPageCursor: String?
+
+    init(
+        requestParameters: RequestParameters,
+        plan: Plan?,
+        error: ErrorResponse?,
+        previousPageCursor: String? = nil,
+        nextPageCursor: String? = nil
+    ) {
+        self.requestParameters = requestParameters
+        self.plan = plan
+        self.error = error
+        self.previousPageCursor = previousPageCursor
+        self.nextPageCursor = nextPageCursor
+    }
 }
