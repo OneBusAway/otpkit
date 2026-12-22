@@ -337,3 +337,10 @@
 "rail.ride_bike_to_fmt" = "Jedź do %@";
 "rail.drop_off_bike" = "Zostaw rower";
 "rail.ride_distance_duration_fmt" = "%1$@, około %2$@";
+
+/* Service alerts on a planned trip */
+"service_alerts.badge" = "Utrudnienia";
+"service_alerts.more_one" = "Jeszcze 1 komunikat";
+"service_alerts.more_fmt" = "Pozostałe komunikaty: %d";
+"service_alerts.sheet_title" = "Komunikaty o utrudnieniach";
+"service_alerts.more_info" = "Więcej informacji";

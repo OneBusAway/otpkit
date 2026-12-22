@@ -19,6 +19,8 @@ struct InTripRailView: View {
 
     @Environment(\.otpTheme) private var theme
     @State private var isCurrentRowVisible = true
+    /// Held here, not by the row that opened it: rows come and go with the trip's phase.
+    @State private var openedAlerts: OpenedServiceAlerts?
 
     var body: some View {
         let rows = progress.rows
@@ -76,6 +78,12 @@ struct InTripRailView: View {
                     scrollProxy.scrollTo(newValue, anchor: .center)
                 }
             }
+        }
+        .environment(\.openServiceAlerts, OpenServiceAlertsAction { alerts in
+            openedAlerts = OpenedServiceAlerts(alerts: alerts)
+        })
+        .sheet(item: $openedAlerts) { opened in
+            ServiceAlertsSheet(alerts: opened.alerts)
         }
     }
 

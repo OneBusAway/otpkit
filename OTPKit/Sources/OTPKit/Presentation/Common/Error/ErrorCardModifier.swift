@@ -19,8 +19,16 @@ struct ErrorCardModifier: ViewModifier {
 
             if isPresented {
                 VStack {
-                    ErrorCardView(message: message, onDismiss: onDismiss)
-                        .offset(y: offset)
+                    // At the largest text sizes a short sheet can't hold the whole
+                    // message, and it was cut off; it scrolls instead.
+                    ViewThatFits(in: .vertical) {
+                        ErrorCardView(message: message, onDismiss: onDismiss)
+                        ScrollView {
+                            ErrorCardView(message: message, onDismiss: onDismiss)
+                        }
+                    }
+                    .layoutPriority(1)
+                    .offset(y: offset)
 
                     Spacer()
                 }
