@@ -13,6 +13,7 @@ struct SearchSheetView: View {
     @Environment(\.otpTheme) private var theme
     @Environment(\.otpSearchRegion) private var searchRegion
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let selectedMode: LocationMode
     let onLocationSelected: OnLocationSelectedHandler
@@ -27,7 +28,7 @@ struct SearchSheetView: View {
         NavigationView {
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    ZStack(alignment: .trailing) {
+                    headerLayout {
                         Text(buildNavigationTitle())
                             .font(.headline)
                             .accessibilityAddTraits(.isHeader)
@@ -145,6 +146,15 @@ struct SearchSheetView: View {
             .listRowSeparator(.hidden)
         }
         .listStyle(PlainListStyle())
+    }
+
+    /// The title centred with Cancel over its trailing end. At the accessibility sizes
+    /// the two ran into each other, so the title takes its own line and Cancel goes
+    /// under it at the trailing edge.
+    private var headerLayout: AnyLayout {
+        LargeTextLayout.stacksControls(at: dynamicTypeSize)
+            ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8))
+            : AnyLayout(ZStackLayout(alignment: .trailing))
     }
 
     private func buildNavigationTitle() -> String {

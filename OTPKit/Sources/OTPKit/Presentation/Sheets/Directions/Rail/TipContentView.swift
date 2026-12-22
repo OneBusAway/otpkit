@@ -54,12 +54,13 @@ struct TipContentView: View {
             VStack(spacing: 7) {
                 TripProgressBarView(progress: progress, focusedLegIndex: focusedLegIndex)
 
-                HStack {
+                LargeTextStack {
                     Text(footerLeadingText)
                         .foregroundStyle(.secondary)
                     Spacer()
                     footerTrailing
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .font(.footnote)
             }
             .padding(.horizontal, 20)
@@ -68,6 +69,12 @@ struct TipContentView: View {
     }
 
     // MARK: - Instruction
+
+    /// Two lines keep the bar short. At the accessibility sizes the bar is taller and
+    /// two lines hold only a few words, so there the whole instruction shows.
+    private var titleLineLimit: Int? {
+        LargeTextLayout.stacksControls(at: dynamicTypeSize) ? nil : 2
+    }
 
     @ViewBuilder
     private var instructionContent: some View {
@@ -83,7 +90,7 @@ struct TipContentView: View {
     private var liveInstruction: some View {
         switch progress.phase {
         case .notStarted:
-            HStack(alignment: .top, spacing: 12) {
+            TipInstructionRow {
                 walkIcon
                 title(RailText.leaveInstruction(progress),
                       subtitle: trip.destination.title)
@@ -95,7 +102,7 @@ struct TipContentView: View {
 
         case .walking(let index):
             let leg = progress.legs[index]
-            HStack(alignment: .top, spacing: 12) {
+            TipInstructionRow {
                 walkIcon
                 title(OTPLoc("rail.walk_fmt",
                              comment: "Walking instruction: distance, then destination",
@@ -110,14 +117,14 @@ struct TipContentView: View {
         case .waiting(let index):
             let leg = progress.legs[index]
             if leg.isRentalRide {
-                HStack(alignment: .top, spacing: 12) {
+                TipInstructionRow {
                     bikeIcon
                     title(OTPLoc("rail.pick_up_bike", comment: "Instruction to pick up the rental bike"),
                           subtitle: RailText.rentalPlaceName(leg.from.name))
                     trailingTime(leg.startTime, status: nil)
                 }
             } else {
-                HStack(alignment: .top, spacing: 12) {
+                TipInstructionRow {
                     RouteBadge(leg: leg)
                     title(RailText.boardingCountdown(for: leg, now: progress.now),
                           subtitle: OTPLoc("rail.at_stop_fmt",
@@ -129,7 +136,7 @@ struct TipContentView: View {
         case .riding(let index):
             let leg = progress.legs[index]
             if leg.isRentalRide {
-                HStack(alignment: .top, spacing: 12) {
+                TipInstructionRow {
                     bikeIcon
                     title(OTPLoc("rail.ride_bike_to_fmt",
                                  comment: "Riding instruction: where the rental ride ends",
@@ -139,7 +146,7 @@ struct TipContentView: View {
                     trailingTime(leg.endTime, status: nil)
                 }
             } else {
-                HStack(alignment: .top, spacing: 12) {
+                TipInstructionRow {
                     RouteBadge(leg: leg)
                     title(progress.stopsRemaining(onLegAt: index).map(RailText.stopsToGo) ?? RailText.routeName(leg),
                           subtitle: OTPLoc("rail.get_off_at_fmt",
@@ -149,7 +156,7 @@ struct TipContentView: View {
             }
 
         case .arrived:
-            HStack(alignment: .top, spacing: 12) {
+            TipInstructionRow {
                 walkIcon
                 title(OTPLoc("rail.arrived", comment: "The rider has reached the destination"),
                       subtitle: trip.destination.title)
@@ -160,7 +167,7 @@ struct TipContentView: View {
     /// The focused (previewed) leg, when the stepper has moved off "now".
     @ViewBuilder
     private func legPreview(_ leg: Leg) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        TipInstructionRow {
             if leg.transitLeg == true {
                 RouteBadge(leg: leg)
                 title(RailText.routeName(leg),
@@ -202,7 +209,8 @@ struct TipContentView: View {
         Image(systemName: systemName)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.white)
-            .frame(width: 32, height: 32)
+            // At least 32 points: at the largest text sizes the symbol outgrows that.
+            .frame(minWidth: 32, minHeight: 32)
             .background(background, in: RoundedRectangle(cornerRadius: 9))
             .accessibilityHidden(true)
     }
@@ -211,12 +219,12 @@ struct TipContentView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(text)
                 .font(.title3.weight(.semibold))
-                .lineLimit(2)
+                .lineLimit(titleLineLimit)
             if let subtitle {
                 Text(subtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                    .lineLimit(titleLineLimit)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

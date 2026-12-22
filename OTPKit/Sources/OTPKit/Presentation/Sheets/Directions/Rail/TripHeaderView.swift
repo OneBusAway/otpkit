@@ -14,15 +14,27 @@ struct TripHeaderView: View {
     let trip: Trip
     let progress: TripProgress
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
+        Group {
+            if LargeTextLayout.stacksControls(at: dynamicTypeSize) {
+                stackedLayout
+            } else {
+                rowLayout
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var rowLayout: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(OTPLoc("rail.arrive_at_fmt",
-                            comment: "Header label naming the destination", trip.destination.title))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                destinationLabel
 
-                arrivalTime
+                arrivalTime(stacked: false)
             }
 
             Spacer()
@@ -34,20 +46,47 @@ struct TripHeaderView: View {
             .font(.footnote)
             .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
+    }
+
+    /// At accessibility sizes one row split the times themselves ("9:3 7"), so each
+    /// part gets the full width: destination, arrival, then the trip summary.
+    private var stackedLayout: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            destinationLabel
+
+            ViewThatFits(in: .horizontal) {
+                arrivalTime(stacked: false)
+                arrivalTime(stacked: true)
+            }
+
+            Text(verbatim: "\(remainingText) · \(transfersText)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var destinationLabel: some View {
+        Text(OTPLoc("rail.arrive_at_fmt",
+                    comment: "Header label naming the destination", trip.destination.title))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
     }
 
     /// The big arrival number. When the last transit leg is running late the
     /// time turns violet and the original schedule stays visible, struck
     /// through — riders need to know how far off plan they are.
+    /// `stacked` puts the original time under the new one, for when the two
+    /// don't fit on one line.
     @ViewBuilder
-    private var arrivalTime: some View {
+    private func arrivalTime(stacked: Bool) -> some View {
         let status = progress.arrivalStatus
         let isLate = { if case .late = status { return true } else { return false } }()
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
 
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        layout {
             Text(Formatters.formatDateToTime(progress.itinerary.endTime))
                 .font(.title.bold())
                 .foregroundStyle(isLate ? status.color : Color.primary)
