@@ -103,7 +103,7 @@ struct PlannerSpeechTests {
         ])
         let depart = Formatters.formatDateToTime(itinerary.startTime)
         let arrive = Formatters.formatDateToTime(itinerary.endTime)
-        #expect(PlannerSpeech.itineraryRow(itinerary) ==
+        #expect(PlannerSpeech.itineraryRow(itinerary, wheelchairRouting: false) ==
                 "21 minutes, Depart: \(depart), Arrive: \(arrive), Walk: 4 minutes, Bus 1, Walk: 4 minutes")
     }
 
@@ -113,9 +113,23 @@ struct PlannerSpeechTests {
             Self.leg(mode: "BUS", routeType: .bus, route: nil, duration: 660),
             Self.leg(mode: "HOVERCRAFT", routeType: nil, duration: 600)
         ])
-        let label = PlannerSpeech.itineraryRow(itinerary)
+        let label = PlannerSpeech.itineraryRow(itinerary, wheelchairRouting: false)
         #expect(label.hasSuffix(", Bus, Hovercraft: 10 minutes"))
         #expect(!label.contains("?"))
+    }
+
+    @Test("A trip result ends with the wheelchair line its row shows, and says nothing when the row shows none")
+    func itineraryRowWheelchairLine() {
+        func row(_ access: WheelchairAccess, routing: Bool) -> String {
+            let itinerary = Self.itinerary(legs: [
+                Self.leg(mode: "BUS", routeType: .bus, route: "1", duration: 780, wheelchair: access)
+            ])
+            return PlannerSpeech.itineraryRow(itinerary, wheelchairRouting: routing)
+        }
+        #expect(row(.notAccessible, routing: true).hasSuffix(", Bus 1, Not wheelchair accessible"))
+        #expect(row(.unknown, routing: true).hasSuffix(", Bus 1, Wheelchair access unknown"))
+        #expect(row(.accessible, routing: true).hasSuffix(", Bus 1"))
+        #expect(row(.notAccessible, routing: false).hasSuffix(", Bus 1"))
     }
 
     @Test("The error card's title and message read as one stop")
@@ -128,7 +142,14 @@ struct PlannerSpeechTests {
 
     private static let start = Date(timeIntervalSince1970: 1_766_400_000)
 
-    private static func leg(mode: String, routeType: RouteType?, route: String? = nil, duration: Int = 600) -> Leg {
+    private static func leg(
+        mode: String,
+        routeType: RouteType?,
+        route: String? = nil,
+        duration: Int = 600,
+        // The vehicle and both stops; a part left out would make the trip's access unknown.
+        wheelchair: WheelchairAccess? = nil
+    ) -> Leg {
         Leg(
             startTime: start,
             endTime: start.addingTimeInterval(TimeInterval(duration)),
@@ -138,8 +159,8 @@ struct PlannerSpeechTests {
             routeTextColor: nil,
             route: route,
             agencyName: nil,
-            from: Place(name: "A", lon: -122.0, lat: 47.0, vertexType: "NORMAL"),
-            to: Place(name: "B", lon: -122.1, lat: 47.1, vertexType: "NORMAL"),
+            from: Place(name: "A", lon: -122.0, lat: 47.0, vertexType: "NORMAL", wheelchairBoarding: wheelchair),
+            to: Place(name: "B", lon: -122.1, lat: 47.1, vertexType: "NORMAL", wheelchairBoarding: wheelchair),
             legGeometry: LegGeometry(points: "", length: 0),
             distance: 100,
             transitLeg: routeType.map { $0 != .nonTransit } ?? false,
@@ -149,7 +170,8 @@ struct PlannerSpeechTests {
             pathway: nil,
             steps: nil,
             headsign: nil,
-            intermediateStops: nil
+            intermediateStops: nil,
+            tripWheelchairAccessible: wheelchair
         )
     }
 

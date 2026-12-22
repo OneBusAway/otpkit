@@ -51,13 +51,16 @@ enum PlannerSpeech {
     }
 
     /// A trip result as one label: "21 minutes, Depart: 11:25 AM, Arrive: 11:46 AM,
-    /// Walk: 4 minutes, Bus 1, Walk: 4 minutes".
-    static func itineraryRow(_ itinerary: Itinerary) -> String {
+    /// Walk: 4 minutes, Bus 1, Walk: 4 minutes". The label replaces everything the row
+    /// would say, so it ends with the row's wheelchair line whenever the row shows one.
+    static func itineraryRow(_ itinerary: Itinerary, wheelchairRouting: Bool) -> String {
         let summary = [
             Formatters.spokenDuration(itinerary.duration),
             OTPLoc("trip_preview.depart_label") + " " + Formatters.formatDateToTime(itinerary.startTime),
             OTPLoc("trip_preview.arrive_label") + " " + Formatters.formatDateToTime(itinerary.endTime)
         ]
-        return (summary + itinerary.relevantLegs.map(legChip)).joined(separator: ", ")
+        let wheelchairLine = WheelchairAccessMark.tripLine(for: itinerary.wheelchairAccess, wheelchairRouting: wheelchairRouting)
+        return (summary + itinerary.relevantLegs.map(legChip) + [wheelchairLine].compactMap { $0 })
+            .joined(separator: ", ")
     }
 }
