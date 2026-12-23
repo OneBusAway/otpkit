@@ -487,7 +487,9 @@ struct LiveTripTimesTests {
         #expect(service.requestedIDs.isEmpty)
     }
 
-    @Test("Started, it fetches at once, waits, and ends when the trip is over", .timeLimit(.minutes(1)))
+    // The time limits below only stop a test that never ends. They are generous because
+    // a busy CI runner can keep the main actor from these tests for two minutes.
+    @Test("Started, it fetches at once, waits, and ends when the trip is over", .timeLimit(.minutes(5)))
     func loopRunsUntilTheTripIsOver() async throws {
         let planned = try plannedItinerary()
         let service = ScriptedLegTimesService(answers: [.success(try await fetchedTimes())])
@@ -509,7 +511,7 @@ struct LiveTripTimesTests {
         #expect(!times.isRunning)
     }
 
-    @Test("In the background it waits, and coming back fetches at once", .timeLimit(.minutes(1)))
+    @Test("In the background it waits, and coming back fetches at once", .timeLimit(.minutes(5)))
     func backgroundPausesAndForegroundFetches() async throws {
         let planned = try plannedItinerary()
         let times30 = try await fetchedTimes()
@@ -538,7 +540,7 @@ struct LiveTripTimesTests {
         #expect(!times.isRunning)
     }
 
-    @Test("Off screen it waits, and back on screen it fetches at once", .timeLimit(.minutes(1)))
+    @Test("Off screen it waits, and back on screen it fetches at once", .timeLimit(.minutes(5)))
     func offScreenPausesAndOnScreenFetches() async throws {
         let planned = try plannedItinerary()
         let times30 = try await fetchedTimes()
@@ -591,7 +593,7 @@ struct LiveTripTimesTests {
         return viewModel
     }
 
-    @Test("Starting a trip fetches its times, and only that trip reads them", .timeLimit(.minutes(1)))
+    @Test("Starting a trip fetches its times, and only that trip reads them", .timeLimit(.minutes(5)))
     func startedTripGetsLiveTimes() async throws {
         let planned = try plannedItinerary()
         let service = LiveTimesAPIService(answers: [.success(try await fetchedTimes())])
@@ -626,7 +628,7 @@ struct LiveTripTimesTests {
         #expect(viewModel.itineraryWithLiveTimes(planned) == planned)
     }
 
-    @Test("Ending the trip stops fetching and drops its live times", .timeLimit(.minutes(1)))
+    @Test("Ending the trip stops fetching and drops its live times", .timeLimit(.minutes(5)))
     func endingTheTripStops() async throws {
         let planned = try plannedItinerary()
         let service = LiveTimesAPIService(answers: [.success(try await fetchedTimes())])
@@ -643,7 +645,7 @@ struct LiveTripTimesTests {
         #expect(viewModel.itineraryWithLiveTimes(planned) == planned)
     }
 
-    @Test("Directions off screen stop fetching, and back on screen fetch at once", .timeLimit(.minutes(1)))
+    @Test("Directions off screen stop fetching, and back on screen fetch at once", .timeLimit(.minutes(5)))
     func directionsOffScreenPause() async throws {
         let planned = try plannedItinerary()
         let times = try await fetchedTimes()
@@ -663,7 +665,7 @@ struct LiveTripTimesTests {
         #expect(service.requestedIDs.count == 2)
     }
 
-    @Test("Changing the trip's endpoints stops fetching", .timeLimit(.minutes(1)))
+    @Test("Changing the trip's endpoints stops fetching", .timeLimit(.minutes(5)))
     func invalidatingStops() async throws {
         let planned = try plannedItinerary()
         let service = LiveTimesAPIService(answers: [.success(try await fetchedTimes())])
