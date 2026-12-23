@@ -191,7 +191,7 @@ struct LiveTripTimesTests {
         #expect(variables == ["leg0": "first", "leg1": "second"])
     }
 
-    @Test("The leg query asks for each leg's times and its stops' times")
+    @Test("The leg query asks for each leg's times, its stops' times, and its trip's vehicles")
     func legTimesQueryDocument() {
         #expect(GraphQLAPIService.legTimesQuery(legCount: 2) == """
         query LegTimes($leg0: String!, $leg1: String!) {
@@ -206,6 +206,14 @@ struct LiveTripTimesTests {
           departureDelay
           arrivalDelay
           intermediatePlaces { name lon lat vertexType arrivalTime departureTime stop { gtfsId code } }
+          from { stop { gtfsId } }
+          trip {
+            gtfsId
+            pattern {
+              stops { gtfsId }
+              vehiclePositions { vehicleId label lat lon lastUpdated stopRelationship { status stop { gtfsId } } trip { gtfsId } }
+            }
+          }
         }
         """)
     }

@@ -28,7 +28,8 @@ struct LiveTripTimesEnvironment {
 
 /// Keeps a started trip's times current. While a transit leg of the trip is still
 /// ahead or underway, fetches the trip's legs from the server every 30 seconds and
-/// hands each change to `onUpdate`.
+/// hands each change to `onUpdate`. The same fetch places the vehicle on each ride,
+/// handed to `onVehicles`.
 ///
 /// Stops on its own once every ride is over, waits while the app is in the
 /// background or the trip's directions are off screen (fetching at once when they
@@ -53,9 +54,14 @@ final class LiveTripTimes {
     /// The trip with its latest times.
     private(set) var itinerary: Itinerary
 
+    /// Where the vehicle on each of the trip's rides is, keyed by leg id. Only rides
+    /// with a current position are in it.
+    private(set) var vehicles: [String: LegVehicle] = [:]
+
     private let service: any LegTimesService
     private let environment: LiveTripTimesEnvironment
     private let onUpdate: (Itinerary) -> Void
+    private let onVehicles: ([String: LegVehicle]) -> Void
 
     private var task: Task<Void, Never>?
     private var lifecycleObservers: LifecycleObservers?
@@ -71,11 +77,13 @@ final class LiveTripTimes {
         itinerary: Itinerary,
         service: any LegTimesService,
         environment: LiveTripTimesEnvironment = LiveTripTimesEnvironment(),
+        onVehicles: @escaping ([String: LegVehicle]) -> Void = { _ in },
         onUpdate: @escaping (Itinerary) -> Void
     ) {
         self.itinerary = itinerary
         self.service = service
         self.environment = environment
+        self.onVehicles = onVehicles
         self.onUpdate = onUpdate
     }
 
@@ -146,7 +154,11 @@ final class LiveTripTimes {
     func refresh() async -> Duration? {
         let now = environment.now()
         let ids = Self.pendingLegIDs(in: itinerary, now: now)
-        guard !ids.isEmpty else { return nil }
+        guard !ids.isEmpty else {
+            // Every ride is over: the rider has left the last vehicle.
+            setVehicles([:], now: now)
+            return nil
+        }
         if let wait = Self.waitForLookahead(itinerary: itinerary, now: now) {
             return wait
         }
@@ -156,18 +168,31 @@ final class LiveTripTimes {
             // Stopped, or sent to the background, while the request was out.
             guard !Task.isCancelled, !isStopped else { return nil }
             failures = 0
-            let updated = itinerary.updating(with: times, now: environment.now())
+            let fetchedAt = environment.now()
+            let updated = itinerary.updating(with: times, now: fetchedAt)
             if updated != itinerary {
                 itinerary = updated
                 onUpdate(updated)
             }
+            setVehicles(times.compactMapValues { $0.vehicle?.stamped(at: fetchedAt) }, now: fetchedAt)
         } catch {
             guard !Task.isCancelled, !isStopped, !(error is CancellationError) else { return nil }
             failures += 1
             Logger.main.warning("Keeping the trip's last times, fetching its legs failed: \(error.localizedDescription)")
+            // The last positions stay until they go stale, as the times do.
+            setVehicles(vehicles, now: environment.now())
         }
 
         return Self.delay(afterFailures: failures)
+    }
+
+    /// Keeps the positions in `fetched` still current at `now`, and reports them if that
+    /// changes what is shown.
+    private func setVehicles(_ fetched: [String: LegVehicle], now: Date) {
+        let current = fetched.filter { $0.value.isCurrent(at: now) }
+        guard current != vehicles else { return }
+        vehicles = current
+        onVehicles(current)
     }
 
     /// The ids of the trip's rides that are still ahead, underway, or just over.

@@ -115,7 +115,7 @@ struct DirectionsSheetView: View {
 
     @ViewBuilder
     private func content(now: Date) -> some View {
-        let progress = TripProgress(itinerary: itinerary, now: now)
+        let progress = TripProgress(itinerary: itinerary, now: now, vehicles: tripPlannerVM.liveVehicles)
 
         VStack(spacing: 0) {
             if sheetDetent == DirectionsSheetView.tipDetent {

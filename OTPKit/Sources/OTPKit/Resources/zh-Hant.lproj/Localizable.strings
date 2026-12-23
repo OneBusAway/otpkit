@@ -44,6 +44,7 @@
 
 /* Map */
 "map.destination" = "終點";
+"map.vehicle_live" = "即時位置";
 
 /* Loading */
 "loading.planning_trip" = "正在規劃您的行程…";
@@ -325,6 +326,10 @@
 "rail.ride_stops_duration_fmt" = "搭乘 %1$@，%2$@";
 "rail.stops_to_go_fmt" = "還有 %d 站";
 "rail.one_stop_to_go" = "還有 1 站";
+"rail.vehicle_at_stop" = "已到站";
+"rail.vehicle_stop_next" = "即將到站";
+"rail.vehicle_one_stop_away" = "距你 1 站";
+"rail.vehicle_stops_away_fmt" = "距你 %d 站";
 "rail.get_off_at_fmt" = "於 %@ 下車";
 "rail.get_off_alert_set" = "接近時提醒我";
 "rail.get_off_alert_cancel" = "取消接近提醒";

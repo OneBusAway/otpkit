@@ -71,6 +71,11 @@ extension GraphQLAPIService: LegTimesService {
     /// Fetches `legCount` legs by id, asking for each leg's times and its stops' times,
     /// the same stop fields as the plan query. `leg(id:)` arrived in OTP 2.7, with the
     /// `Leg.id` it takes, so any server that gave a plan its leg ids has it.
+    ///
+    /// Each leg also brings the vehicles on its trip's pattern, with the pattern's stops
+    /// and the boarding stop, to place the rider's vehicle (`GraphQLLegTimes.vehicle`).
+    /// `Pattern.vehiclePositions` has been in the schema since OTP 2.2; a server
+    /// without a vehicle positions feed answers with an empty list.
     static func legTimesQuery(legCount: Int) -> String {
         let declarations = (0..<legCount).map { "$\(legAlias($0)): String!" }.joined(separator: ", ")
         let legs = (0..<legCount).map { "\n  \(legAlias($0)): leg(id: $\(legAlias($0))) { ...LiveLegTimes }" }.joined()
@@ -85,6 +90,14 @@ extension GraphQLAPIService: LegTimesService {
       departureDelay
       arrivalDelay
       intermediatePlaces { name lon lat vertexType arrivalTime departureTime stop { gtfsId code } }
+      from { stop { gtfsId } }
+      trip {
+        gtfsId
+        pattern {
+          stops { gtfsId }
+          vehiclePositions { vehicleId label lat lon lastUpdated stopRelationship { status stop { gtfsId } } trip { gtfsId } }
+        }
+      }
     }
     """
     }
@@ -98,6 +111,8 @@ struct GraphQLLegTimes: Decodable {
     let departureDelay: Int?
     let arrivalDelay: Int?
     let intermediatePlaces: [GraphQLPlace]?
+    let from: GraphQLLegPlace?
+    let trip: GraphQLLegTrip?
 
     func toLegTimes() -> LegTimes {
         LegTimes(
@@ -106,7 +121,77 @@ struct GraphQLLegTimes: Decodable {
             realTime: realTime,
             departureDelay: departureDelay,
             arrivalDelay: arrivalDelay,
-            intermediateStops: intermediatePlaces?.map { $0.toPlace() }
+            intermediateStops: intermediatePlaces?.map { $0.toPlace() },
+            vehicle: vehicle
         )
+    }
+
+    /// The vehicle running this leg's trip: of the vehicles on the trip's pattern with a
+    /// position, the one on this trip, and the latest report if the feed has two. Nil
+    /// when none is: a vehicle still on its trip before this one is somewhere else.
+    var vehicle: LegVehicle? {
+        guard let trip, let tripID = trip.gtfsId else { return nil }
+        let candidates = (trip.pattern?.vehiclePositions ?? []).filter { $0.trip?.gtfsId == tripID }
+        guard let position = candidates.filter({ $0.lat != nil && $0.lon != nil })
+                .max(by: { ($0.lastUpdated ?? 0) < ($1.lastUpdated ?? 0) }),
+              let latitude = position.lat, let longitude = position.lon else {
+            return nil
+        }
+
+        let stopIDs = (trip.pattern?.stops ?? []).compactMap(\.gtfsId)
+        var stopsAway: Int?
+        if let vehicleStopID = position.stopRelationship?.stop?.gtfsId,
+           let boardingStopID = from?.stop?.gtfsId {
+            stopsAway = LegVehicle.stopsAway(from: vehicleStopID, to: boardingStopID, along: stopIDs)
+        }
+
+        return LegVehicle(
+            vehicleID: position.vehicleId,
+            label: position.label,
+            latitude: latitude,
+            longitude: longitude,
+            lastUpdated: position.lastUpdated.map { Date(timeIntervalSince1970: $0) },
+            stopsAway: stopsAway,
+            isStopped: position.stopRelationship?.status == "STOPPED_AT"
+        )
+    }
+}
+
+/// A place in a leg times answer, read only for its stop's id.
+struct GraphQLLegPlace: Decodable {
+    let stop: GraphQLEntityID?
+}
+
+/// A stop or trip in a leg times answer, read only for its GTFS id.
+struct GraphQLEntityID: Decodable {
+    let gtfsId: String?
+}
+
+/// A leg's trip in a leg times answer: its id, its pattern's stops, and the vehicles
+/// on that pattern.
+struct GraphQLLegTrip: Decodable {
+    let gtfsId: String?
+    let pattern: Pattern?
+
+    struct Pattern: Decodable {
+        let stops: [GraphQLEntityID]?
+        let vehiclePositions: [VehiclePosition]?
+    }
+
+    struct VehiclePosition: Decodable {
+        let vehicleId: String?
+        let label: String?
+        let lat: Double?
+        let lon: Double?
+        /// Seconds since 1970: OTP's `Long`, not the milliseconds of its leg times.
+        let lastUpdated: Double?
+        let stopRelationship: StopRelationship?
+        let trip: GraphQLEntityID?
+    }
+
+    /// `status` is INCOMING_AT, IN_TRANSIT_TO or STOPPED_AT, from GTFS-RT.
+    struct StopRelationship: Decodable {
+        let status: String?
+        let stop: GraphQLEntityID?
     }
 }

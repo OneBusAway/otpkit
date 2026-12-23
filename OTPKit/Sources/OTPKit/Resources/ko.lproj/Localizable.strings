@@ -44,6 +44,7 @@
 
 /* Map */
 "map.destination" = "도착지";
+"map.vehicle_live" = "실시간 위치";
 
 /* Loading */
 "loading.planning_trip" = "경로를 계획하는 중...";
@@ -325,6 +326,10 @@
 "rail.ride_stops_duration_fmt" = "%1$@ 이동, %2$@";
 "rail.stops_to_go_fmt" = "%d개 정류장 남음";
 "rail.one_stop_to_go" = "1개 정류장 남음";
+"rail.vehicle_at_stop" = "정류장에 도착";
+"rail.vehicle_stop_next" = "곧 도착";
+"rail.vehicle_one_stop_away" = "1개 정류장 전";
+"rail.vehicle_stops_away_fmt" = "%d개 정류장 전";
 "rail.get_off_at_fmt" = "%@에서 하차";
 "rail.get_off_alert_set" = "근처에 도착하면 알림";
 "rail.get_off_alert_cancel" = "근처 알림 취소";
