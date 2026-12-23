@@ -27,6 +27,11 @@ struct LegTimes: Equatable {
 
     /// The stops between, with their times. Nil when the server sent none.
     let intermediateStops: [Place]?
+
+    /// Where the vehicle running the leg's trip is now. Nil when the server has no
+    /// position for it: no vehicle positions feed, or no vehicle on the trip yet.
+    /// The itinerary doesn't keep it; `LiveTripTimes` hands it on separately.
+    var vehicle: LegVehicle?
 }
 
 extension Leg {

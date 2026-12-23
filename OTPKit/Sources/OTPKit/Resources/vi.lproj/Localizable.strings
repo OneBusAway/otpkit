@@ -44,6 +44,7 @@
 
 /* Map */
 "map.destination" = "Điểm đến";
+"map.vehicle_live" = "Vị trí trực tiếp";
 
 /* Loading */
 "loading.planning_trip" = "Đang lập kế hoạch chuyến đi của bạn...";
@@ -325,6 +326,10 @@
 "rail.ride_stops_duration_fmt" = "đi %1$@, %2$@";
 "rail.stops_to_go_fmt" = "Còn %d trạm";
 "rail.one_stop_to_go" = "Còn 1 trạm";
+"rail.vehicle_at_stop" = "Đang ở trạm của bạn";
+"rail.vehicle_stop_next" = "Trạm tiếp theo là trạm của bạn";
+"rail.vehicle_one_stop_away" = "Còn cách 1 trạm";
+"rail.vehicle_stops_away_fmt" = "Còn cách %d trạm";
 "rail.get_off_at_fmt" = "Xuống tại %@";
 "rail.get_off_alert_set" = "Báo cho tôi khi đến gần";
 "rail.get_off_alert_cancel" = "Huỷ báo khi đến gần";

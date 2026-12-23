@@ -44,6 +44,7 @@
 
 /* Map */
 "map.destination" = "الوجهة";
+"map.vehicle_live" = "الموقع المباشر";
 
 /* Loading */
 "loading.planning_trip" = "جارٍ تخطيط رحلتك...";
@@ -325,6 +326,10 @@
 "rail.ride_stops_duration_fmt" = "اركب %1$@، %2$@";
 "rail.stops_to_go_fmt" = "%d محطات متبقية";
 "rail.one_stop_to_go" = "محطة واحدة متبقية";
+"rail.vehicle_at_stop" = "عند محطتك";
+"rail.vehicle_stop_next" = "محطتك هي التالية";
+"rail.vehicle_one_stop_away" = "على بعد محطة واحدة";
+"rail.vehicle_stops_away_fmt" = "على بعد %d محطات";
 "rail.get_off_at_fmt" = "انزل عند %@";
 "rail.get_off_alert_set" = "نبّهني عند الاقتراب";
 "rail.get_off_alert_cancel" = "إلغاء تنبيه الاقتراب";

@@ -30,6 +30,9 @@ public class MapCoordinator: ObservableObject { // swiftlint:disable:this type_b
     /// Current map region
     @Published public var currentRegion: MKCoordinateRegion?
 
+    /// The live vehicles drawn over `displayedItinerary`.
+    private(set) var vehicleMarkers: [VehicleMarker] = []
+
     // MARK: - Constants
 
     private enum Constants {
@@ -64,6 +67,9 @@ public class MapCoordinator: ObservableObject { // swiftlint:disable:this type_b
     /// Displays an itinerary route on the map
     /// - Parameter itinerary: The itinerary to display
     public func showItinerary(_ itinerary: Itinerary) {
+        // Drawing the same trip again (the directions sheet does, at its full height)
+        // keeps its vehicles; any other trip has none of them.
+        let keptVehicles = displayedItinerary == itinerary ? vehicleMarkers : []
         clearRoute()
 
         displayedItinerary = itinerary
@@ -102,6 +108,9 @@ public class MapCoordinator: ObservableObject { // swiftlint:disable:this type_b
             }
         }
 
+        // After the stops, so each vehicle is drawn above the ones it passes.
+        showVehicles(keptVehicles)
+
         // Fit all routes in view
         fitRoutesInView(itinerary: itinerary)
     }
@@ -112,6 +121,30 @@ public class MapCoordinator: ObservableObject { // swiftlint:disable:this type_b
         mapProvider.clearAllAnnotations()
         displayedItinerary = nil
         isShowingRoute = false
+        vehicleMarkers = []
+    }
+
+    // MARK: - Live Vehicles
+
+    /// Replaces the live vehicles drawn over the trip with `markers`. An empty list
+    /// takes them all off.
+    func showVehicles(_ markers: [VehicleMarker]) {
+        for marker in vehicleMarkers {
+            mapProvider.removeAnnotation(identifier: marker.identifier)
+        }
+        vehicleMarkers = markers
+        for marker in markers {
+            mapProvider.addAnnotation(
+                coordinate: marker.coordinate,
+                title: marker.title,
+                subtitle: nil,
+                identifier: marker.identifier,
+                type: .transitVehicle,
+                routeName: marker.routeName,
+                routeBackgroundColor: marker.routeBackgroundColor,
+                routeTextColor: marker.routeTextColor
+            )
+        }
     }
 
     // MARK: - Location Management
@@ -405,6 +438,28 @@ public class MapCoordinator: ObservableObject { // swiftlint:disable:this type_b
     private func handleAnnotationSelected(identifier: String) {
         // Handle annotation selection if needed
         Logger.main.info("Annotation selected: \(identifier)")
+    }
+}
+
+/// A live vehicle on the trip map: the vehicle running one of the trip's rides.
+struct VehicleMarker: Equatable {
+    /// "vehicle_" and the ride's leg index, so a ride's vehicle replaces its last one.
+    let identifier: String
+    let coordinate: CLLocationCoordinate2D
+    /// How far the vehicle is from the rider's stop, or that its location is live.
+    let title: String
+    let routeName: String?
+    let routeBackgroundColor: UIColor?
+    let routeTextColor: UIColor?
+
+    static func == (lhs: VehicleMarker, rhs: VehicleMarker) -> Bool {
+        lhs.identifier == rhs.identifier
+            && lhs.title == rhs.title
+            && lhs.routeName == rhs.routeName
+            && lhs.coordinate.latitude == rhs.coordinate.latitude
+            && lhs.coordinate.longitude == rhs.coordinate.longitude
+            && lhs.routeBackgroundColor == rhs.routeBackgroundColor
+            && lhs.routeTextColor == rhs.routeTextColor
     }
 }
 

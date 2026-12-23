@@ -320,6 +320,9 @@ extension MKMapViewAdapter: MKMapViewDelegate {
         }
 
         annotationView?.glyphImage = UIImage(systemName: otpAnnotation.annotationType.systemImageName)
+        // The rider's vehicle stays on top of the stops it passes. Set for every type:
+        // views are reused.
+        annotationView?.zPriority = otpAnnotation.annotationType == .transitVehicle ? .max : .defaultUnselected
 
         return annotationView
     }

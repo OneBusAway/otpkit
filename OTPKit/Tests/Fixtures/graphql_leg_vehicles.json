@@ -1,0 +1,544 @@
+{
+  "data": {
+    "leg0": {
+      "startTime": 1797990781000,
+      "endTime": 1797991627000,
+      "realTime": true,
+      "departureDelay": 109,
+      "arrivalDelay": 109,
+      "intermediatePlaces": [
+        {
+          "name": "Aurora Ave N & Galer St",
+          "lon": -122.343323,
+          "lat": 47.6325722,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797990963000,
+          "departureTime": 1797990963000,
+          "stop": {
+            "gtfsId": "kcm:6300",
+            "code": "6300"
+          }
+        },
+        {
+          "name": "Aurora Ave N & Lynn St",
+          "lon": -122.3452,
+          "lat": 47.6388741,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797991074000,
+          "departureTime": 1797991074000,
+          "stop": {
+            "gtfsId": "kcm:6320",
+            "code": "6320"
+          }
+        },
+        {
+          "name": "Aurora Ave N & N 38th St",
+          "lon": -122.346619,
+          "lat": 47.6524734,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797991309000,
+          "departureTime": 1797991309000,
+          "stop": {
+            "gtfsId": "kcm:6340",
+            "code": "6340"
+          }
+        },
+        {
+          "name": "N 39th St & Evanston Ave N",
+          "lon": -122.351524,
+          "lat": 47.6542168,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797991395000,
+          "departureTime": 1797991395000,
+          "stop": {
+            "gtfsId": "kcm:28374",
+            "code": "28374"
+          }
+        },
+        {
+          "name": "N 39th St & Phinney Ave N",
+          "lon": -122.354919,
+          "lat": 47.6542282,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797991443000,
+          "departureTime": 1797991443000,
+          "stop": {
+            "gtfsId": "kcm:28376",
+            "code": "28376"
+          }
+        }
+      ],
+      "from": {
+        "stop": {
+          "gtfsId": "kcm:6237"
+        }
+      },
+      "trip": {
+        "gtfsId": "kcm:693954151",
+        "pattern": {
+          "stops": [
+            {
+              "gtfsId": "kcm:30635"
+            },
+            {
+              "gtfsId": "kcm:619"
+            },
+            {
+              "gtfsId": "kcm:531"
+            },
+            {
+              "gtfsId": "kcm:548"
+            },
+            {
+              "gtfsId": "kcm:570"
+            },
+            {
+              "gtfsId": "kcm:590"
+            },
+            {
+              "gtfsId": "kcm:600"
+            },
+            {
+              "gtfsId": "kcm:605"
+            },
+            {
+              "gtfsId": "kcm:6236"
+            },
+            {
+              "gtfsId": "kcm:6237"
+            },
+            {
+              "gtfsId": "kcm:6300"
+            },
+            {
+              "gtfsId": "kcm:6320"
+            },
+            {
+              "gtfsId": "kcm:6340"
+            },
+            {
+              "gtfsId": "kcm:28374"
+            },
+            {
+              "gtfsId": "kcm:28376"
+            },
+            {
+              "gtfsId": "kcm:28410"
+            },
+            {
+              "gtfsId": "kcm:28425"
+            },
+            {
+              "gtfsId": "kcm:28450"
+            },
+            {
+              "gtfsId": "kcm:28470"
+            },
+            {
+              "gtfsId": "kcm:28490"
+            },
+            {
+              "gtfsId": "kcm:28510"
+            },
+            {
+              "gtfsId": "kcm:28530"
+            },
+            {
+              "gtfsId": "kcm:28540"
+            },
+            {
+              "gtfsId": "kcm:28550"
+            },
+            {
+              "gtfsId": "kcm:28575"
+            },
+            {
+              "gtfsId": "kcm:28600"
+            },
+            {
+              "gtfsId": "kcm:28630"
+            },
+            {
+              "gtfsId": "kcm:28650"
+            },
+            {
+              "gtfsId": "kcm:28670"
+            },
+            {
+              "gtfsId": "kcm:28680"
+            }
+          ],
+          "vehiclePositions": [
+            {
+              "vehicleId": "kcm:8076",
+              "label": "8076",
+              "lat": 47.5985184,
+              "lon": -122.3290024,
+              "lastUpdated": 1797989950,
+              "stopRelationship": {
+                "status": "IN_TRANSIT_TO",
+                "stop": {
+                  "gtfsId": "kcm:619"
+                }
+              },
+              "trip": {
+                "gtfsId": "kcm:693954151"
+              }
+            },
+            {
+              "vehicleId": "kcm:8024",
+              "label": "8024",
+              "lat": 47.6195984,
+              "lon": -122.3435516,
+              "lastUpdated": 1797989962,
+              "stopRelationship": {
+                "status": "IN_TRANSIT_TO",
+                "stop": {
+                  "gtfsId": "kcm:6237"
+                }
+              },
+              "trip": {
+                "gtfsId": "kcm:840046431"
+              }
+            },
+            {
+              "vehicleId": "kcm:8016",
+              "label": "8016",
+              "lat": 47.6327667,
+              "lon": -122.3434143,
+              "lastUpdated": 1797989952,
+              "stopRelationship": {
+                "status": "STOPPED_AT",
+                "stop": {
+                  "gtfsId": "kcm:6320"
+                }
+              },
+              "trip": {
+                "gtfsId": "kcm:840046771"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "leg1": {
+      "startTime": 1797993341000,
+      "endTime": 1797994440000,
+      "realTime": true,
+      "departureDelay": 0,
+      "arrivalDelay": 0,
+      "intermediatePlaces": [
+        {
+          "name": "1st Ave N & Republican St",
+          "lon": -122.355309,
+          "lat": 47.6231232,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797993469000,
+          "departureTime": 1797993469000,
+          "stop": {
+            "gtfsId": "kcm:2360",
+            "code": "2360"
+          }
+        },
+        {
+          "name": "Mercer St & Queen Anne Ave N",
+          "lon": -122.356552,
+          "lat": 47.624649,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797993540000,
+          "departureTime": 1797993540000,
+          "stop": {
+            "gtfsId": "kcm:2370",
+            "code": "2370"
+          }
+        },
+        {
+          "name": "W Mercer St & 3rd Ave W",
+          "lon": -122.361153,
+          "lat": 47.6246681,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797993594000,
+          "departureTime": 1797993594000,
+          "stop": {
+            "gtfsId": "kcm:14038",
+            "code": "14038"
+          }
+        },
+        {
+          "name": "Elliott Ave W & W Prospect St",
+          "lon": -122.371414,
+          "lat": 47.6290131,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797993742000,
+          "departureTime": 1797993742000,
+          "stop": {
+            "gtfsId": "kcm:14070",
+            "code": "14070"
+          }
+        },
+        {
+          "name": "Elliott Ave W & W Galer St",
+          "lon": -122.37529,
+          "lat": 47.6320915,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797993812000,
+          "departureTime": 1797993812000,
+          "stop": {
+            "gtfsId": "kcm:14090",
+            "code": "14090"
+          }
+        },
+        {
+          "name": "15th Ave W & W Newton St",
+          "lon": -122.376099,
+          "lat": 47.6370888,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797993901000,
+          "departureTime": 1797993901000,
+          "stop": {
+            "gtfsId": "kcm:14110",
+            "code": "14110"
+          }
+        },
+        {
+          "name": "15th Ave W & W Wheeler St",
+          "lon": -122.376114,
+          "lat": 47.6409225,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797993967000,
+          "departureTime": 1797993967000,
+          "stop": {
+            "gtfsId": "kcm:14130",
+            "code": "14130"
+          }
+        },
+        {
+          "name": "15th Ave W & W Armour St",
+          "lon": -122.376122,
+          "lat": 47.6449356,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797994036000,
+          "departureTime": 1797994036000,
+          "stop": {
+            "gtfsId": "kcm:14150",
+            "code": "14150"
+          }
+        },
+        {
+          "name": "15th Ave W & W Dravus St",
+          "lon": -122.376045,
+          "lat": 47.6491623,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797994108000,
+          "departureTime": 1797994108000,
+          "stop": {
+            "gtfsId": "kcm:14170",
+            "code": "14170"
+          }
+        },
+        {
+          "name": "15th Ave W & W Emerson St",
+          "lon": -122.376122,
+          "lat": 47.6539421,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797994190000,
+          "departureTime": 1797994190000,
+          "stop": {
+            "gtfsId": "kcm:14190",
+            "code": "14190"
+          }
+        },
+        {
+          "name": "15th Ave NW & NW Leary Way",
+          "lon": -122.375977,
+          "lat": 47.6634369,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797994353000,
+          "departureTime": 1797994353000,
+          "stop": {
+            "gtfsId": "kcm:14200",
+            "code": "14200"
+          }
+        }
+      ],
+      "from": {
+        "stop": {
+          "gtfsId": "kcm:2330"
+        }
+      },
+      "trip": {
+        "gtfsId": "kcm:803816831",
+        "pattern": {
+          "stops": [
+            {
+              "gtfsId": "kcm:1610"
+            },
+            {
+              "gtfsId": "kcm:538"
+            },
+            {
+              "gtfsId": "kcm:558"
+            },
+            {
+              "gtfsId": "kcm:575"
+            },
+            {
+              "gtfsId": "kcm:600"
+            },
+            {
+              "gtfsId": "kcm:605"
+            },
+            {
+              "gtfsId": "kcm:1690"
+            },
+            {
+              "gtfsId": "kcm:2330"
+            },
+            {
+              "gtfsId": "kcm:2360"
+            },
+            {
+              "gtfsId": "kcm:2370"
+            },
+            {
+              "gtfsId": "kcm:14038"
+            },
+            {
+              "gtfsId": "kcm:14070"
+            },
+            {
+              "gtfsId": "kcm:14090"
+            },
+            {
+              "gtfsId": "kcm:14110"
+            },
+            {
+              "gtfsId": "kcm:14130"
+            },
+            {
+              "gtfsId": "kcm:14150"
+            },
+            {
+              "gtfsId": "kcm:14170"
+            },
+            {
+              "gtfsId": "kcm:14190"
+            },
+            {
+              "gtfsId": "kcm:14200"
+            },
+            {
+              "gtfsId": "kcm:14230"
+            },
+            {
+              "gtfsId": "kcm:14250"
+            },
+            {
+              "gtfsId": "kcm:14280"
+            },
+            {
+              "gtfsId": "kcm:14300"
+            },
+            {
+              "gtfsId": "kcm:14320"
+            },
+            {
+              "gtfsId": "kcm:14340"
+            },
+            {
+              "gtfsId": "kcm:14360"
+            },
+            {
+              "gtfsId": "kcm:40050"
+            },
+            {
+              "gtfsId": "kcm:28680"
+            }
+          ],
+          "vehiclePositions": [
+            {
+              "vehicleId": "kcm:6200",
+              "label": "6200",
+              "lat": 47.6553154,
+              "lon": -122.3762131,
+              "lastUpdated": 1797989964,
+              "stopRelationship": {
+                "status": "IN_TRANSIT_TO",
+                "stop": {
+                  "gtfsId": "kcm:14200"
+                }
+              },
+              "trip": {
+                "gtfsId": "kcm:800600261"
+              }
+            },
+            {
+              "vehicleId": "kcm:6066",
+              "label": "6066",
+              "lat": 47.6246681,
+              "lon": -122.3610306,
+              "lastUpdated": 1797989964,
+              "stopRelationship": {
+                "status": "STOPPED_AT",
+                "stop": {
+                  "gtfsId": "kcm:14070"
+                }
+              },
+              "trip": {
+                "gtfsId": "kcm:800600461"
+              }
+            },
+            {
+              "vehicleId": "kcm:6062",
+              "label": "6062",
+              "lat": 47.6615982,
+              "lon": -122.3762131,
+              "lastUpdated": 1797989959,
+              "stopRelationship": {
+                "status": "IN_TRANSIT_TO",
+                "stop": {
+                  "gtfsId": "kcm:14200"
+                }
+              },
+              "trip": {
+                "gtfsId": "kcm:800600561"
+              }
+            },
+            {
+              "vehicleId": "kcm:6228",
+              "label": "6228",
+              "lat": 47.6069984,
+              "lon": -122.3352814,
+              "lastUpdated": 1797989956,
+              "stopRelationship": {
+                "status": "IN_TRANSIT_TO",
+                "stop": {
+                  "gtfsId": "kcm:575"
+                }
+              },
+              "trip": {
+                "gtfsId": "kcm:800601031"
+              }
+            },
+            {
+              "vehicleId": "kcm:6085",
+              "label": "6085",
+              "lat": 47.6633835,
+              "lon": -122.3760681,
+              "lastUpdated": 1797989954,
+              "stopRelationship": {
+                "status": "STOPPED_AT",
+                "stop": {
+                  "gtfsId": "kcm:14230"
+                }
+              },
+              "trip": {
+                "gtfsId": "kcm:803816991"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
