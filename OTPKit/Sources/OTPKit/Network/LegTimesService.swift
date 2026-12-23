@@ -77,8 +77,9 @@ extension GraphQLAPIService: LegTimesService {
     /// the same stop fields as the plan query. `leg(id:)` arrived in OTP 2.7, with the
     /// `Leg.id` it takes, so any server that gave a plan its leg ids has it.
     ///
-    /// Each leg also brings the vehicles on its trip's pattern, with the pattern's stops
-    /// and the boarding stop, to place the rider's vehicle (`GraphQLLegTimes.vehicle`).
+    /// Each leg also brings the vehicles on its trip's pattern, with the pattern's stops,
+    /// the trip's schedule, and the stops the rider boards and gets off at, to place the
+    /// rider's vehicle (`GraphQLLegTimes.vehicle`).
     /// `Pattern.vehiclePositions` has been in the schema since OTP 2.2; a server
     /// without a vehicle positions feed answers with an empty list.
     static func legTimesQuery(legCount: Int) -> String {
@@ -96,8 +97,10 @@ extension GraphQLAPIService: LegTimesService {
       arrivalDelay
       intermediatePlaces { name lon lat vertexType arrivalTime departureTime stop { gtfsId code } }
       from { stop { gtfsId } }
+      to { stop { gtfsId } }
       trip {
         gtfsId
+        stoptimes { scheduledDeparture }
         pattern {
           stops { gtfsId }
           vehiclePositions { vehicleId label lat lon lastUpdated stopRelationship { status stop { gtfsId } } trip { gtfsId } }
@@ -117,6 +120,7 @@ struct GraphQLLegTimes: Decodable {
     let arrivalDelay: Int?
     let intermediatePlaces: [GraphQLPlace]?
     let from: GraphQLLegPlace?
+    let to: GraphQLLegPlace?
     let trip: GraphQLLegTrip?
 
     func toLegTimes() -> LegTimes {
@@ -144,14 +148,22 @@ struct GraphQLLegTimes: Decodable {
         }
 
         let stopIDs = (trip.pattern?.stops ?? []).compactMap(\.gtfsId)
+        let lastUpdated = position.lastUpdated.map { Date(timeIntervalSince1970: $0) }
         var stopsAway: Int?
         if let vehicleStopID = position.stopRelationship?.stop?.gtfsId,
            let boardingStopID = from?.stop?.gtfsId {
+            let nextStopIDs = (intermediatePlaces ?? []).map { $0.stop?.gtfsId } + [to?.stop?.gtfsId]
             stopsAway = LegVehicle.stopsAway(
                 from: vehicleStopID,
                 to: boardingStopID,
-                then: (intermediatePlaces ?? []).compactMap { $0.stop?.gtfsId },
-                along: stopIDs
+                then: nextStopIDs.compactMap { $0 },
+                along: stopIDs,
+                timetable: lastUpdated.map {
+                    LegVehicle.Timetable(
+                        departures: (trip.stoptimes ?? []).compactMap(\.scheduledDeparture),
+                        untilBoarding: startTime.timeIntervalSince($0)
+                    )
+                }
             )
         }
 
@@ -160,7 +172,7 @@ struct GraphQLLegTimes: Decodable {
             label: position.label,
             latitude: latitude,
             longitude: longitude,
-            lastUpdated: position.lastUpdated.map { Date(timeIntervalSince1970: $0) },
+            lastUpdated: lastUpdated,
             stopsAway: stopsAway,
             isStopped: position.stopRelationship?.status == "STOPPED_AT"
         )
@@ -177,11 +189,18 @@ struct GraphQLEntityID: Decodable {
     let gtfsId: String?
 }
 
-/// A leg's trip in a leg times answer: its id, its pattern's stops, and the vehicles
-/// on that pattern.
+/// A leg's trip in a leg times answer: its id, its schedule, its pattern's stops, and
+/// the vehicles on that pattern.
 struct GraphQLLegTrip: Decodable {
     let gtfsId: String?
+    let stoptimes: [Stoptime]?
     let pattern: Pattern?
+
+    /// One of the trip's stops, in the pattern's order.
+    struct Stoptime: Decodable {
+        /// Seconds since midnight of the trip's service day.
+        let scheduledDeparture: Int?
+    }
 
     struct Pattern: Decodable {
         let stops: [GraphQLEntityID]?
