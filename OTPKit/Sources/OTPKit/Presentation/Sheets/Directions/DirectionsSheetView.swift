@@ -62,6 +62,12 @@ struct DirectionsSheetView: View {
         _sheetDetent = sheetDetent
     }
 
+    /// The trip with the latest times the server has for it. `trip` keeps its planned
+    /// times: the sheet is presented by it, so it must not change while it is up.
+    private var itinerary: Itinerary {
+        tripPlannerVM.itineraryWithLiveTimes(trip.itinerary)
+    }
+
     public var body: some View {
         TimelineView(.periodic(from: .now, by: 10)) { context in
             content(now: context.date)
@@ -95,17 +101,21 @@ struct DirectionsSheetView: View {
         .onAppear {
             // Pre-trip, open at the overview height so the rider sees the whole
             // plan and the Start Trip button; the tip detent hides both.
-            let progress = TripProgress(itinerary: trip.itinerary, now: Date())
+            let progress = TripProgress(itinerary: itinerary, now: Date())
             if !hasStarted(progress) {
                 sheetDetent = .medium
             }
             updateMap(now: Date())
+            tripPlannerVM.setLiveTimesOnScreen(true)
+        }
+        .onDisappear {
+            tripPlannerVM.setLiveTimesOnScreen(false)
         }
     }
 
     @ViewBuilder
     private func content(now: Date) -> some View {
-        let progress = TripProgress(itinerary: trip.itinerary, now: now)
+        let progress = TripProgress(itinerary: itinerary, now: now)
 
         VStack(spacing: 0) {
             if sheetDetent == DirectionsSheetView.tipDetent {
@@ -250,7 +260,7 @@ struct DirectionsSheetView: View {
             return
         }
 
-        let progress = TripProgress(itinerary: trip.itinerary, now: now)
+        let progress = TripProgress(itinerary: itinerary, now: now)
         // Pre-trip the first leg is what matters; after arrival, the last —
         // panning back to the origin at the destination helps no one.
         let fallback = progress.phase == .arrived ? progress.legs.count - 1 : 0

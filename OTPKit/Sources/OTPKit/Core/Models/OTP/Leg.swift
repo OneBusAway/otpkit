@@ -19,7 +19,7 @@ import Foundation
 import SwiftUI
 import MapKit
 
-// swiftlint:disable identifier_name
+// swiftlint:disable identifier_name file_length
 
 public enum RouteType: Int, Codable {
     case nonTransit = -1
@@ -36,6 +36,12 @@ public enum RouteType: Int, Codable {
 /// Represents a single segment or leg of a travel itinerary.
 /// Conforms to `Codable` (`Decodable` is implemented in `Leg+Decodable.swift`).
 public struct Leg: Encodable, Hashable {
+    /// The server's identifier for this transit leg, which fetches the leg's current
+    /// times while the rider takes the trip. Nil for walk, bike and car legs, for a
+    /// ride joined from two legs, from OTP's REST API, and from OTP 2.x servers before
+    /// 2.7, which don't have it.
+    public let id: String?
+
     /// Start time of the leg.
     public let startTime: Date
 
@@ -164,8 +170,10 @@ public struct Leg: Encodable, Hashable {
         arrivalDelay: Int? = nil,
         rentedBike: Bool? = nil,
         routeLongName: String? = nil,
-        alerts: [ServiceAlert] = []
+        alerts: [ServiceAlert] = [],
+        id: String? = nil
     ) {
+        self.id = id
         self.startTime = startTime
         self.endTime = endTime
         self.mode = mode
@@ -396,4 +404,4 @@ private extension Color {
     }
 }
 
-// swiftlint:enable identifier_name
+// swiftlint:enable identifier_name file_length

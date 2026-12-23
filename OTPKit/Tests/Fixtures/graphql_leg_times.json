@@ -1,0 +1,178 @@
+{
+  "data": {
+    "leg0": {
+      "startTime": 1797971356000,
+      "endTime": 1797971637000,
+      "realTime": true,
+      "departureDelay": 339,
+      "arrivalDelay": 339,
+      "intermediatePlaces": [
+        {
+          "name": "Denny Way & Queen Anne Ave N",
+          "lon": -122.356606,
+          "lat": 47.6186562,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797971439000,
+          "departureTime": 1797971439000,
+          "stop": {
+            "gtfsId": "kcm:19440",
+            "code": "19440"
+          }
+        },
+        {
+          "name": "Western Ave W & Elliott Ave W",
+          "lon": -122.359512,
+          "lat": 47.6199646,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797971473000,
+          "departureTime": 1797971473000,
+          "stop": {
+            "gtfsId": "kcm:19460",
+            "code": "19460"
+          }
+        },
+        {
+          "name": "Elliott Ave W & 4th Ave W",
+          "lon": -122.36174,
+          "lat": 47.6214409,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797971502000,
+          "departureTime": 1797971502000,
+          "stop": {
+            "gtfsId": "kcm:19470",
+            "code": "19470"
+          }
+        },
+        {
+          "name": "Elliott Ave W & 6th Ave W",
+          "lon": -122.364059,
+          "lat": 47.623394,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797971536000,
+          "departureTime": 1797971536000,
+          "stop": {
+            "gtfsId": "kcm:19480",
+            "code": "19480"
+          }
+        },
+        {
+          "name": "Elliott Ave W & W Mercer St",
+          "lon": -122.366394,
+          "lat": 47.6252823,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797971569000,
+          "departureTime": 1797971569000,
+          "stop": {
+            "gtfsId": "kcm:19490",
+            "code": "19490"
+          }
+        },
+        {
+          "name": "Elliott Ave W & W Mercer Pl",
+          "lon": -122.367958,
+          "lat": 47.6264153,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797971590000,
+          "departureTime": 1797971590000,
+          "stop": {
+            "gtfsId": "kcm:19500",
+            "code": "19500"
+          }
+        }
+      ]
+    },
+    "leg1": {
+      "startTime": 1797971807000,
+      "endTime": 1797972551000,
+      "realTime": true,
+      "departureDelay": 131,
+      "arrivalDelay": 131,
+      "intermediatePlaces": [
+        {
+          "name": "Elliott Ave W & W Galer St",
+          "lon": -122.37529,
+          "lat": 47.6320915,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797971881000,
+          "departureTime": 1797971881000,
+          "stop": {
+            "gtfsId": "kcm:14090",
+            "code": "14090"
+          }
+        },
+        {
+          "name": "15th Ave W & W Newton St",
+          "lon": -122.376099,
+          "lat": 47.6370888,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797971976000,
+          "departureTime": 1797971976000,
+          "stop": {
+            "gtfsId": "kcm:14110",
+            "code": "14110"
+          }
+        },
+        {
+          "name": "15th Ave W & W Wheeler St",
+          "lon": -122.376114,
+          "lat": 47.6409225,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797972046000,
+          "departureTime": 1797972046000,
+          "stop": {
+            "gtfsId": "kcm:14130",
+            "code": "14130"
+          }
+        },
+        {
+          "name": "15th Ave W & W Armour St",
+          "lon": -122.376122,
+          "lat": 47.6449356,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797972120000,
+          "departureTime": 1797972120000,
+          "stop": {
+            "gtfsId": "kcm:14150",
+            "code": "14150"
+          }
+        },
+        {
+          "name": "15th Ave W & W Dravus St",
+          "lon": -122.376045,
+          "lat": 47.6491623,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797972197000,
+          "departureTime": 1797972197000,
+          "stop": {
+            "gtfsId": "kcm:14170",
+            "code": "14170"
+          }
+        },
+        {
+          "name": "15th Ave W & W Emerson St",
+          "lon": -122.376122,
+          "lat": 47.6539421,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797972285000,
+          "departureTime": 1797972285000,
+          "stop": {
+            "gtfsId": "kcm:14190",
+            "code": "14190"
+          }
+        },
+        {
+          "name": "15th Ave NW & NW Leary Way",
+          "lon": -122.375977,
+          "lat": 47.6634369,
+          "vertexType": "TRANSIT",
+          "arrivalTime": 1797972459000,
+          "departureTime": 1797972459000,
+          "stop": {
+            "gtfsId": "kcm:14200",
+            "code": "14200"
+          }
+        }
+      ]
+    }
+  }
+}

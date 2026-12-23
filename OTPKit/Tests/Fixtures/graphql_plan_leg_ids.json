@@ -1,0 +1,575 @@
+{
+  "data": {
+    "plan": {
+      "date": 1797971040000,
+      "from": {
+        "name": "Origin",
+        "lon": -122.3493,
+        "lat": 47.6205,
+        "vertexType": "NORMAL"
+      },
+      "to": {
+        "name": "Destination",
+        "lon": -122.3847,
+        "lat": 47.6687,
+        "vertexType": "NORMAL"
+      },
+      "routingErrors": [],
+      "itineraries": [
+        {
+          "duration": 2100,
+          "startTime": 1797971071000,
+          "endTime": 1797973171000,
+          "walkTime": 1075,
+          "waitingTime": 0,
+          "walkDistance": 1093.05,
+          "elevationLost": 0.0,
+          "elevationGained": 0.0,
+          "numberOfTransfers": 1,
+          "legs": [
+            {
+              "id": null,
+              "startTime": 1797971071000,
+              "endTime": 1797971386000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {
+                "name": "Origin",
+                "lon": -122.3493,
+                "lat": 47.6205,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Denny Way & 2nd Ave N",
+                "lon": -122.352615,
+                "lat": 47.61866,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:20829",
+                  "code": "20829",
+                  "wheelchairBoarding": "POSSIBLE",
+                  "geometries": {
+                    "geoJson": {
+                      "type": "Point",
+                      "coordinates": [
+                        -122.352615,
+                        47.61866
+                      ]
+                    }
+                  }
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "ezsaHniwiVHTB?B?@NDLFJDBNNAX?RH@DB@@BAB?@@BFBJ?DBAJCVGVET?DFDFHJDFHDHBL@L@F@B@DPFNJDHDFDFHBDBFBJ@J@V@FCBCDAF?jE@FBFDF?jB@?",
+                "length": 56
+              },
+              "distance": 400.64,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 315.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "alerts": [],
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 14.7,
+                  "streetName": "path",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.3491961,
+                  "lat": 47.6203534
+                },
+                {
+                  "distance": 249.41,
+                  "streetName": "sidewalk",
+                  "relativeDirection": "RIGHT",
+                  "lon": -122.349301,
+                  "lat": 47.6202614
+                },
+                {
+                  "distance": 136.53,
+                  "streetName": "Denny Way",
+                  "relativeDirection": "CONTINUE",
+                  "lon": -122.3508456,
+                  "lat": 47.6186882
+                }
+              ]
+            },
+            {
+              "id": "rO0ABXdVABhTQ0hFRFVMRURfVFJBTlNJVF9MRUdfVjMADWtjbTo2OTA1NTE3MTEACjIwMjYtMTItMjIAAAAJAAAAEAAJa2NtOjIwODI5AAlrY206MTQwNzAAAA==",
+              "startTime": 1797971386000,
+              "endTime": 1797971667000,
+              "mode": "BUS",
+              "route": {
+                "shortName": "33",
+                "longName": null,
+                "type": 3,
+                "color": "FDB71A",
+                "textColor": "000000",
+                "agency": {
+                  "name": "Metro Transit"
+                }
+              },
+              "trip": {
+                "wheelchairAccessible": "POSSIBLE"
+              },
+              "from": {
+                "name": "Denny Way & 2nd Ave N",
+                "lon": -122.352615,
+                "lat": 47.61866,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:20829",
+                  "code": "20829",
+                  "wheelchairBoarding": "POSSIBLE",
+                  "geometries": {
+                    "geoJson": {
+                      "type": "Point",
+                      "coordinates": [
+                        -122.352615,
+                        47.61866
+                      ]
+                    }
+                  }
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Elliott Ave W & W Prospect St",
+                "lon": -122.371414,
+                "lat": 47.6290131,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:14070",
+                  "code": "14070",
+                  "wheelchairBoarding": "POSSIBLE",
+                  "geometries": {
+                    "geoJson": {
+                      "type": "Point",
+                      "coordinates": [
+                        -122.371414,
+                        47.629013
+                      ]
+                    }
+                  }
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "cosaHv~wiV?p@@xA?d@@bCAdC?pBArC?~A?^?t@A`@APELETELILWf@k@fAkCjFYl@u@zAcAnBGHoA|BwAjBa@f@qBdCoEvFa@h@_BpB}CxDaAvAu@jAs@fAoDpFu@hAq@bA_@j@aBhCe@n@OVu@dAaBxBUXy@jA",
+                "length": 46
+              },
+              "distance": 1925.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 281.0,
+              "realTime": true,
+              "departureDelay": 369,
+              "arrivalDelay": 369,
+              "headsign": "E Magnolia",
+              "alerts": [],
+              "intermediatePlaces": [
+                {
+                  "name": "Denny Way & Queen Anne Ave N",
+                  "lon": -122.356606,
+                  "lat": 47.6186562,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797971469000,
+                  "departureTime": 1797971469000,
+                  "stop": {
+                    "gtfsId": "kcm:19440",
+                    "code": "19440"
+                  }
+                },
+                {
+                  "name": "Western Ave W & Elliott Ave W",
+                  "lon": -122.359512,
+                  "lat": 47.6199646,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797971503000,
+                  "departureTime": 1797971503000,
+                  "stop": {
+                    "gtfsId": "kcm:19460",
+                    "code": "19460"
+                  }
+                },
+                {
+                  "name": "Elliott Ave W & 4th Ave W",
+                  "lon": -122.36174,
+                  "lat": 47.6214409,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797971532000,
+                  "departureTime": 1797971532000,
+                  "stop": {
+                    "gtfsId": "kcm:19470",
+                    "code": "19470"
+                  }
+                },
+                {
+                  "name": "Elliott Ave W & 6th Ave W",
+                  "lon": -122.364059,
+                  "lat": 47.623394,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797971566000,
+                  "departureTime": 1797971566000,
+                  "stop": {
+                    "gtfsId": "kcm:19480",
+                    "code": "19480"
+                  }
+                },
+                {
+                  "name": "Elliott Ave W & W Mercer St",
+                  "lon": -122.366394,
+                  "lat": 47.6252823,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797971599000,
+                  "departureTime": 1797971599000,
+                  "stop": {
+                    "gtfsId": "kcm:19490",
+                    "code": "19490"
+                  }
+                },
+                {
+                  "name": "Elliott Ave W & W Mercer Pl",
+                  "lon": -122.367958,
+                  "lat": 47.6264153,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797971620000,
+                  "departureTime": 1797971620000,
+                  "stop": {
+                    "gtfsId": "kcm:19500",
+                    "code": "19500"
+                  }
+                }
+              ],
+              "steps": []
+            },
+            {
+              "id": null,
+              "startTime": 1797971667000,
+              "endTime": 1797971789000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {
+                "name": "Elliott Ave W & W Prospect St",
+                "lon": -122.371414,
+                "lat": 47.6290131,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:14070",
+                  "code": "14070",
+                  "wheelchairBoarding": "POSSIBLE",
+                  "geometries": {
+                    "geoJson": {
+                      "type": "Point",
+                      "coordinates": [
+                        -122.371414,
+                        47.629013
+                      ]
+                    }
+                  }
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Elliott Ave W & W Prospect St",
+                "lon": -122.371414,
+                "lat": 47.6290131,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:14070",
+                  "code": "14070",
+                  "wheelchairBoarding": "POSSIBLE",
+                  "geometries": {
+                    "geoJson": {
+                      "type": "Point",
+                      "coordinates": [
+                        -122.371414,
+                        47.629013
+                      ]
+                    }
+                  }
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "ipuaHjt{iV??",
+                "length": 2
+              },
+              "distance": 0.0,
+              "transitLeg": false,
+              "rentedBike": null,
+              "duration": 122.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "alerts": [],
+              "intermediatePlaces": null,
+              "steps": []
+            },
+            {
+              "id": "rO0ABXdVABhTQ0hFRFVMRURfVFJBTlNJVF9MRUdfVjMADWtjbTo4MDM4MTc0NjEACjIwMjYtMTItMjIAAAALAAAAEwAJa2NtOjE0MDcwAAlrY206MTQyMzAAAA==",
+              "startTime": 1797971789000,
+              "endTime": 1797972533000,
+              "mode": "BUS",
+              "route": {
+                "shortName": "D Line",
+                "longName": null,
+                "type": 3,
+                "color": "9C182F",
+                "textColor": "FFFFFF",
+                "agency": {
+                  "name": "Metro Transit"
+                }
+              },
+              "trip": {
+                "wheelchairAccessible": "POSSIBLE"
+              },
+              "from": {
+                "name": "Elliott Ave W & W Prospect St",
+                "lon": -122.371414,
+                "lat": 47.6290131,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:14070",
+                  "code": "14070",
+                  "wheelchairBoarding": "POSSIBLE",
+                  "geometries": {
+                    "geoJson": {
+                      "type": "Point",
+                      "coordinates": [
+                        -122.371414,
+                        47.629013
+                      ]
+                    }
+                  }
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "15th Ave NW & NW Market St",
+                "lon": -122.376114,
+                "lat": 47.6684799,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:14230",
+                  "code": "14230",
+                  "wheelchairBoarding": "POSSIBLE",
+                  "geometries": {
+                    "geoJson": {
+                      "type": "Point",
+                      "coordinates": [
+                        -122.376114,
+                        47.66848
+                      ]
+                    }
+                  }
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "_puaHxt{iVgGpIMNyErGyBrCUZMLCDUZ]Vc@Vi@R[Fc@Fe@?OAI?I@wC?}A?gF@sC?aA?E?sB?{ABeB?wK?q@BwB?qBCiA?aAB]?S?G?yH?W?_@?M?[?w@BI?kCJcAYs@GqIBkCC}B?kBAsCF_AN{CLmDOqDAI?u@?c@?s@?c@?k@?_@@YAo@?oB?M?uH?M?mA?qC?i@?g@?c@?gB?eB?m@?cA?cA?G?E?_AUw@EsCCaB?g@?G?O?cC?aC?Q?oB^qC?qC?qC?uB?",
+                "length": 95
+              },
+              "distance": 4521.0,
+              "transitLeg": true,
+              "rentedBike": null,
+              "duration": 744.0,
+              "realTime": true,
+              "departureDelay": 113,
+              "arrivalDelay": 113,
+              "headsign": "Ballard",
+              "alerts": [],
+              "intermediatePlaces": [
+                {
+                  "name": "Elliott Ave W & W Galer St",
+                  "lon": -122.37529,
+                  "lat": 47.6320915,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797971863000,
+                  "departureTime": 1797971863000,
+                  "stop": {
+                    "gtfsId": "kcm:14090",
+                    "code": "14090"
+                  }
+                },
+                {
+                  "name": "15th Ave W & W Newton St",
+                  "lon": -122.376099,
+                  "lat": 47.6370888,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797971958000,
+                  "departureTime": 1797971958000,
+                  "stop": {
+                    "gtfsId": "kcm:14110",
+                    "code": "14110"
+                  }
+                },
+                {
+                  "name": "15th Ave W & W Wheeler St",
+                  "lon": -122.376114,
+                  "lat": 47.6409225,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797972028000,
+                  "departureTime": 1797972028000,
+                  "stop": {
+                    "gtfsId": "kcm:14130",
+                    "code": "14130"
+                  }
+                },
+                {
+                  "name": "15th Ave W & W Armour St",
+                  "lon": -122.376122,
+                  "lat": 47.6449356,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797972102000,
+                  "departureTime": 1797972102000,
+                  "stop": {
+                    "gtfsId": "kcm:14150",
+                    "code": "14150"
+                  }
+                },
+                {
+                  "name": "15th Ave W & W Dravus St",
+                  "lon": -122.376045,
+                  "lat": 47.6491623,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797972179000,
+                  "departureTime": 1797972179000,
+                  "stop": {
+                    "gtfsId": "kcm:14170",
+                    "code": "14170"
+                  }
+                },
+                {
+                  "name": "15th Ave W & W Emerson St",
+                  "lon": -122.376122,
+                  "lat": 47.6539421,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797972267000,
+                  "departureTime": 1797972267000,
+                  "stop": {
+                    "gtfsId": "kcm:14190",
+                    "code": "14190"
+                  }
+                },
+                {
+                  "name": "15th Ave NW & NW Leary Way",
+                  "lon": -122.375977,
+                  "lat": 47.6634369,
+                  "vertexType": "TRANSIT",
+                  "arrivalTime": 1797972441000,
+                  "departureTime": 1797972441000,
+                  "stop": {
+                    "gtfsId": "kcm:14200",
+                    "code": "14200"
+                  }
+                }
+              ],
+              "steps": []
+            },
+            {
+              "id": null,
+              "startTime": 1797972533000,
+              "endTime": 1797973171000,
+              "mode": "WALK",
+              "route": null,
+              "trip": null,
+              "from": {
+                "name": "15th Ave NW & NW Market St",
+                "lon": -122.376114,
+                "lat": 47.6684799,
+                "vertexType": "TRANSIT",
+                "stop": {
+                  "gtfsId": "kcm:14230",
+                  "code": "14230",
+                  "wheelchairBoarding": "POSSIBLE",
+                  "geometries": {
+                    "geoJson": {
+                      "type": "Point",
+                      "coordinates": [
+                        -122.376114,
+                        47.66848
+                      ]
+                    }
+                  }
+                },
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "to": {
+                "name": "Destination",
+                "lon": -122.3847,
+                "lat": 47.6687,
+                "vertexType": "NORMAL",
+                "stop": null,
+                "vehicleRentalStation": null,
+                "rentalVehicle": null
+              },
+              "legGeometry": {
+                "points": "}f}aHvq|iVABM??X?T?DC?Q?S?A@A??fC?F?n@?t@AvD?h@?F?B?H?N?B?D@B?vE?B?B?n@AhD?V?Z@bBABA@@F?N@HCJB@?\\?|CAh@?zC?f@?j@CBBF?HP?",
+                "length": 49
+              },
+              "distance": 692.41,
+              "transitLeg": false,
+              "rentedBike": false,
+              "duration": 638.0,
+              "realTime": false,
+              "departureDelay": 0,
+              "arrivalDelay": 0,
+              "headsign": null,
+              "alerts": [],
+              "intermediatePlaces": null,
+              "steps": [
+                {
+                  "distance": 54.47,
+                  "streetName": "15th Avenue Northwest",
+                  "relativeDirection": "DEPART",
+                  "lon": -122.3761374,
+                  "lat": 47.6684801
+                },
+                {
+                  "distance": 441.91,
+                  "streetName": "Northwest Market Street",
+                  "relativeDirection": "LEFT",
+                  "lon": -122.3764131,
+                  "lat": 47.6687879
+                },
+                {
+                  "distance": 178.32,
+                  "streetName": "Northwest Market Street",
+                  "relativeDirection": "RIGHT",
+                  "lon": -122.3822792,
+                  "lat": 47.6687877
+                },
+                {
+                  "distance": 17.73,
+                  "streetName": "22nd Avenue Northwest",
+                  "relativeDirection": "LEFT",
+                  "lon": -122.3846486,
+                  "lat": 47.6688101
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

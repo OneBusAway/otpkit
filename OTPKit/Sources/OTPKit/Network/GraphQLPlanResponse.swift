@@ -33,6 +33,13 @@ struct GraphQLErrorMessage: Decodable {
     /// nil when the server gives no path or one this client cannot read.
     let path: [GraphQLPathSegment]?
 
+    /// True when the server rejected the query for asking for `Leg.id`, which OTP's
+    /// GTFS GraphQL API added in 2.7. graphql-java names the missing field the same way
+    /// in every version OTP 2.x has used.
+    var isMissingLegID: Bool {
+        message.contains("Field 'id' in type 'Leg' is undefined")
+    }
+
     /// True when the error is about one of a leg's alerts.
     ///
     /// The schema says an alert always has a description, but OTP 2.0 to 2.3 fail an
@@ -108,6 +115,9 @@ struct GraphQLItinerary: Decodable {
 }
 
 struct GraphQLLeg: Decodable {
+    /// Asked for only while the server has it (OTP 2.7 and later); see
+    /// `GraphQLAPIService.supportsLegIDs`. Null for walk, bike and car legs.
+    let id: String?
     let startTime: Date
     let endTime: Date
     let mode: String
@@ -316,7 +326,8 @@ extension GraphQLLeg {
             arrivalDelay: arrivalDelay,
             rentedBike: rentedBike,
             routeLongName: route?.longName,
-            alerts: ServiceAlert.cleaned((alerts?.elements ?? []).map { $0.toServiceAlert() })
+            alerts: ServiceAlert.cleaned((alerts?.elements ?? []).map { $0.toServiceAlert() }),
+            id: id
         )
     }
 }

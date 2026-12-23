@@ -31,6 +31,10 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// The GraphQL endpoint the service POSTs to, derived from `baseURL`.
     public nonisolated let endpointURL: URL
 
+    /// Whether plans ask for each leg's `id`, which live trip times need. False once the
+    /// server has rejected it: OTP's GTFS GraphQL API has had `Leg.id` only since 2.7.
+    private(set) var supportsLegIDs = true
+
     /// Creates a GraphQL API client
     /// - Parameters:
     ///   - baseURL: Base URL of the OTP server, e.g. `https://otp.example.com/otp/`
@@ -46,11 +50,13 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
 
     /// Fetches a trip plan using a `TripPlanRequest`
     public func fetchPlan(_ request: TripPlanRequest) async throws -> OTPResponse {
+        let asksForLegIDs = supportsLegIDs
         let urlRequest = try makeGraphQLRequest(
             query: Self.planQuery(
                 includingVia: request.viaPoint != nil,
                 includingPageCursor: request.pageCursor != nil,
-                weights: request.planningWeights
+                weights: request.planningWeights,
+                includingLegIDs: asksForLegIDs
             ),
             variables: Self.planVariables(for: request)
         )
@@ -60,8 +66,16 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
         let data = try await dataLoader.validatedData(for: urlRequest)
         let envelope = try JSONDecoder.otpDecoder().decode(GraphQLEnvelope<GraphQLPlanData>.self, from: data)
 
-        // An error about a leg's alert costs only that alert; any other error fails the plan.
+        // A server before OTP 2.7 rejects the whole query for asking for `Leg.id`. Plan
+        // again without it, and from now on: its trips keep their planned times.
         let errors = envelope.errors ?? []
+        if asksForLegIDs, errors.contains(where: \.isMissingLegID) {
+            Logger.main.info("The server has no Leg.id (OTP before 2.7); planning without live trip times")
+            supportsLegIDs = false
+            return try await fetchPlan(request)
+        }
+
+        // An error about a leg's alert costs only that alert; any other error fails the plan.
         if let planError = errors.first(where: { !$0.isAboutAlerts }) {
             throw OTPKitError.apiError(planError.message)
         }
@@ -143,7 +157,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     // MARK: - Request Building
 
     /// Assembles the POST request shared by every GraphQL operation.
-    private func makeGraphQLRequest(query: String, variables: [String: Any]) throws -> URLRequest {
+    func makeGraphQLRequest(query: String, variables: [String: Any]) throws -> URLRequest {
         var urlRequest = URLRequest(url: endpointURL)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -266,13 +280,18 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     /// `nextPageCursor` are always asked for. OTP's schema has them, and the `pageCursor`
     /// argument, at every release from 2.1 to 2.10. 2.0 lacks them, but no server before
     /// 2.5 can answer this document anyway: `Itinerary.numberOfTransfers` came in 2.5.
+    ///
+    /// Each leg's `id` is asked for unless `includingLegIDs` is false, which it is once the
+    /// server has rejected it (see `supportsLegIDs`).
     static func planQuery( // swiftlint:disable:this function_body_length
         includingVia: Bool,
         includingPageCursor: Bool = false,
-        weights: PlanningWeights = PlanningWeights()
+        weights: PlanningWeights = PlanningWeights(),
+        includingLegIDs: Bool = true
     ) -> String {
         var declarations = ""
         var arguments = ""
+        let legID = includingLegIDs ? "\n        id" : ""
         if includingVia {
             declarations += "\n      $via: [PlanViaLocationInput!]"
             arguments += "\n        via: $via"
@@ -326,7 +345,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
           elevationLost
           elevationGained
           numberOfTransfers
-          legs {
+          legs {\(legID)
             startTime
             endTime
             mode
