@@ -732,6 +732,7 @@ extension TripPlannerViewModel {
     private func stopLiveTimes() {
         liveTrip?.times.stop()
         liveTrip = nil
+        laterDepartures?.clear()
         if liveItinerary != nil {
             liveItinerary = nil
         }

@@ -37,6 +37,10 @@ extension TripProgress {
     /// a few seconds late is no warning.
     static let missedConnectionMargin: TimeInterval = 60
 
+    /// How long after a ride with no stops on the way leaves the rider may still have
+    /// missed it. It has no next stop to reach that would say they are aboard.
+    static let nonstopRideDepartedWindow: TimeInterval = 120
+
     /// True when, by the latest times, the leg before the ride at `index` ends more than
     /// `missedConnectionMargin` after the ride leaves: the rider reaches its stop too
     /// late. A plan's own times never overlap, so only live times can make this true.
@@ -51,7 +55,8 @@ extension TripProgress {
     /// - before it leaves, when the rider is waiting at its stop, or will reach the stop
     ///   after it leaves;
     /// - after it leaves, until it reaches its next stop, for a rider who missed it, or
-    ///   for as long as it runs when the rider reached its stop after it left.
+    ///   for as long as it runs when the rider reached its stop after it left. A ride
+    ///   with no stops on the way counts as just left for `nonstopRideDepartedWindow`.
     ///
     /// A ride needs a leg id to be looked up, so REST plans, servers before OTP 2.7 and
     /// joined rides never qualify.
@@ -62,8 +67,7 @@ extension TripProgress {
 
         switch phase {
         case .riding(let ridingIndex) where ridingIndex == index:
-            let stillAtBoardingStop = stopsRemaining(onLegAt: index) == totalStops(onLegAt: index)
-            return stillAtBoardingStop || missesConnection(boardingLegAt: index) ? .departed : nil
+            return hasJustDeparted(legAt: index) || missesConnection(boardingLegAt: index) ? .departed : nil
         case .waiting(let boardingIndex) where boardingIndex == index:
             // At the stop with the ride still to come, the leg before has ended: no
             // connection is missed here.
@@ -72,6 +76,15 @@ extension TripProgress {
             guard nextBoardingIndex == index, missesConnection(boardingLegAt: index) else { return nil }
             return .missedConnection
         }
+    }
+
+    /// True while the ride at `index`, which the clock says the rider is on, is on its way
+    /// to its first stop.
+    private func hasJustDeparted(legAt index: Int) -> Bool {
+        guard legs[index].intermediateStops?.isEmpty == false else {
+            return now < legs[index].startTime.addingTimeInterval(Self.nonstopRideDepartedWindow)
+        }
+        return stopsRemaining(onLegAt: index) == totalStops(onLegAt: index)
     }
 }
 
@@ -98,6 +111,11 @@ final class LaterDepartures {
     /// first, or nil before the first answer.
     func departures(after legID: String, now: Date) -> [Leg]? {
         departuresByLegID[legID]?.filter { $0.startTime > now }
+    }
+
+    /// Forgets every ride's departures, for when the trip they belong to is over.
+    func clear() {
+        departuresByLegID = [:]
     }
 
     /// Fetches the departures after the ride with id `legID`, then again every 30

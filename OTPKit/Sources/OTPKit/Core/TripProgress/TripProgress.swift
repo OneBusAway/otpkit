@@ -52,6 +52,14 @@ public enum TripPhase: Equatable {
             return index
         }
     }
+
+    /// True once the rider is past the leg at `index`. Not judged by the leg's own times:
+    /// by the latest ones, a ride can leave, and even end, while the rider is still on
+    /// the leg before it.
+    func isPast(legAt index: Int) -> Bool {
+        if self == .arrived { return true }
+        return legIndex.map { $0 > index } ?? false
+    }
 }
 
 /// A single row of the in-trip progress rail.
@@ -172,7 +180,7 @@ public struct TripProgress {
                 if isRiding(index, phase: phase) {
                     rows.append(currentRideRow(id: "ride-\(index)", kind: .ride(legIndex: index)))
                 }
-                rows.append(legEndRow(id: "getoff-\(index)", kind: .getOff(legIndex: index), for: leg))
+                rows.append(legEndRow(id: "getoff-\(index)", kind: .getOff(legIndex: index), forLegAt: index, phase: phase))
             } else if leg.isRentalRide {
                 // Rental legs get pickup → ride → dropoff semantics, mirroring the
                 // transit board → ride → get off shape so the rail reads uniformly.
@@ -180,7 +188,7 @@ public struct TripProgress {
                 if isRiding(index, phase: phase) {
                     rows.append(currentRideRow(id: "riderental-\(index)", kind: .rideRental(legIndex: index)))
                 }
-                rows.append(legEndRow(id: "dropoff-\(index)", kind: .dropOffVehicle(legIndex: index), for: leg))
+                rows.append(legEndRow(id: "dropoff-\(index)", kind: .dropOffVehicle(legIndex: index), forLegAt: index, phase: phase))
             } else {
                 rows.append(walkRow(for: leg, at: index, phase: phase))
             }
@@ -216,7 +224,7 @@ public struct TripProgress {
         if case .waiting(let boardingIndex) = phase, boardingIndex == index {
             state = .current
         } else {
-            state = now >= leg.startTime ? .done : .upcoming
+            state = isRiding(index, phase: phase) || phase.isPast(legAt: index) ? .done : .upcoming
         }
 
         return RailRow(
@@ -254,8 +262,14 @@ public struct TripProgress {
     }
 
     /// A leg's final moment: get off transit, or drop off the rental vehicle.
-    private func legEndRow(id: String, kind: RailRow.Kind, for leg: Leg) -> RailRow {
-        RailRow(id: id, kind: kind, state: now >= leg.endTime ? .done : .upcoming, time: leg.endTime, status: nil)
+    private func legEndRow(id: String, kind: RailRow.Kind, forLegAt index: Int, phase: TripPhase) -> RailRow {
+        RailRow(
+            id: id,
+            kind: kind,
+            state: phase.isPast(legAt: index) ? .done : .upcoming,
+            time: legs[index].endTime,
+            status: nil
+        )
     }
 
     private func isRiding(_ index: Int, phase: TripPhase) -> Bool {

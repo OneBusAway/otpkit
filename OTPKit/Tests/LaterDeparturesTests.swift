@@ -34,15 +34,20 @@ struct LaterDeparturesTests {
 
     // MARK: - Fixtures
 
-    private func plannedItinerary(withLegIDs: Bool = true) throws -> Itinerary {
+    /// - Parameter withLegIDs: False gives what a server before OTP 2.7 sends: the same
+    ///   plan, without leg ids.
+    /// - Parameter nonstopRides: True gives the same rides with no stops on the way.
+    private func plannedItinerary(withLegIDs: Bool = true, nonstopRides: Bool = false) throws -> Itinerary {
         var data = Fixtures.loadData(file: "graphql_plan_leg_ids.json")
-        if !withLegIDs {
-            // What a server before OTP 2.7 sends: the same plan, without leg ids.
+        if !withLegIDs || nonstopRides {
             var json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
             var plan = try #require((json["data"] as? [String: Any])?["plan"] as? [String: Any])
             var itineraries = try #require(plan["itineraries"] as? [[String: Any]])
             var legs = try #require(itineraries[0]["legs"] as? [[String: Any]])
-            for index in legs.indices { legs[index]["id"] = nil }
+            for index in legs.indices {
+                if !withLegIDs { legs[index]["id"] = nil }
+                if nonstopRides { legs[index]["intermediatePlaces"] = nil }
+            }
             itineraries[0]["legs"] = legs
             plan["itineraries"] = itineraries
             json["data"] = ["plan": plan]
@@ -223,6 +228,21 @@ struct LaterDeparturesTests {
         #expect(pastFirstStop.laterDeparturesReason(forLegAt: Self.dLine) == nil)
     }
 
+    @Test("A ride with no stops on the way has just left for two minutes, not until it arrives")
+    func nonstopRideJustLeft() throws {
+        let planned = try plannedItinerary(nonstopRides: true)
+        let dLine = planned.legs[Self.dLine]
+        #expect(dLine.intermediateStops?.isEmpty != false)
+
+        let justLeft = TripProgress(itinerary: planned, now: dLine.startTime.addingTimeInterval(119))
+        #expect(justLeft.phase == .riding(legIndex: Self.dLine))
+        #expect(justLeft.laterDeparturesReason(forLegAt: Self.dLine) == .departed)
+
+        let aboard = TripProgress(itinerary: planned, now: dLine.startTime.addingTimeInterval(120))
+        #expect(aboard.phase == .riding(legIndex: Self.dLine))
+        #expect(aboard.laterDeparturesReason(forLegAt: Self.dLine) == nil)
+    }
+
     @Test("A ride the rider reached the stop too late for is offered for as long as it runs")
     func missedRideStaysOffered() throws {
         let late = try itinerary(bus33Late: 180)
@@ -281,6 +301,48 @@ struct LaterDeparturesTests {
         let justLeft = TripProgress(itinerary: planned, now: planned.legs[Self.dLine].startTime.addingTimeInterval(1))
         let departedReason = section(in: RideRowContent(progress: justLeft, legIndex: Self.dLine))?.reason
         #expect(departedReason == .departed)
+    }
+
+    /// The state of the row `id` on the rail.
+    private func state(of id: String, in progress: TripProgress) throws -> RailRow.State {
+        try #require(progress.rows.first { $0.id == id }).state
+    }
+
+    @Test("A ride that leaves before the rider reaches its stop keeps its warning, and isn't boarded")
+    func rideLeavesWithoutTheRider() throws {
+        let late = try itinerary(bus33Late: 180)
+        let dLine = late.legs[Self.dLine]
+        let walk = late.legs[Self.walkToDLine]
+
+        let onBus = TripProgress(itinerary: late, now: dLine.startTime.addingTimeInterval(30))
+        #expect(onBus.phase == .riding(legIndex: Self.bus33))
+        let walking = TripProgress(itinerary: late, now: walk.startTime.addingTimeInterval(60))
+        #expect(walking.phase == .walking(legIndex: Self.walkToDLine))
+
+        for progress in [onBus, walking] {
+            #expect(progress.now > dLine.startTime)
+            let state = try state(of: "board-3", in: progress)
+            #expect(state == .upcoming)
+            for isFocused in [false, true] {
+                let row = BoardRowContent(progress: progress, legIndex: Self.dLine, state: state, isFocused: isFocused)
+                let reason = section(in: row)?.reason
+                #expect(reason == .missedConnection)
+            }
+        }
+
+        // Once the walk ends the clock says riding, and the ride's own card takes over.
+        let atStop = TripProgress(itinerary: late, now: walk.endTime.addingTimeInterval(1))
+        #expect(try state(of: "board-3", in: atStop) == .done)
+        #expect(section(in: RideRowContent(progress: atStop, legIndex: Self.dLine))?.reason == .departed)
+    }
+
+    @Test("A ride that ends before the rider reaches its stop is still ahead of them")
+    func rideEndsWithoutTheRider() throws {
+        let late = try itinerary(bus33Late: 900)
+        let progress = TripProgress(itinerary: late, now: late.legs[Self.dLine].endTime.addingTimeInterval(10))
+        #expect(progress.phase == .riding(legIndex: Self.bus33))
+        #expect(try state(of: "board-3", in: progress) == .upcoming)
+        #expect(try state(of: "getoff-3", in: progress) == .upcoming)
     }
 
     @Test("On time, no card draws them")
@@ -397,6 +459,18 @@ struct LaterDeparturesTests {
         let rest = makeViewModel(apiService: PlanOnlyAPIService())
         #expect(graphQL.laterDepartures != nil)
         #expect(rest.laterDepartures == nil)
+    }
+
+    @Test("Ending a trip forgets its rides' later departures")
+    func resetForgetsThem() async throws {
+        let planner = makeViewModel(apiService: LaterDeparturesAPIService())
+        let laterDepartures = try #require(planner.laterDepartures)
+        await laterDepartures.keepFresh(after: "the-33")
+        #expect(laterDepartures.departures(after: "the-33", now: .now) != nil)
+
+        planner.resetTripPlanner()
+
+        #expect(laterDepartures.departures(after: "the-33", now: .now) == nil)
     }
 
     private func makeViewModel(apiService: APIService) -> TripPlannerViewModel {
