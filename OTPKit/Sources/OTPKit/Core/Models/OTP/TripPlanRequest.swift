@@ -136,6 +136,33 @@ public struct TripPlanRequest: Codable, Hashable {
         return true
     }
 
+    // MARK: - Decoding
+
+    private enum CodingKeys: String, CodingKey {
+        case origin, destination, date, time, transportModes, maxWalkDistance
+        case wheelchairAccessible, arriveBy, viaPoint, routePreference, pageCursor
+    }
+
+    /// The type is public and Codable, so a host may decode a request encoded before
+    /// `routePreference` and `pageCursor` existed. Without them it is the fastest trip,
+    /// first page, as before; every other key is required, as it always was.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            origin: try container.decode(CLLocationCoordinate2D.self, forKey: .origin),
+            destination: try container.decode(CLLocationCoordinate2D.self, forKey: .destination),
+            date: try container.decode(Date.self, forKey: .date),
+            time: try container.decode(Date.self, forKey: .time),
+            transportModes: try container.decode([TransportMode].self, forKey: .transportModes),
+            maxWalkDistance: try container.decode(Int.self, forKey: .maxWalkDistance),
+            wheelchairAccessible: try container.decode(Bool.self, forKey: .wheelchairAccessible),
+            arriveBy: try container.decode(Bool.self, forKey: .arriveBy),
+            viaPoint: try container.decodeIfPresent(CLLocationCoordinate2D.self, forKey: .viaPoint),
+            routePreference: try container.decodeIfPresent(RoutePreference.self, forKey: .routePreference) ?? .fastestTrip,
+            pageCursor: try container.decodeIfPresent(String.self, forKey: .pageCursor)
+        )
+    }
+
     // MARK: - Hashable Implementation
 
     public func hash(into hasher: inout Hasher) {

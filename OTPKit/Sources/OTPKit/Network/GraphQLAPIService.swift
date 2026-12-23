@@ -277,7 +277,9 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
     ///
     /// `pageCursor` is in the document only for a page after the first, so a first-page
     /// request sends the same arguments as before. The plan's `previousPageCursor` and
-    /// `nextPageCursor` are always asked for: every 2.x server OTPKit's regions use has them.
+    /// `nextPageCursor` are always asked for. OTP's schema has them, and the `pageCursor`
+    /// argument, at every release from 2.1 to 2.10. 2.0 lacks them, but no server before
+    /// 2.5 can answer this document anyway: `Itinerary.numberOfTransfers` came in 2.5.
     ///
     /// Each leg's `id` is asked for unless `includingLegIDs` is false, which it is once the
     /// server has rejected it (see `supportsLegIDs`).
