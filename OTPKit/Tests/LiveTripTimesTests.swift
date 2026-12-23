@@ -253,6 +253,22 @@ struct LiveTripTimesTests {
         }
     }
 
+    /// Every leg null, as a server that fails each `leg(id:)` answers.
+    private static let noLegsAnswered = #"{"data": {"leg0": null, "leg1": null}"#
+
+    @Test("An answer with errors and not one leg fails the fetch", .timeLimit(.minutes(5)))
+    func noLegsWithErrorsThrows() async throws {
+        let answer = Self.noLegsAnswered + #", "errors": [{"message": "Exception while fetching data (/leg0)"}]}"#
+        await #expect(throws: OTPKitError.self) {
+            _ = try await fetchedTimes(answer: Data(answer.utf8))
+        }
+    }
+
+    @Test("An answer with no legs and no errors is empty: the server has none of them any more", .timeLimit(.minutes(5)))
+    func noLegsWithoutErrorsIsEmpty() async throws {
+        #expect(try await fetchedTimes(answer: Data((Self.noLegsAnswered + "}").utf8)).isEmpty)
+    }
+
     @Test("Fetching no legs sends nothing")
     func noLegsNoRequest() async throws {
         let loader = RecordingDataLoader { _ in Data() }
@@ -281,6 +297,40 @@ struct LiveTripTimesTests {
         let stops = try #require(ride.intermediateStops)
         #expect(stops == times[try rideIDs(planned).bus33]?.intermediateStops)
         #expect(stops != planned.legs[1].intermediateStops)
+    }
+
+    @Test("A late ride the server sends without its stops still has them ahead", .timeLimit(.minutes(5)))
+    func rideWithoutStopTimesKeepsStopsAhead() throws {
+        let planned = try plannedItinerary()
+        let ride = planned.legs[3]
+        let late: TimeInterval = 600
+        let times = [try rideIDs(planned).dLine: LegTimes(
+            startTime: ride.startTime.addingTimeInterval(late), endTime: ride.endTime.addingTimeInterval(late),
+            realTime: true, departureDelay: 600, arrivalDelay: 600, intermediateStops: nil
+        )]
+
+        let updated = planned.updating(with: times, now: Self.beforeTrip)
+
+        let plannedArrivals = try #require(ride.intermediateStops).map(\.arrival)
+        #expect(updated.legs[3].intermediateStops?.map(\.arrival) == plannedArrivals.map { $0?.addingTimeInterval(late) })
+        // At the planned end the ride is 144 seconds in, past the first of its seven stops.
+        let progress = TripProgress(itinerary: updated, now: ride.endTime)
+        #expect(progress.timedStopsRemaining(onLegAt: 3) == 7)
+    }
+
+    @Test("Stops the server sends no times for spread over a ride that takes longer", .timeLimit(.minutes(5)))
+    func rideWithoutStopTimesSpreadsStops() throws {
+        let ride = try plannedItinerary().legs[3]
+        let length = ride.endTime.timeIntervalSince(ride.startTime)
+
+        // Leaves on time and takes twice as long.
+        let slower = ride.with(LegTimes(
+            startTime: ride.startTime, endTime: ride.endTime.addingTimeInterval(length), realTime: true,
+            departureDelay: 0, arrivalDelay: Int(length), intermediateStops: nil
+        ))
+
+        let offsets = try #require(ride.intermediateStops).map { $0.departure?.timeIntervalSince(ride.startTime) }
+        #expect(slower.intermediateStops?.map { $0.departure?.timeIntervalSince(ride.startTime) } == offsets.map { $0.map { $0 * 2 } })
     }
 
     @Test("Before the trip, the walk to the first stop leaves as much earlier as the first ride")
@@ -329,6 +379,48 @@ struct LiveTripTimesTests {
 
         #expect(updated.legs[4].startTime == planned.legs[4].startTime.addingTimeInterval(78))
         #expect(updated.legs[3].arrivalDelay == 191)
+    }
+
+    @Test("A walk after a ride that turned late once its planned end had passed moves with the ride", .timeLimit(.minutes(5)))
+    func walkAfterLateRideMoves() throws {
+        let planned = try plannedItinerary()
+        let ids = try rideIDs(planned)
+        let bus = planned.legs[1]
+        // Back from the background a minute after the 33 was due at the transfer, to
+        // find it three minutes late: the rider is still aboard, not on the walk.
+        let now = bus.endTime.addingTimeInterval(60)
+        let times = [ids.bus33: LegTimes(
+            startTime: bus.startTime, endTime: bus.endTime.addingTimeInterval(180), realTime: true,
+            departureDelay: 0, arrivalDelay: 180, intermediateStops: nil
+        )]
+
+        let updated = planned.updating(with: times, now: now)
+
+        #expect(updated.legs[2].startTime == updated.legs[1].endTime)
+        #expect(updated.legs[2].duration == planned.legs[2].duration)
+        #expect(updated.legs[0] == planned.legs[0])
+    }
+
+    @Test("The trip's ride and wait times follow its legs, and its walk time stays", .timeLimit(.minutes(5)))
+    func tripTotalsFollowLegs() async throws {
+        let planned = try plannedItinerary()
+        let ids = try rideIDs(planned)
+        var times = try await fetchedTimes()
+        let dLine = try #require(times[ids.dLine])
+        // The 33 runs 30 seconds early end to end; the D Line leaves 18 seconds late
+        // and arrives 78 late, a minute longer aboard.
+        times[ids.dLine] = LegTimes(
+            startTime: dLine.startTime, endTime: dLine.endTime.addingTimeInterval(60), realTime: true,
+            departureDelay: 131, arrivalDelay: 191, intermediateStops: dLine.intermediateStops
+        )
+
+        let updated = planned.updating(with: times, now: Self.beforeTrip)
+
+        #expect(updated.duration == planned.duration + 108)
+        #expect(updated.transitTime == planned.transitTime + 60)
+        // The transfer wait: off the 33 30 seconds sooner, onto the D Line 18 later.
+        #expect(updated.waitingTime == planned.waitingTime + 48)
+        #expect(updated.walkTime == planned.walkTime)
     }
 
     @Test("The trip's start, end and length follow its legs")
@@ -442,6 +534,19 @@ struct LiveTripTimesTests {
         #expect(await times.refresh() == .seconds(120))
         #expect(await times.refresh() == .seconds(30))
         #expect(reported == 1)
+    }
+
+    @Test("An answer with errors and not one leg backs off like any failed fetch", .timeLimit(.minutes(5)))
+    func noLegsWithErrorsBacksOff() async throws {
+        let planned = try plannedItinerary()
+        let answer = Self.noLegsAnswered + #", "errors": [{"message": "Exception while fetching data (/leg0)"}]}"#
+        let loader = RecordingDataLoader { _ in Data(answer.utf8) }
+        let service = GraphQLAPIService(baseURL: URL(string: "https://otp.example.com/otp/")!, dataLoader: loader)
+        let times = LiveTripTimes(itinerary: planned, service: service, environment: .fixed(now: Self.beforeTrip)) { _ in }
+
+        #expect(await times.refresh() == .seconds(60))
+        #expect(await times.refresh() == .seconds(120))
+        #expect(times.itinerary == planned)
     }
 
     @Test("Once every ride is over there is nothing left to fetch")

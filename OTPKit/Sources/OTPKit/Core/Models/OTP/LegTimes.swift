@@ -40,8 +40,24 @@ extension Leg {
             realTime: times.realTime,
             departureDelay: times.departureDelay,
             arrivalDelay: times.arrivalDelay,
-            intermediateStops: times.intermediateStops ?? intermediateStops
+            intermediateStops: times.intermediateStops ?? stopsMoved(toStart: times.startTime, end: times.endTime)
         )
+    }
+
+    /// The stops between, each as far through the ride as before, for new times the
+    /// server sent without them. Left at their old times, they would be counted against
+    /// a ride that has moved: a late ride's stops would all read as passed.
+    private func stopsMoved(toStart start: Date, end: Date) -> [Place]? {
+        let oldLength = endTime.timeIntervalSince(startTime)
+        let scale = oldLength > 0 ? end.timeIntervalSince(start) / oldLength : 1
+
+        func moved(_ time: Date?) -> Date? {
+            time.map { start.addingTimeInterval($0.timeIntervalSince(startTime) * scale) }
+        }
+
+        return intermediateStops?.map { stop in
+            stop.withTimes(arrival: moved(stop.arrival), departure: moved(stop.departure))
+        }
     }
 
     /// This leg moved by `interval`, as long as before.
@@ -107,7 +123,11 @@ extension Itinerary {
     /// ends, and one before the first ride (walking to the stop) leaves as much earlier
     /// or later as that ride does. A leg the rider has begun by `now` stays where it is,
     /// so a late bus never sends a rider already walking back to "not started"; their
-    /// wait at the stop grows instead.
+    /// wait at the stop grows instead. A leg after a ride that now ends after `now` has
+    /// not begun, whatever its planned start: the rider is still on that ride.
+    ///
+    /// The ride and wait totals change by as much as the legs do, so a wait that grows
+    /// at a transfer shows in `waitingTime`.
     func updating(with times: [String: LegTimes], now: Date) -> Itinerary {
         guard !times.isEmpty, let firstLeg = legs.first, let lastLeg = legs.last else { return self }
 
@@ -122,9 +142,14 @@ extension Itinerary {
         }
 
         let rides = legs.indices.filter { legs[$0].transitLeg == true }
-        for index in legs.indices where legs[index].transitLeg != true && legs[index].startTime > now {
+        for index in legs.indices where legs[index].transitLeg != true {
+            let before = rides.last(where: { $0 < index })
+            // A ride that turned late after its planned end had passed, as after a
+            // background pause or a backoff, is still underway: the leg after it waits.
+            let rideUnderway = before.map { updatedLegs[$0].endTime > now } ?? false
+            guard legs[index].startTime > now || rideUnderway else { continue }
             let shift: TimeInterval
-            if let before = rides.last(where: { $0 < index }) {
+            if let before {
                 shift = endShifts[before] ?? 0
             } else if let after = rides.first(where: { $0 > index }) {
                 shift = startShifts[after] ?? 0
@@ -137,14 +162,21 @@ extension Itinerary {
         guard let updatedFirst = updatedLegs.first, let updatedLast = updatedLegs.last else { return self }
         let startShift = updatedFirst.startTime.timeIntervalSince(firstLeg.startTime)
         let endShift = updatedLast.endTime.timeIntervalSince(lastLeg.endTime)
+        let durationChange = Int((endShift - startShift).rounded())
+
+        // A ride stretches or shortens with the server's times; a walk only moves, so
+        // `walkTime` stays. The rest of the change in the trip's length is waiting.
+        let transitChange = rides.reduce(0) { $0 + updatedLegs[$1].duration - legs[$1].duration }
 
         return Itinerary(
-            duration: duration + Int((endShift - startShift).rounded()),
+            duration: duration + durationChange,
             startTime: startTime.addingTimeInterval(startShift),
             endTime: endTime.addingTimeInterval(endShift),
             walkTime: walkTime,
-            transitTime: transitTime,
-            waitingTime: waitingTime,
+            transitTime: transitTime + transitChange,
+            // Never below zero: a walk the rider has begun keeps its place even when
+            // the ride after it now leaves sooner, and the two then overlap.
+            waitingTime: max(0, waitingTime + durationChange - transitChange),
             walkDistance: walkDistance,
             walkLimitExceeded: walkLimitExceeded,
             elevationLost: elevationLost,
