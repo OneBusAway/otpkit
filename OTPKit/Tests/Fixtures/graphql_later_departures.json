@@ -1,0 +1,137 @@
+{
+  "data": {
+    "leg": {
+      "nextLegs": [
+        {
+          "id": "rO0ABXdVABhTQ0hFRFVMRURfVFJBTlNJVF9MRUdfVjMADWtjbTo4MDA4NjQ1NzEACjIwMjYtMTItMjIAAAAJAAAAEAAJa2NtOjIwODI5AAlrY206MTQwNzAAAA==",
+          "startTime": 1797971908000,
+          "endTime": 1797972198000,
+          "mode": "BUS",
+          "transitLeg": true,
+          "distance": 1925.0,
+          "duration": 290.0,
+          "realTime": false,
+          "departureDelay": 0,
+          "arrivalDelay": 0,
+          "headsign": "West Magnolia",
+          "route": {
+            "shortName": "24",
+            "longName": null,
+            "type": 3,
+            "color": "FDB71A",
+            "textColor": "000000",
+            "agency": {
+              "name": "Metro Transit"
+            }
+          },
+          "from": {
+            "name": "Denny Way & 2nd Ave N",
+            "lon": -122.352615,
+            "lat": 47.61866,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "kcm:20829",
+              "code": "20829"
+            }
+          },
+          "to": {
+            "name": "Elliott Ave W & W Prospect St",
+            "lon": -122.371414,
+            "lat": 47.6290131,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "kcm:14070",
+              "code": "14070"
+            }
+          }
+        },
+        {
+          "id": "rO0ABXdVABhTQ0hFRFVMRURfVFJBTlNJVF9MRUdfVjMADWtjbTo2OTA1NTE2ODEACjIwMjYtMTItMjIAAAAJAAAAEAAJa2NtOjIwODI5AAlrY206MTQwNzAAAA==",
+          "startTime": 1797972817000,
+          "endTime": 1797973098000,
+          "mode": "BUS",
+          "transitLeg": true,
+          "distance": 1925.0,
+          "duration": 281.0,
+          "realTime": false,
+          "departureDelay": 0,
+          "arrivalDelay": 0,
+          "headsign": "E Magnolia",
+          "route": {
+            "shortName": "33",
+            "longName": null,
+            "type": 3,
+            "color": "FDB71A",
+            "textColor": "000000",
+            "agency": {
+              "name": "Metro Transit"
+            }
+          },
+          "from": {
+            "name": "Denny Way & 2nd Ave N",
+            "lon": -122.352615,
+            "lat": 47.61866,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "kcm:20829",
+              "code": "20829"
+            }
+          },
+          "to": {
+            "name": "Elliott Ave W & W Prospect St",
+            "lon": -122.371414,
+            "lat": 47.6290131,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "kcm:14070",
+              "code": "14070"
+            }
+          }
+        },
+        {
+          "id": "rO0ABXdVABhTQ0hFRFVMRURfVFJBTlNJVF9MRUdfVjMADWtjbTo4MDA4NjI4NDEACjIwMjYtMTItMjIAAAAJAAAAEAAJa2NtOjIwODI5AAlrY206MTQwNzAAAA==",
+          "startTime": 1797973708000,
+          "endTime": 1797973998000,
+          "mode": "BUS",
+          "transitLeg": true,
+          "distance": 1925.0,
+          "duration": 290.0,
+          "realTime": false,
+          "departureDelay": 0,
+          "arrivalDelay": 0,
+          "headsign": "West Magnolia",
+          "route": {
+            "shortName": "24",
+            "longName": null,
+            "type": 3,
+            "color": "FDB71A",
+            "textColor": "000000",
+            "agency": {
+              "name": "Metro Transit"
+            }
+          },
+          "from": {
+            "name": "Denny Way & 2nd Ave N",
+            "lon": -122.352615,
+            "lat": 47.61866,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "kcm:20829",
+              "code": "20829"
+            }
+          },
+          "to": {
+            "name": "Elliott Ave W & W Prospect St",
+            "lon": -122.371414,
+            "lat": 47.6290131,
+            "vertexType": "TRANSIT",
+            "stop": {
+              "gtfsId": "kcm:14070",
+              "code": "14070"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

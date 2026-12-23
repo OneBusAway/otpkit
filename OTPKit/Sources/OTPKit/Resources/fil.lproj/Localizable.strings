@@ -368,3 +368,8 @@
 "service_alerts.more_fmt" = "%d pang abiso";
 "service_alerts.sheet_title" = "Mga Abiso sa Serbisyo";
 "service_alerts.more_info" = "Higit Pang Impormasyon";
+
+/* Later departures, for a rider who missed a ride or will miss a connection */
+"rail.later_departures" = "Mga susunod na alis";
+"rail.missed_it_later_departures" = "Naiwan ka? Mga susunod na alis";
+"rail.missed_connection_fmt" = "Baka hindi mo maabutan ang %@";

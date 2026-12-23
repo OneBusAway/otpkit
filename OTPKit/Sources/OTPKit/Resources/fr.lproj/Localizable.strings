@@ -368,3 +368,8 @@
 "service_alerts.more_fmt" = "%d autres alertes";
 "service_alerts.sheet_title" = "Alertes de service";
 "service_alerts.more_info" = "Plus d'informations";
+
+/* Later departures, for a rider who missed a ride or will miss a connection */
+"rail.later_departures" = "Départs suivants";
+"rail.missed_it_later_departures" = "Vous l’avez manqué ? Départs suivants";
+"rail.missed_connection_fmt" = "Vous risquez de manquer le %@";

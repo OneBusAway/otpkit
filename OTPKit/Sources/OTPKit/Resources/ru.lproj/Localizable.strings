@@ -368,3 +368,8 @@
 "service_alerts.more_fmt" = "Другие оповещения: %d";
 "service_alerts.sheet_title" = "Оповещения о движении";
 "service_alerts.more_info" = "Подробнее";
+
+/* Later departures, for a rider who missed a ride or will miss a connection */
+"rail.later_departures" = "Следующие отправления";
+"rail.missed_it_later_departures" = "Не успели? Следующие отправления";
+"rail.missed_connection_fmt" = "Вы можете не успеть на %@";

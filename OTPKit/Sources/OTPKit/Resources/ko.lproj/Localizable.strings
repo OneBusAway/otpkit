@@ -368,3 +368,8 @@
 "service_alerts.more_fmt" = "알림 %d개 더";
 "service_alerts.sheet_title" = "운행 알림";
 "service_alerts.more_info" = "자세한 정보";
+
+/* Later departures, for a rider who missed a ride or will miss a connection */
+"rail.later_departures" = "다음 출발";
+"rail.missed_it_later_departures" = "놓치셨나요? 다음 출발";
+"rail.missed_connection_fmt" = "%@ 탑승을 놓칠 수 있습니다";

@@ -368,3 +368,8 @@
 "service_alerts.more_fmt" = "Thêm %d thông báo";
 "service_alerts.sheet_title" = "Thông báo dịch vụ";
 "service_alerts.more_info" = "Thêm thông tin";
+
+/* Later departures, for a rider who missed a ride or will miss a connection */
+"rail.later_departures" = "Các chuyến sau";
+"rail.missed_it_later_departures" = "Lỡ chuyến? Các chuyến sau";
+"rail.missed_connection_fmt" = "Bạn có thể lỡ tuyến %@";
