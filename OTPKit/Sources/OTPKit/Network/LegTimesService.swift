@@ -29,7 +29,7 @@ protocol LegTimesService {
 extension GraphQLAPIService: LegTimesService {
     /// Fetches every leg in one request, each under its own alias. An answer with data
     /// and errors keeps the legs it has: one leg the server can't answer costs only
-    /// that leg.
+    /// that leg. One with errors and no legs at all fails.
     func fetchLegTimes(ids: [String]) async throws -> [String: LegTimes] {
         guard !ids.isEmpty else { return [:] }
 
@@ -59,6 +59,11 @@ extension GraphQLAPIService: LegTimesService {
             if let leg = legs[Self.legAlias(index)] ?? nil {
                 times[id] = leg.toLegTimes()
             }
+        }
+        // Not one leg answered, and errors say why: the request failed, so the caller
+        // backs off. With no errors, the server has none of these legs any more.
+        if times.isEmpty, let firstError = envelope.errors?.first {
+            throw OTPKitError.apiError(firstError.message)
         }
         return times
     }
