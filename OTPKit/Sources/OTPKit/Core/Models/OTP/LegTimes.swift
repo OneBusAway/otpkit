@@ -126,8 +126,9 @@ extension Itinerary {
     /// wait at the stop grows instead. A leg after a ride that now ends after `now` has
     /// not begun, whatever its planned start: the rider is still on that ride.
     ///
-    /// The ride and wait totals change by as much as the legs do, so a wait that grows
-    /// at a transfer shows in `waitingTime`.
+    /// The ride total changes by as much as the rides do, and the wait total by as much
+    /// as the gaps between the legs do, so a wait that grows at a transfer shows in
+    /// `waitingTime`.
     func updating(with times: [String: LegTimes], now: Date) -> Itinerary {
         guard !times.isEmpty, let firstLeg = legs.first, let lastLeg = legs.last else { return self }
 
@@ -165,7 +166,7 @@ extension Itinerary {
         let durationChange = Int((endShift - startShift).rounded())
 
         // A ride stretches or shortens with the server's times; a walk only moves, so
-        // `walkTime` stays. The rest of the change in the trip's length is waiting.
+        // `walkTime` stays.
         let transitChange = rides.reduce(0) { $0 + updatedLegs[$1].duration - legs[$1].duration }
 
         return Itinerary(
@@ -174,9 +175,7 @@ extension Itinerary {
             endTime: endTime.addingTimeInterval(endShift),
             walkTime: walkTime,
             transitTime: transitTime + transitChange,
-            // Never below zero: a walk the rider has begun keeps its place even when
-            // the ride after it now leaves sooner, and the two then overlap.
-            waitingTime: max(0, waitingTime + durationChange - transitChange),
+            waitingTime: waitingTime + Self.waiting(between: updatedLegs) - Self.waiting(between: legs),
             walkDistance: walkDistance,
             walkLimitExceeded: walkLimitExceeded,
             elevationLost: elevationLost,
@@ -184,5 +183,14 @@ extension Itinerary {
             transfers: transfers,
             legs: updatedLegs
         )
+    }
+
+    /// The seconds between each leg and the next. Two legs that overlap, as when a late
+    /// ride ends after its connection leaves, have no wait between them, and it comes
+    /// back in full once they no longer do.
+    private static func waiting(between legs: [Leg]) -> Int {
+        zip(legs, legs.dropFirst()).reduce(0) { total, pair in
+            total + max(0, Int(pair.1.startTime.timeIntervalSince(pair.0.endTime).rounded()))
+        }
     }
 }

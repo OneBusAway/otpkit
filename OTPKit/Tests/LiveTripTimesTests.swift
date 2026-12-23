@@ -423,6 +423,29 @@ struct LiveTripTimesTests {
         #expect(updated.walkTime == planned.walkTime)
     }
 
+    @Test("A wait lost while a late ride overlapped the next one comes back when the ride recovers", .timeLimit(.minutes(5)))
+    func waitComesBackAfterOverlap() throws {
+        let planned = try plannedItinerary()
+        let bus33 = try rideIDs(planned).bus33
+        let bus = planned.legs[1]
+        func times(late seconds: TimeInterval) -> [String: LegTimes] {
+            [bus33: LegTimes(
+                startTime: bus.startTime.addingTimeInterval(seconds), endTime: bus.endTime.addingTimeInterval(seconds),
+                realTime: true, departureDelay: Int(seconds), arrivalDelay: Int(seconds), intermediateStops: nil
+            )]
+        }
+
+        // A minute early leaves a minute's wait for the D Line; ten minutes late, the
+        // walk to it ends after it has left.
+        let early = planned.updating(with: times(late: -60), now: Self.beforeTrip)
+        let late = early.updating(with: times(late: 600), now: Self.beforeTrip)
+        let recovered = late.updating(with: times(late: -60), now: Self.beforeTrip)
+
+        #expect(early.waitingTime == planned.waitingTime + 60)
+        #expect(late.waitingTime == planned.waitingTime)
+        #expect(recovered.waitingTime == early.waitingTime)
+    }
+
     @Test("The trip's start, end and length follow its legs")
     func tripTimesFollowLegs() async throws {
         let planned = try plannedItinerary()
