@@ -184,6 +184,33 @@ struct LiveVehicleTests {
         #expect(LegVehicle.stopsAway(from: "x", to: "z", along: ["x", "p", "q", "x", "z"]) == 1)
     }
 
+    @Test("A loop's second visit to the boarding stop isn't the rider's when they ride from the first")
+    func stopsAwayFromTheRidersVisit() {
+        let loop = ["a", "b", "c", "a", "d"]
+        #expect(LegVehicle.stopsAway(from: "c", to: "a", then: ["b"], along: loop) == nil)
+        #expect(LegVehicle.stopsAway(from: "c", to: "a", then: ["d"], along: loop) == 1)
+        #expect(LegVehicle.stopsAway(from: "b", to: "a", then: ["d"], along: loop) == 2)
+        // The ride's stops aren't on the pattern: the nearest visit ahead, as before.
+        #expect(LegVehicle.stopsAway(from: "c", to: "a", then: ["x"], along: loop) == 1)
+    }
+
+    @Test("The answer's own stops along the ride say which visit the rider boards at")
+    func loopVehiclePastTheRiderDecodes() throws {
+        let json = """
+        {"startTime": 1797990781000, "endTime": 1797991627000,
+         "from": {"stop": {"gtfsId": "a"}},
+         "intermediatePlaces": [{"name": "B", "lat": 47.6, "lon": -122.3, "stop": {"gtfsId": "b"}}],
+         "trip": {"gtfsId": "t", "pattern": {
+           "stops": [{"gtfsId": "a"}, {"gtfsId": "b"}, {"gtfsId": "c"}, {"gtfsId": "a"}, {"gtfsId": "d"}],
+           "vehiclePositions": [{"vehicleId": "v", "lat": 47.6, "lon": -122.3, "lastUpdated": 1797989950,
+             "stopRelationship": {"status": "IN_TRANSIT_TO", "stop": {"gtfsId": "c"}}, "trip": {"gtfsId": "t"}}]}}}
+        """
+        let leg = try JSONDecoder.otpDecoder().decode(GraphQLLegTimes.self, from: Data(json.utf8))
+
+        let vehicle = try #require(leg.vehicle)
+        #expect(vehicle.stopsAway == nil)
+    }
+
     // MARK: - Freshness
 
     @Test("A position stays current for five minutes after it was reported")
@@ -318,6 +345,64 @@ struct LiveVehicleTests {
         _ = await times.refresh()
         #expect(times.vehicles.isEmpty)
         #expect(reports == [[rideID: fresh], [:]])
+    }
+
+    @Test("Each position goes when it turns stale, without another fetch", .timeLimit(.minutes(5)))
+    func stalePositionsGoWithoutAFetch() async throws {
+        let planned = try plannedItinerary()
+        let first = planned.legs[1]
+        let second = planned.legs[3]
+        let firstID = try #require(first.id)
+        let secondID = try #require(second.id)
+        let clock = Clock(now: Self.beforeTrip)
+        var waits: [Duration] = []
+        var environment = LiveTripTimesEnvironment.stopped(at: Self.beforeTrip)
+        environment.now = { clock.now }
+        environment.sleep = { duration in
+            waits.append(duration)
+            clock.now += TimeInterval(duration.components.seconds)
+        }
+        let older = Self.vehicle(stopsAway: 4)
+        let newer = Self.vehicle(stopsAway: 9, lastUpdated: Self.beforeTrip)
+        let service = FixedLegTimesService(answer: [
+            firstID: Self.times(of: first, vehicle: older),
+            secondID: Self.times(of: second, vehicle: newer)
+        ])
+        var reports: [[String: LegVehicle]] = []
+        let times = LiveTripTimes(
+            itinerary: planned,
+            service: service,
+            environment: environment,
+            onVehicles: { reports.append($0) },
+            onUpdate: { _ in }
+        )
+
+        _ = await times.refresh()
+        while let removal = times.removalTask {
+            await removal.value
+        }
+
+        // Reported a minute ago and just now: stale a second past five minutes.
+        #expect(waits == [.seconds(241), .seconds(60)])
+        #expect(reports == [[firstID: older, secondID: newer], [secondID: newer], [:]])
+    }
+
+    @Test("Stopping leaves nothing waiting to change the map")
+    func stoppingDropsTheRemoval() async throws {
+        let planned = try plannedItinerary()
+        let ride = planned.legs[1]
+        let rideID = try #require(ride.id)
+        var environment = LiveTripTimesEnvironment.stopped(at: Self.beforeTrip)
+        environment.sleep = { _ in try await Task.sleep(for: .seconds(3600)) }
+        let service = FixedLegTimesService(answer: [rideID: Self.times(of: ride, vehicle: Self.vehicle(stopsAway: 4))])
+        let times = LiveTripTimes(itinerary: planned, service: service, environment: environment) { _ in }
+
+        _ = await times.refresh()
+        let removal = try #require(times.removalTask)
+        times.stop()
+
+        #expect(removal.isCancelled)
+        #expect(times.removalTask == nil)
     }
 
     @Test("Once every ride is over, the vehicles go")

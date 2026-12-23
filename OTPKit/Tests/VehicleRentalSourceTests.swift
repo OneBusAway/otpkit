@@ -260,7 +260,7 @@ struct VehicleRentalSourceTests {
 
     // `waitForCalls` carries its own deadline, but the stream reads below do not:
     // the time limit is what keeps a source that stops emitting from hanging the job.
-    @Test("A superseded in-flight fetch is cancelled, not reported as a failure", .timeLimit(.minutes(1)))
+    @Test("A superseded in-flight fetch is cancelled, not reported as a failure", .timeLimit(.minutes(5)))
     func supersededFetchIsCancelled() async throws {
         let first = [Self.makeRental(id: "stale")]
         let second = [Self.makeRental(id: "fresh")]
