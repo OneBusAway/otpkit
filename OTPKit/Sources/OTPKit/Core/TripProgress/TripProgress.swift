@@ -130,10 +130,28 @@ public struct TripProgress {
     /// Legs after merging same-route continuations and dropping sub-minute walks.
     public let legs: [Leg]
 
+    /// Where the vehicle on each ride is, keyed by leg id, from the trip's live times.
+    let vehicles: [String: LegVehicle]
+
     public init(itinerary: Itinerary, now: Date) {
+        self.init(itinerary: itinerary, now: now, vehicles: [:])
+    }
+
+    init(itinerary: Itinerary, now: Date, vehicles: [String: LegVehicle]) {
         self.itinerary = itinerary
         self.now = now
         self.legs = itinerary.relevantLegs
+        self.vehicles = vehicles
+    }
+
+    /// The vehicle on the ride at `index`, while its position is current. Nil for a
+    /// ride joined from two legs, which has no leg id to fetch it by.
+    func vehicle(onLegAt index: Int) -> LegVehicle? {
+        guard legs.indices.contains(index), let id = legs[index].id,
+              let vehicle = vehicles[id], vehicle.isCurrent(at: now) else {
+            return nil
+        }
+        return vehicle
     }
 
     // MARK: - Current Leg Cursor

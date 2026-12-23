@@ -83,6 +83,31 @@ enum RailText {
             : OTPLoc("rail.stops_fmt", comment: "Number of stops on a transit ride", count)
     }
 
+    /// Where the rider's vehicle is, from its live position: "3 stops away",
+    /// "1 stop away", "Your stop is next" or "At your stop". Nil once it has passed
+    /// the rider's stop, or when the server didn't say which stop it is near.
+    static func vehicleStatus(_ vehicle: LegVehicle) -> String? {
+        guard let stopsAway = vehicle.stopsAway else { return nil }
+        switch stopsAway {
+        case 0 where vehicle.isStopped:
+            return OTPLoc("rail.vehicle_at_stop", comment: "The rider's vehicle is standing at the rider's stop")
+        case 0:
+            return OTPLoc("rail.vehicle_stop_next", comment: "The rider's vehicle is heading to the rider's stop next")
+        case 1:
+            return OTPLoc("rail.vehicle_one_stop_away", comment: "The rider's vehicle is one stop from the rider's stop")
+        default:
+            return OTPLoc("rail.vehicle_stops_away_fmt",
+                          comment: "How many stops the rider's vehicle is from the rider's stop", stopsAway)
+        }
+    }
+
+    /// The title of the rider's vehicle on the map: where it is, or, once it has
+    /// passed the rider's stop, that its location is live.
+    static func vehicleMapTitle(_ vehicle: LegVehicle) -> String {
+        vehicleStatus(vehicle)
+            ?? OTPLoc("map.vehicle_live", comment: "Map label of a vehicle on the trip drawn at its live location")
+    }
+
     /// "4 stops to go" / "1 stop to go".
     static func stopsToGo(_ count: Int) -> String {
         count == 1
@@ -196,7 +221,8 @@ struct BoardRowContent: View {
         }
     }
 
-    /// Two-line summary for an upcoming boarding.
+    /// Two-line summary for an upcoming boarding, with where its vehicle is when it
+    /// is the next one the rider boards: on the walk to the stop, that is what matters.
     private var summary: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
@@ -205,7 +231,29 @@ struct BoardRowContent: View {
                     .font(.body.weight(.semibold))
             }
             subtitleLine
+            if legIndex == progress.nextBoardingIndex {
+                vehicleLine
+            }
             laterDepartures
+        }
+    }
+
+    /// Where this ride's vehicle is, while its live position is current.
+    private var vehicleStatus: String? {
+        progress.vehicle(onLegAt: legIndex).flatMap(RailText.vehicleStatus)
+    }
+
+    /// "3 stops away", with the live location symbol the map draws the vehicle with.
+    @ViewBuilder
+    private var vehicleLine: some View {
+        if let vehicleStatus {
+            Label {
+                Text(vehicleStatus)
+                    .font(.subheadline.weight(.semibold))
+            } icon: {
+                Image(systemName: OTPAnnotationType.transitVehicle.systemImageName)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -219,6 +267,7 @@ struct BoardRowContent: View {
                     .font(.title3.weight(.semibold))
             }
 
+            vehicleLine
             stopReferenceLine
             rideSummaryLine
             RailAlertsRow(leg: leg)

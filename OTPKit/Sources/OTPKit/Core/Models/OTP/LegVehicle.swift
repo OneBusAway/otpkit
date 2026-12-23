@@ -1,0 +1,94 @@
+/*
+ * Copyright (C) Open Transit Software Foundation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import CoreLocation
+import Foundation
+
+/// Where the vehicle running a transit leg's trip is now, from the server's
+/// real-time vehicle positions. Fetched with the leg's live times, so only OTP 2.7
+/// and later servers send it, and only for agencies with a vehicle positions feed.
+struct LegVehicle: Equatable {
+    /// How long a position stays on screen after the vehicle reported it. King County
+    /// Metro's positions reach OTP about a minute old, and the trip is fetched every 30
+    /// seconds, so anything much older means the feed has stopped for this vehicle.
+    static let staleAfter: TimeInterval = 5 * 60
+
+    /// The feed's vehicle id, "kcm:6228".
+    let vehicleID: String?
+
+    /// The number riders can see on the vehicle, "6228".
+    let label: String?
+
+    let latitude: Double
+    let longitude: Double
+
+    /// When the vehicle reported this position. Nil only until `LiveTripTimes` stamps
+    /// a position the feed sent without a time with the time it arrived.
+    let lastUpdated: Date?
+
+    /// How many stops the vehicle still makes before the rider's boarding stop,
+    /// counted from the one it is at or heading to: 0 when that one is the boarding
+    /// stop. Nil once it has passed the boarding stop, and when the server didn't say
+    /// which stop it is near.
+    let stopsAway: Int?
+
+    /// True while the vehicle is standing at the stop `stopsAway` counts from.
+    let isStopped: Bool
+
+    var coordinate: CLLocationCoordinate2D {
+        CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+
+    /// Whether the position is recent enough to show at `now`.
+    func isCurrent(at now: Date) -> Bool {
+        guard let lastUpdated else { return false }
+        return now.timeIntervalSince(lastUpdated) <= Self.staleAfter
+    }
+
+    /// This position with `time` as its report time, when the feed sent none.
+    func stamped(at time: Date) -> LegVehicle {
+        guard lastUpdated == nil else { return self }
+        return LegVehicle(
+            vehicleID: vehicleID,
+            label: label,
+            latitude: latitude,
+            longitude: longitude,
+            lastUpdated: time,
+            stopsAway: stopsAway,
+            isStopped: isStopped
+        )
+    }
+
+    /// How many stops a vehicle at or heading to `vehicleStopID` makes before it
+    /// reaches `boardingStopID`, along the trip's stops in order. A stop can appear
+    /// twice on a loop, so this takes the nearest boarding stop at or after the
+    /// vehicle. Nil when the boarding stop is behind the vehicle, or either stop isn't
+    /// on the trip.
+    static func stopsAway(from vehicleStopID: String, to boardingStopID: String, along stopIDs: [String]) -> Int? {
+        let vehicleIndices = stopIDs.indices.filter { stopIDs[$0] == vehicleStopID }
+        let boardingIndices = stopIDs.indices.filter { stopIDs[$0] == boardingStopID }
+        var nearest: Int?
+        for vehicleIndex in vehicleIndices {
+            for boardingIndex in boardingIndices where boardingIndex >= vehicleIndex {
+                let count = boardingIndex - vehicleIndex
+                if count < nearest ?? .max {
+                    nearest = count
+                }
+            }
+        }
+        return nearest
+    }
+}

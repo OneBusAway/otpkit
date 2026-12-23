@@ -152,6 +152,9 @@ public enum OTPAnnotationType {
     case intermediateStop
     /// A rental vehicle or station that is part of the planned route (pickup/dropoff).
     case rentalVehicle
+    /// The live position of the vehicle running one of the trip's rides, in the
+    /// route's colors. Its title says how far it is from the rider's stop.
+    case transitVehicle
 
     /// Returns the appropriate color for this annotation type
     public var color: Color {
@@ -176,6 +179,8 @@ public enum OTPAnnotationType {
             return .gray
         case .rentalVehicle:
             return .otpRentalPurple
+        case .transitVehicle:
+            return .blue
         case .routeLegend:
             return .clear // Custom view will handle coloring
         }
@@ -206,6 +211,8 @@ public enum OTPAnnotationType {
             return "circle.fill"
         case .rentalVehicle:
             return "bicycle.circle.fill"
+        case .transitVehicle:
+            return "dot.radiowaves.left.and.right"
         case .routeLegend:
             return "" // Custom view will handle display
         }

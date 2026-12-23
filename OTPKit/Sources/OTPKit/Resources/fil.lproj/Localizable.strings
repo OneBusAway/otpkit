@@ -44,6 +44,7 @@
 
 /* Map */
 "map.destination" = "Destinasyon";
+"map.vehicle_live" = "Live na lokasyon";
 
 /* Loading */
 "loading.planning_trip" = "Pinaplano ang iyong biyahe...";
@@ -325,6 +326,10 @@
 "rail.ride_stops_duration_fmt" = "sakay %1$@, %2$@";
 "rail.stops_to_go_fmt" = "%d hintuan na lang";
 "rail.one_stop_to_go" = "1 hintuan na lang";
+"rail.vehicle_at_stop" = "Nasa hintuan mo na";
+"rail.vehicle_stop_next" = "Susunod na ang hintuan mo";
+"rail.vehicle_one_stop_away" = "1 hintuan ang layo";
+"rail.vehicle_stops_away_fmt" = "%d hintuan ang layo";
 "rail.get_off_at_fmt" = "Bumaba sa %@";
 "rail.get_off_alert_set" = "Abisuhan ako kapag malapit na";
 "rail.get_off_alert_cancel" = "Kanselahin ang abiso kapag malapit";

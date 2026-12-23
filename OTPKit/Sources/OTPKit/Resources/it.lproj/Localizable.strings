@@ -44,6 +44,7 @@
 
 /* Map */
 "map.destination" = "Destinazione";
+"map.vehicle_live" = "Posizione in tempo reale";
 
 /* Loading */
 "loading.planning_trip" = "Pianificazione del viaggio in corso...";
@@ -325,6 +326,10 @@
 "rail.ride_stops_duration_fmt" = "percorri %1$@, %2$@";
 "rail.stops_to_go_fmt" = "Ancora %d fermate";
 "rail.one_stop_to_go" = "Ancora 1 fermata";
+"rail.vehicle_at_stop" = "Alla tua fermata";
+"rail.vehicle_stop_next" = "La tua fermata è la prossima";
+"rail.vehicle_one_stop_away" = "A 1 fermata";
+"rail.vehicle_stops_away_fmt" = "A %d fermate";
 "rail.get_off_at_fmt" = "Scendi a %@";
 "rail.get_off_alert_set" = "Avvisami quando sono vicino";
 "rail.get_off_alert_cancel" = "Annulla avviso di prossimità";

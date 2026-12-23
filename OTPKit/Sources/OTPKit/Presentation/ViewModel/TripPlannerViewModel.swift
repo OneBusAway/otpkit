@@ -99,6 +99,10 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
     /// the times do; read the live times through `itineraryWithLiveTimes(_:)`.
     @Published private(set) var liveItinerary: Itinerary?
 
+    /// Where the vehicle on each of the started trip's rides is, keyed by leg id. Empty
+    /// while no trip is underway, and on servers without vehicle positions.
+    @Published private(set) var liveVehicles: [String: LegVehicle] = [:]
+
     // MARK: - Configuration
 
     /// OTP configuration containing server URL and enabled transport modes
@@ -722,9 +726,17 @@ extension TripPlannerViewModel {
         stopLiveTimes()
         guard let service = apiService as? LegTimesService else { return }
 
-        let times = LiveTripTimes(itinerary: itinerary, service: service, environment: liveTimesEnvironment) { [weak self] current in
-            self?.liveItinerary = current
-        }
+        let times = LiveTripTimes(
+            itinerary: itinerary,
+            service: service,
+            environment: liveTimesEnvironment,
+            onVehicles: { [weak self] vehicles in
+                self?.showLiveVehicles(vehicles)
+            },
+            onUpdate: { [weak self] current in
+                self?.liveItinerary = current
+            }
+        )
         liveTrip = (planned: itinerary, times: times)
         times.start()
     }
@@ -735,6 +747,33 @@ extension TripPlannerViewModel {
         laterDepartures?.clear()
         if liveItinerary != nil {
             liveItinerary = nil
+        }
+        if !liveVehicles.isEmpty {
+            liveVehicles = [:]
+            mapCoordinator.showVehicles([])
+        }
+    }
+
+    /// Shows the started trip's vehicles in its directions and on the map.
+    private func showLiveVehicles(_ vehicles: [String: LegVehicle]) {
+        guard let planned = liveTrip?.planned else { return }
+        liveVehicles = vehicles
+        mapCoordinator.showVehicles(Self.vehicleMarkers(for: planned, vehicles: vehicles))
+    }
+
+    /// A map marker for each of `itinerary`'s rides that has a vehicle in `vehicles`,
+    /// in the ride's route colors.
+    static func vehicleMarkers(for itinerary: Itinerary, vehicles: [String: LegVehicle]) -> [VehicleMarker] {
+        itinerary.legs.enumerated().compactMap { index, leg in
+            guard let id = leg.id, let vehicle = vehicles[id] else { return nil }
+            return VehicleMarker(
+                identifier: "vehicle_\(index)",
+                coordinate: vehicle.coordinate,
+                title: RailText.vehicleMapTitle(vehicle),
+                routeName: leg.riderFacingRouteName,
+                routeBackgroundColor: leg.routeColor.flatMap { UIColor(hex: $0) },
+                routeTextColor: leg.routeTextColor.flatMap { UIColor(hex: $0) }
+            )
         }
     }
 }
