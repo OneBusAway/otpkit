@@ -605,6 +605,53 @@ struct TripPlanRequestTests {
         #expect(formatted == "47.6098,-122.3331")
     }
 
+    // MARK: - Decoding
+
+    @Test("A request encoded without a route preference or page cursor decodes as the fastest trip, first page")
+    func decodesWithoutNewerKeys() throws {
+        let request = TripPlanRequest(
+            origin: CLLocationCoordinate2D(latitude: 47.6097, longitude: -122.3331),
+            destination: CLLocationCoordinate2D(latitude: 47.6295, longitude: -122.3600),
+            date: Date(timeIntervalSince1970: 1_766_400_000),
+            time: Date(timeIntervalSince1970: 1_766_400_000),
+            routePreference: .fewestTransfers
+        ).page("cursor-2")
+        var json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any])
+        #expect(json["routePreference"] as? String == "transfers")
+        #expect(json["pageCursor"] as? String == "cursor-2")
+        json["routePreference"] = nil
+        json["pageCursor"] = nil
+
+        let decoded = try JSONDecoder().decode(TripPlanRequest.self, from: JSONSerialization.data(withJSONObject: json))
+
+        #expect(decoded.routePreference == .fastestTrip)
+        #expect(decoded.pageCursor == nil)
+        #expect(decoded == TripPlanRequest(
+            origin: request.origin,
+            destination: request.destination,
+            date: request.date,
+            time: request.time
+        ))
+    }
+
+    @Test("A request keeps its route preference and page cursor through encoding")
+    func keepsNewerKeys() throws {
+        let request = TripPlanRequest(
+            origin: CLLocationCoordinate2D(latitude: 47.6097, longitude: -122.3331),
+            destination: CLLocationCoordinate2D(latitude: 47.6295, longitude: -122.3600),
+            date: Date(timeIntervalSince1970: 1_766_400_000),
+            time: Date(timeIntervalSince1970: 1_766_400_000),
+            viaPoint: CLLocationCoordinate2D(latitude: 47.61, longitude: -122.34),
+            routePreference: .fewestTransfers
+        ).page("cursor-2")
+
+        let decoded = try JSONDecoder().decode(TripPlanRequest.self, from: JSONEncoder().encode(request))
+
+        #expect(decoded == request)
+        #expect(decoded.routePreference == .fewestTransfers)
+        #expect(decoded.pageCursor == "cursor-2")
+    }
+
     @Test("CLLocationCoordinate2D Codable roundtrip")
     func coordinateCodableRoundtrip() throws {
         let original = CLLocationCoordinate2D(latitude: 47.6097, longitude: -122.3331)
