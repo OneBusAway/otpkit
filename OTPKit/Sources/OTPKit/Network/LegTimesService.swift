@@ -147,7 +147,12 @@ struct GraphQLLegTimes: Decodable {
         var stopsAway: Int?
         if let vehicleStopID = position.stopRelationship?.stop?.gtfsId,
            let boardingStopID = from?.stop?.gtfsId {
-            stopsAway = LegVehicle.stopsAway(from: vehicleStopID, to: boardingStopID, along: stopIDs)
+            stopsAway = LegVehicle.stopsAway(
+                from: vehicleStopID,
+                to: boardingStopID,
+                then: (intermediatePlaces ?? []).compactMap { $0.stop?.gtfsId },
+                along: stopIDs
+            )
         }
 
         return LegVehicle(

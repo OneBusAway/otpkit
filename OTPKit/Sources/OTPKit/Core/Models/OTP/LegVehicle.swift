@@ -73,13 +73,22 @@ struct LegVehicle: Equatable {
     }
 
     /// How many stops a vehicle at or heading to `vehicleStopID` makes before it
-    /// reaches `boardingStopID`, along the trip's stops in order. A stop can appear
-    /// twice on a loop, so this takes the nearest boarding stop at or after the
-    /// vehicle. Nil when the boarding stop is behind the vehicle, or either stop isn't
-    /// on the trip.
-    static func stopsAway(from vehicleStopID: String, to boardingStopID: String, along stopIDs: [String]) -> Int? {
+    /// reaches `boardingStopID`, along the trip's stops in order. Nil when the boarding
+    /// stop is behind the vehicle, or either stop isn't on the trip.
+    ///
+    /// A stop can appear twice on a loop. The rider boards at the visit that
+    /// `nextStopIDs`, their ride's stops after it, follow; when those don't say, this
+    /// takes the nearest visit at or after the vehicle.
+    static func stopsAway(
+        from vehicleStopID: String,
+        to boardingStopID: String,
+        then nextStopIDs: [String] = [],
+        along stopIDs: [String]
+    ) -> Int? {
         let vehicleIndices = stopIDs.indices.filter { stopIDs[$0] == vehicleStopID }
-        let boardingIndices = stopIDs.indices.filter { stopIDs[$0] == boardingStopID }
+        let visits = stopIDs.indices.filter { stopIDs[$0] == boardingStopID }
+        let riddenVisits = visits.filter { stopIDs[($0 + 1)...].starts(with: nextStopIDs) }
+        let boardingIndices = riddenVisits.isEmpty ? visits : riddenVisits
         var nearest: Int?
         for vehicleIndex in vehicleIndices {
             for boardingIndex in boardingIndices where boardingIndex >= vehicleIndex {

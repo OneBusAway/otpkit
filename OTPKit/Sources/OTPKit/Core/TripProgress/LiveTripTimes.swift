@@ -64,6 +64,8 @@ final class LiveTripTimes {
     private let onVehicles: ([String: LegVehicle]) -> Void
 
     private var task: Task<Void, Never>?
+    /// Takes the vehicles away once their positions are stale; see `scheduleRemoval(now:)`.
+    private(set) var removalTask: Task<Void, Never>?
     private var lifecycleObservers: LifecycleObservers?
     /// Counts loops started, so a loop that ends after a newer one began leaves it alone.
     private var runCount = 0
@@ -122,6 +124,8 @@ final class LiveTripTimes {
         isStopped = true
         task?.cancel()
         task = nil
+        removalTask?.cancel()
+        removalTask = nil
         lifecycleObservers = nil
     }
 
@@ -190,9 +194,33 @@ final class LiveTripTimes {
     /// changes what is shown.
     private func setVehicles(_ fetched: [String: LegVehicle], now: Date) {
         let current = fetched.filter { $0.value.isCurrent(at: now) }
-        guard current != vehicles else { return }
-        vehicles = current
-        onVehicles(current)
+        if current != vehicles {
+            vehicles = current
+            onVehicles(current)
+        }
+        scheduleRemoval(now: now)
+    }
+
+    /// Waits until the oldest position shown goes stale, then takes it away. Fetches
+    /// can't be left to do that: after failures the next can be five minutes off, and
+    /// none runs while the directions are off screen.
+    private func scheduleRemoval(now: Date) {
+        removalTask?.cancel()
+        removalTask = nil
+        guard !isStopped, let oldest = vehicles.values.compactMap(\.lastUpdated).min() else { return }
+
+        // A second past the cutoff, which itself still counts as current.
+        let wait = oldest.addingTimeInterval(LegVehicle.staleAfter + 1).timeIntervalSince(now)
+        let sleep = environment.sleep
+        removalTask = Task { [weak self] in
+            do {
+                try await sleep(.seconds(wait))
+            } catch {
+                return
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.setVehicles(self.vehicles, now: self.environment.now())
+        }
     }
 
     /// The ids of the trip's rides that are still ahead, underway, or just over.
