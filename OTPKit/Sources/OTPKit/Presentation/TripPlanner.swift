@@ -115,7 +115,7 @@ public class TripPlanner {
             }
             if let viaPoint {
                 // After the mode change: selecting a mode clears any stale via point.
-                viewModel.viaPoint = viaPoint
+                viewModel.setViaPoint(viaPoint)
             }
         }
 
