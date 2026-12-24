@@ -7,6 +7,7 @@
 
 import SwiftUI
 import MapKit
+import CoreLocation
 
 /// Main view for planning trips, showing controls and results.
 ///
@@ -23,6 +24,10 @@ public struct TripPlannerView: View {
     @State private var selectedMode: LocationMode = .origin
 
     @State private var directionSheetDetent: PresentationDetent = DirectionsSheetView.tipDetent
+
+    /// The last location authorization status seen by the planner. Nil until the
+    /// first publisher value arrives, so the initial replay doesn't trigger a retry.
+    @State private var lastAuthorizationStatus: CLAuthorizationStatus?
 
     /// Whether this view supplies its own navigation container and close button.
     private let chrome: TripPlannerChrome
@@ -86,6 +91,14 @@ public struct TripPlannerView: View {
         )
         .sheet(item: $tripPlannerVM.activeSheet, content: sheetView)
         .environmentObject(tripPlannerVM)
+        .onReceive(LocationManager.shared.$authorizationStatus) { status in
+            let previousStatus = lastAuthorizationStatus
+            lastAuthorizationStatus = status
+            _ = tripPlannerVM.retryAutoOriginIfAuthorized(
+                previousStatus: previousStatus,
+                status: status
+            )
+        }
     }
 
     // MARK: - Layout

@@ -1002,4 +1002,46 @@ struct TripPlannerViewModelTests {
 
         #expect(viewModel?.selectedOrigin == nil)
     }
+
+    // MARK: - Location Permission Retry Tests
+
+    @Test("retryAutoOriginIfAuthorized sets the current location after permission is granted")
+    func retryAutoOriginAfterPermissionGrant() async {
+        let here = TestHelpers.location(title: "Here")
+        let viewModel = createViewModel(currentLocationProvider: { here })
+        #expect(viewModel.selectedOrigin == nil)
+
+        let task = viewModel.retryAutoOriginIfAuthorized(
+            previousStatus: .notDetermined,
+            status: .authorizedWhenInUse
+        )
+        await task?.value
+
+        #expect(viewModel.selectedOrigin?.title == "Here")
+    }
+
+    @Test("retryAutoOriginIfAuthorized ignores the initial replay, denied statuses, and a chosen origin")
+    func retryAutoOriginSkipsNonGrantedTransitions() async {
+        let here = TestHelpers.location(title: "Here")
+        let chosen = TestHelpers.location(title: "Chosen")
+        let viewModel = createViewModel(currentLocationProvider: { here })
+
+        // The publisher replays the current value on subscription; not a transition.
+        #expect(viewModel.retryAutoOriginIfAuthorized(
+            previousStatus: nil,
+            status: .authorizedWhenInUse
+        ) == nil)
+        #expect(viewModel.retryAutoOriginIfAuthorized(
+            previousStatus: .notDetermined,
+            status: .denied
+        ) == nil)
+        #expect(viewModel.selectedOrigin == nil)
+
+        viewModel.selectedOrigin = chosen
+        #expect(viewModel.retryAutoOriginIfAuthorized(
+            previousStatus: .notDetermined,
+            status: .authorizedWhenInUse
+        ) == nil)
+        #expect(viewModel.selectedOrigin == chosen)
+    }
 }
