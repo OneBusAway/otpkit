@@ -373,3 +373,10 @@
 "rail.later_departures" = "Các chuyến sau";
 "rail.missed_it_later_departures" = "Lỡ chuyến? Các chuyến sau";
 "rail.missed_connection_fmt" = "Bạn có thể lỡ tuyến %@";
+
+/* Sharing a planned trip as text */
+"share.trip" = "Chia sẻ chuyến đi";
+"share.title_fmt" = "Từ %1$@ đến %2$@";
+"share.title_to_fmt" = "Chuyến đi đến %@";
+"share.ride_fmt" = "%1$@ lúc %2$@";
+"share.times_may_change" = "Giờ có thể thay đổi. Hãy kiểm tra lại trước khi đi.";

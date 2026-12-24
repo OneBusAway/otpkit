@@ -373,3 +373,10 @@
 "rail.later_departures" = "Kolejne odjazdy";
 "rail.missed_it_later_departures" = "Uciekł Ci? Kolejne odjazdy";
 "rail.missed_connection_fmt" = "Możesz nie zdążyć na %@";
+
+/* Sharing a planned trip as text */
+"share.trip" = "Udostępnij podróż";
+"share.title_fmt" = "%1$@ → %2$@";
+"share.title_to_fmt" = "Podróż do: %@";
+"share.ride_fmt" = "%1$@ o %2$@";
+"share.times_may_change" = "Godziny mogą się zmienić. Sprawdź je przed wyjściem.";

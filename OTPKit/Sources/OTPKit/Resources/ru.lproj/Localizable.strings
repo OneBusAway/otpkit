@@ -373,3 +373,10 @@
 "rail.later_departures" = "Следующие отправления";
 "rail.missed_it_later_departures" = "Не успели? Следующие отправления";
 "rail.missed_connection_fmt" = "Вы можете не успеть на %@";
+
+/* Sharing a planned trip as text */
+"share.trip" = "Поделиться поездкой";
+"share.title_fmt" = "%1$@ → %2$@";
+"share.title_to_fmt" = "Поездка до: %@";
+"share.ride_fmt" = "%1$@ в %2$@";
+"share.times_may_change" = "Время может измениться. Проверьте его ещё раз перед выходом.";

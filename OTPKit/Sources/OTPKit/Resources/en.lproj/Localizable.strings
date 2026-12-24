@@ -374,3 +374,10 @@
 "rail.later_departures" = "Later departures";
 "rail.missed_it_later_departures" = "Missed it? Later departures";
 "rail.missed_connection_fmt" = "You may miss the %@";
+
+/* Sharing a planned trip as text */
+"share.trip" = "Share Trip";
+"share.title_fmt" = "%1$@ to %2$@";
+"share.title_to_fmt" = "Trip to %@";
+"share.ride_fmt" = "%1$@ at %2$@";
+"share.times_may_change" = "Times can change. Check them again before you go.";

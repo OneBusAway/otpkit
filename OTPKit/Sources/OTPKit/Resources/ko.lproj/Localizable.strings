@@ -373,3 +373,10 @@
 "rail.later_departures" = "다음 출발";
 "rail.missed_it_later_departures" = "놓치셨나요? 다음 출발";
 "rail.missed_connection_fmt" = "%@ 탑승을 놓칠 수 있습니다";
+
+/* Sharing a planned trip as text */
+"share.trip" = "여정 공유";
+"share.title_fmt" = "%1$@에서 %2$@까지";
+"share.title_to_fmt" = "%@ 가는 여정";
+"share.ride_fmt" = "%2$@에 %1$@";
+"share.times_may_change" = "시간은 바뀔 수 있습니다. 출발 전에 다시 확인하세요.";

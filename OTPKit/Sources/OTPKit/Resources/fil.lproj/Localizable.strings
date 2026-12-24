@@ -373,3 +373,10 @@
 "rail.later_departures" = "Mga susunod na alis";
 "rail.missed_it_later_departures" = "Naiwan ka? Mga susunod na alis";
 "rail.missed_connection_fmt" = "Baka hindi mo maabutan ang %@";
+
+/* Sharing a planned trip as text */
+"share.trip" = "Ibahagi ang Biyahe";
+"share.title_fmt" = "%1$@ papuntang %2$@";
+"share.title_to_fmt" = "Biyahe papuntang %@";
+"share.ride_fmt" = "%1$@ nang %2$@";
+"share.times_may_change" = "Maaaring magbago ang oras. Tingnan ulit bago umalis.";

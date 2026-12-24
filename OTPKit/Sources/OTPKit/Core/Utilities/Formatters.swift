@@ -171,4 +171,33 @@ class Formatters {
     static func formatDateToTime(_ date: Date) -> String {
         shared.timeFormatter.string(from: date)
     }
+
+    /// The day a trip runs, "Thu, Dec 24", by default in the zone `formatDateToTime` uses.
+    /// A trip that ends after midnight names both days, Thursday's and Friday's, so its
+    /// later times aren't read as the first day's. Built per call from the settings of the
+    /// moment, with the locale's own calendar, so an injected locale brings its calendar along.
+    func formatTripDates(from start: Date, to end: Date, in timeZone: TimeZone = .autoupdatingCurrent) -> String {
+        let locale = localeProvider?() ?? .current
+        let formatter = DateIntervalFormatter()
+        formatter.locale = locale
+        formatter.calendar = locale.calendar
+        formatter.timeZone = timeZone
+        formatter.dateTemplate = "EEEMMMd"
+        return formatter.string(from: start, to: max(start, end))
+    }
+
+    static func formatTripDates(from start: Date, to end: Date) -> String {
+        shared.formatTripDates(from: start, to: end)
+    }
+
+    // MARK: - Step Numbers
+
+    /// "3", in the digits of the times and durations beside it: "٣" in Arabic (Saudi Arabia).
+    func formatStepNumber(_ number: Int) -> String {
+        number.formatted(.number.locale(localeProvider?() ?? .autoupdatingCurrent))
+    }
+
+    static func formatStepNumber(_ number: Int) -> String {
+        shared.formatStepNumber(number)
+    }
 }
