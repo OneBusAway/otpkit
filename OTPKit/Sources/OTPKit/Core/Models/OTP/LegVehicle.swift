@@ -81,10 +81,15 @@ struct LegVehicle: Equatable {
         /// stop. Negative once it has left.
         let untilBoarding: TimeInterval
 
-        /// How far the report is from the vehicle's visit at `index`, for a ride that
-        /// boards at the visit at `boardingIndex`.
+        /// How far the report is from the time the vehicle is heading to, or standing
+        /// at, its visit at `index`: from when it leaves the stop before until it leaves
+        /// this one. 0 within it. The ride boards at the visit at `boardingIndex`, and
+        /// its live departure carries the vehicle's delay.
         func distance(to index: Int, boardingAt boardingIndex: Int) -> TimeInterval {
-            abs(untilBoarding + TimeInterval(departures[index] - departures[boardingIndex]))
+            let report = TimeInterval(departures[boardingIndex]) - untilBoarding
+            let start = index > 0 ? TimeInterval(departures[index - 1]) : -.infinity
+            let end = TimeInterval(departures[index])
+            return max(start - report, report - end, 0)
         }
     }
 
@@ -94,9 +99,9 @@ struct LegVehicle: Equatable {
     ///
     /// A stop can appear twice on a loop. The rider boards at the visit that
     /// `nextStopIDs`, their ride's stops after it, follow. OTP names the vehicle's stop
-    /// but not which visit to it, so that is the one `timetable` puts closest to the
-    /// vehicle's report. When those don't say, this takes the nearest visits, with the
-    /// boarding stop at or after the vehicle.
+    /// but not which visit to it, so that is the one `timetable` has the vehicle making
+    /// when it reported, or closest to it. When those don't say, this takes the nearest
+    /// visits, with the boarding stop at or after the vehicle.
     static func stopsAway(
         from vehicleStopID: String,
         to boardingStopID: String,
