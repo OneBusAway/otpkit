@@ -232,6 +232,28 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         selectedTransportMode = mode
     }
 
+    /// Sets the intermediate via point, invalidating any trip plan that was made
+    /// for different inputs. Re-applying the same coordinate leaves the plan alone.
+    func setViaPoint(_ newViaPoint: CLLocationCoordinate2D?) {
+        guard !Self.sameCoordinate(viaPoint, newViaPoint) else { return }
+        viaPoint = newViaPoint
+        invalidateTripPlan()
+    }
+
+    private static func sameCoordinate(
+        _ lhs: CLLocationCoordinate2D?,
+        _ rhs: CLLocationCoordinate2D?
+    ) -> Bool {
+        switch (lhs, rhs) {
+        case (nil, nil):
+            return true
+        case let (lhs?, rhs?):
+            return lhs.latitude == rhs.latitude && lhs.longitude == rhs.longitude
+        default:
+            return false
+        }
+    }
+
     /// Update the departure time for the trip
     /// - Parameter time: The selected departure time
     func updateDepartureTime(_ time: Date) {

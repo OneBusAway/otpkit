@@ -159,6 +159,50 @@ struct TripPlannerChromeTests {
         #expect(mapProvider.addAnnotationCalls.isEmpty)
     }
 
+    @Test("Re-invoking createTripPlannerView with a different via point invalidates the stale plan")
+    func prefillDifferentViaPointInvalidatesStalePlan() async {
+        let mapProvider = MockMapProvider()
+        let planner = makePlanner(mapProvider: mapProvider)
+        await planTrip(on: planner)
+        #expect(planner.viewModel.tripPlanResponse != nil)
+
+        let viaPoint = CLLocationCoordinate2D(latitude: 47.609, longitude: -122.342)
+        _ = planner.createTripPlannerView(
+            viaPoint: viaPoint,
+            transportMode: .transit,
+            chrome: .embedded
+        )
+
+        #expect(planner.viewModel.viaPoint?.latitude == viaPoint.latitude)
+        #expect(planner.viewModel.viaPoint?.longitude == viaPoint.longitude)
+        #expect(planner.viewModel.tripPlanResponse == nil)
+        #expect(planner.viewModel.selectedItinerary == nil)
+    }
+
+    @Test("Re-invoking createTripPlannerView with the same via point preserves the planned trip")
+    func prefillSameViaPointPreservesPlannedTrip() async {
+        let mapProvider = MockMapProvider()
+        let planner = makePlanner(mapProvider: mapProvider)
+        let viaPoint = CLLocationCoordinate2D(latitude: 47.609, longitude: -122.342)
+        _ = planner.createTripPlannerView(
+            viaPoint: viaPoint,
+            transportMode: .transit,
+            chrome: .embedded
+        )
+        await planTrip(on: planner)
+        #expect(planner.viewModel.tripPlanResponse != nil)
+
+        _ = planner.createTripPlannerView(
+            viaPoint: viaPoint,
+            transportMode: .transit,
+            chrome: .embedded
+        )
+
+        #expect(planner.viewModel.tripPlanResponse != nil)
+        #expect(planner.viewModel.viaPoint?.latitude == viaPoint.latitude)
+        #expect(planner.viewModel.viaPoint?.longitude == viaPoint.longitude)
+    }
+
     @Test("Chrome defaults to standalone, preserving existing integrations")
     func chromeDefaultsToStandalone() throws {
         let planner = makePlanner(mapProvider: MockMapProvider())
