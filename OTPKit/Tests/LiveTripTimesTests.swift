@@ -207,8 +207,10 @@ struct LiveTripTimesTests {
           arrivalDelay
           intermediatePlaces { name lon lat vertexType arrivalTime departureTime stop { gtfsId code } }
           from { stop { gtfsId } }
+          to { stop { gtfsId } }
           trip {
             gtfsId
+            stoptimes { scheduledDeparture }
             pattern {
               stops { gtfsId }
               vehiclePositions { vehicleId label lat lon lastUpdated stopRelationship { status stop { gtfsId } } trip { gtfsId } }

@@ -72,23 +72,51 @@ struct LegVehicle: Equatable {
         )
     }
 
+    /// When a trip makes its stops, to tell its visits to one stop apart.
+    struct Timetable {
+        /// The scheduled departure from each of the trip's stops, in seconds, in order.
+        let departures: [Int]
+
+        /// How long after the vehicle's report the rider's ride leaves the boarding
+        /// stop. Negative once it has left.
+        let untilBoarding: TimeInterval
+
+        /// How far the report is from the vehicle's visit at `index`, for a ride that
+        /// boards at the visit at `boardingIndex`.
+        func distance(to index: Int, boardingAt boardingIndex: Int) -> TimeInterval {
+            abs(untilBoarding + TimeInterval(departures[index] - departures[boardingIndex]))
+        }
+    }
+
     /// How many stops a vehicle at or heading to `vehicleStopID` makes before it
     /// reaches `boardingStopID`, along the trip's stops in order. Nil when the boarding
     /// stop is behind the vehicle, or either stop isn't on the trip.
     ///
     /// A stop can appear twice on a loop. The rider boards at the visit that
-    /// `nextStopIDs`, their ride's stops after it, follow; when those don't say, this
-    /// takes the nearest visit at or after the vehicle.
+    /// `nextStopIDs`, their ride's stops after it, follow. OTP names the vehicle's stop
+    /// but not which visit to it, so that is the one `timetable` puts closest to the
+    /// vehicle's report. When those don't say, this takes the nearest visits, with the
+    /// boarding stop at or after the vehicle.
     static func stopsAway(
         from vehicleStopID: String,
         to boardingStopID: String,
         then nextStopIDs: [String] = [],
-        along stopIDs: [String]
+        along stopIDs: [String],
+        timetable: Timetable? = nil
     ) -> Int? {
         let vehicleIndices = stopIDs.indices.filter { stopIDs[$0] == vehicleStopID }
         let visits = stopIDs.indices.filter { stopIDs[$0] == boardingStopID }
         let riddenVisits = visits.filter { stopIDs[($0 + 1)...].starts(with: nextStopIDs) }
         let boardingIndices = riddenVisits.isEmpty ? visits : riddenVisits
+
+        if vehicleIndices.count > 1, boardingIndices.count == 1, let boardingIndex = boardingIndices.first,
+           let timetable, timetable.departures.count == stopIDs.count,
+           let vehicleIndex = vehicleIndices.min(by: {
+               timetable.distance(to: $0, boardingAt: boardingIndex) < timetable.distance(to: $1, boardingAt: boardingIndex)
+           }) {
+            return vehicleIndex <= boardingIndex ? boardingIndex - vehicleIndex : nil
+        }
+
         var nearest: Int?
         for vehicleIndex in vehicleIndices {
             for boardingIndex in boardingIndices where boardingIndex >= vehicleIndex {

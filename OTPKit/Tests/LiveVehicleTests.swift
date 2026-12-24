@@ -211,6 +211,59 @@ struct LiveVehicleTests {
         #expect(vehicle.stopsAway == nil)
     }
 
+    @Test("A ride with no stops on the way boards at the visit its last stop follows")
+    func nonstopRideFromASecondVisit() throws {
+        // Heading to c, one stop before the second a. The first a is behind it.
+        #expect(try Self.loopVehicle(headingTo: "c", from: "a", to: "d", minutesBeforeBoarding: 6)?.stopsAway == 1)
+        // The same vehicle, for a rider who boarded at the first a and got off at b.
+        #expect(try Self.loopVehicle(headingTo: "c", from: "a", to: "b", minutesBeforeBoarding: -14)?.stopsAway == nil)
+    }
+
+    @Test("A vehicle heading to a stop its loop visits twice is on the visit closest in time")
+    func vehicleOnOneOfTwoVisits() throws {
+        // The trip leaves the first a at 0:00, b at 0:05, c at 0:15 and the second a at 0:20.
+        // The rider boards at the second a, and the vehicle is at the first or the second.
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "d", minutesBeforeBoarding: 21)?.stopsAway == 3)
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "d", minutesBeforeBoarding: 2)?.stopsAway == 0)
+        // The vehicle leaves the first a two minutes late.
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "d", minutesBeforeBoarding: 18)?.stopsAway == 3)
+        // The rider boards at the first a: it is ahead of the vehicle, then behind it.
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "b", minutesBeforeBoarding: 1)?.stopsAway == 0)
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "b", minutesBeforeBoarding: -18)?.stopsAway == nil)
+    }
+
+    @Test("Without a schedule for every stop, a vehicle on a loop takes the nearest visit")
+    func vehicleOnALoopWithoutASchedule() throws {
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "d", minutesBeforeBoarding: 21, departures: nil)?.stopsAway == 0)
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "d", minutesBeforeBoarding: 21, departures: [0, 300])?.stopsAway == 0)
+    }
+
+    /// The vehicle in an answer for a nonstop ride on a trip that calls at a, b, c, a
+    /// again, and d. `minutesBeforeBoarding` is how long before the ride leaves the
+    /// vehicle reported.
+    private static func loopVehicle(
+        headingTo vehicleStop: String,
+        from boardingStop: String,
+        to lastStop: String,
+        minutesBeforeBoarding: Int,
+        departures: [Int]? = [0, 300, 900, 1200, 1500]
+    ) throws -> LegVehicle? {
+        let start = 1_797_990_781
+        let stoptimes = departures.map { times in
+            "[" + times.map { "{\"scheduledDeparture\": \($0)}" }.joined(separator: ", ") + "]"
+        } ?? "null"
+        let json = """
+        {"startTime": \(start)000, "endTime": \(start + 600)000, "intermediatePlaces": [],
+         "from": {"stop": {"gtfsId": "\(boardingStop)"}}, "to": {"stop": {"gtfsId": "\(lastStop)"}},
+         "trip": {"gtfsId": "t", "stoptimes": \(stoptimes), "pattern": {
+           "stops": [{"gtfsId": "a"}, {"gtfsId": "b"}, {"gtfsId": "c"}, {"gtfsId": "a"}, {"gtfsId": "d"}],
+           "vehiclePositions": [{"vehicleId": "v", "lat": 47.6, "lon": -122.3,
+             "lastUpdated": \(start - minutesBeforeBoarding * 60),
+             "stopRelationship": {"status": "IN_TRANSIT_TO", "stop": {"gtfsId": "\(vehicleStop)"}}, "trip": {"gtfsId": "t"}}]}}}
+        """
+        return try JSONDecoder.otpDecoder().decode(GraphQLLegTimes.self, from: Data(json.utf8)).vehicle
+    }
+
     // MARK: - Freshness
 
     @Test("A position stays current for five minutes after it was reported")
