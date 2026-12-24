@@ -373,3 +373,10 @@
 "rail.later_departures" = "المغادرات التالية";
 "rail.missed_it_later_departures" = "فاتتك؟ المغادرات التالية";
 "rail.missed_connection_fmt" = "قد يفوتك %@";
+
+/* Sharing a planned trip as text */
+"share.trip" = "مشاركة الرحلة";
+"share.title_fmt" = "من %1$@ إلى %2$@";
+"share.title_to_fmt" = "رحلة إلى %@";
+"share.ride_fmt" = "اركب %1$@ في %2$@";
+"share.times_may_change" = "قد تتغير المواعيد. تحقق منها مرة أخرى قبل أن تنطلق.";

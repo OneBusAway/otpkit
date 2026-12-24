@@ -41,6 +41,13 @@ public struct Location: Identifiable, Codable, Equatable, Hashable {
         )
     }
 
+    /// True when this is the entry `currentLocation(from:)` builds: the rider's own position,
+    /// which names nothing to anyone else.
+    var isCurrentLocation: Bool {
+        let current = Location.currentLocation(from: coordinate)
+        return title == current.title && subTitle == current.subTitle
+    }
+
     public static func == (lhs: Location, rhs: Location) -> Bool {
         return lhs.title == rhs.title &&
         lhs.subTitle == rhs.subTitle &&

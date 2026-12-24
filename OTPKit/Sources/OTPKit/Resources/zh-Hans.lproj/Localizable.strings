@@ -372,3 +372,10 @@
 "rail.later_departures" = "后续班次";
 "rail.missed_it_later_departures" = "错过了？后续班次";
 "rail.missed_connection_fmt" = "您可能赶不上 %@";
+
+/* Sharing a planned trip as text */
+"share.trip" = "分享行程";
+"share.title_fmt" = "%1$@ 至 %2$@";
+"share.title_to_fmt" = "前往%@的行程";
+"share.ride_fmt" = "%2$@ 乘坐%1$@";
+"share.times_may_change" = "时间可能会变化，出发前请再次确认。";

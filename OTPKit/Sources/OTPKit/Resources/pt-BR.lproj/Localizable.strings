@@ -373,3 +373,10 @@
 "rail.later_departures" = "Próximas partidas";
 "rail.missed_it_later_departures" = "Perdeu? Próximas partidas";
 "rail.missed_connection_fmt" = "Você pode perder %@";
+
+/* Sharing a planned trip as text */
+"share.trip" = "Compartilhar viagem";
+"share.title_fmt" = "De %1$@ para %2$@";
+"share.title_to_fmt" = "Viagem para %@";
+"share.ride_fmt" = "%1$@ às %2$@";
+"share.times_may_change" = "Os horários podem mudar. Confira de novo antes de sair.";

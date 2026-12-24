@@ -68,6 +68,9 @@ struct ItineraryDetailsView: View {
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    TripShareLink(origin: origin, destination: destination, itinerary: itinerary)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(OTPLoc("common.close", comment: "Close button"), systemImage: "xmark") {
                         dismiss()
                     }

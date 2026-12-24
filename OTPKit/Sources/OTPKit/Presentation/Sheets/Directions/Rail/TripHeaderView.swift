@@ -19,15 +19,35 @@ struct TripHeaderView: View {
     var body: some View {
         Group {
             if LargeTextLayout.stacksControls(at: dynamicTypeSize) {
-                stackedLayout
+                // Over the end of the arrival row, which keeps it free: beside the whole
+                // header, the button took the width of a destination already cut short.
+                ZStack(alignment: Alignment(horizontal: .trailing, vertical: .arrivalRow)) {
+                    summary(stackedLayout)
+                    shareButton
+                }
             } else {
-                rowLayout
+                HStack(alignment: .top, spacing: 8) {
+                    summary(rowLayout)
+                    shareButton
+                }
             }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The header as one element for VoiceOver. The share button stays out of it: the
+    /// combined element would swallow it.
+    private func summary(_ layout: some View) -> some View {
+        layout
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Shares the times the rail shows, live ones included.
+    private var shareButton: some View {
+        TripShareLink(origin: trip.origin, destination: trip.destination, itinerary: progress.itinerary,
+                      iconOnly: true)
     }
 
     private var rowLayout: some View {
@@ -55,10 +75,19 @@ struct TripHeaderView: View {
         VStack(alignment: .leading, spacing: 2) {
             destinationLabel
 
-            ViewThatFits(in: .horizontal) {
-                arrivalTime(stacked: false)
-                arrivalTime(stacked: true)
+            HStack(spacing: 8) {
+                ViewThatFits(in: .horizontal) {
+                    arrivalTime(stacked: false)
+                    arrivalTime(stacked: true)
+                }
+                Spacer(minLength: 0)
+                // Keeps the share button's width free, and none of its height: the
+                // button may stand a little taller than the time it sits beside.
+                TripShareLink.icon
+                    .hidden()
+                    .frame(height: 0)
             }
+            .alignmentGuide(.arrivalRow) { $0[VerticalAlignment.center] }
 
             Text(summaryLine)
                 .font(.footnote)
@@ -131,4 +160,15 @@ struct TripHeaderView: View {
             ? OTPLoc("rail.transfer_one", comment: "Trip has one transfer")
             : OTPLoc("rail.transfers_fmt", comment: "Number of transfers in the trip", transfers)
     }
+}
+
+private extension VerticalAlignment {
+    /// The arrival time's row, where the share button sits at the accessibility sizes.
+    enum ArrivalRow: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat {
+            context[VerticalAlignment.center]
+        }
+    }
+
+    static var arrivalRow: VerticalAlignment { VerticalAlignment(ArrivalRow.self) }
 }
