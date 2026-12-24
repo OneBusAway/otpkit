@@ -232,6 +232,17 @@ struct LiveVehicleTests {
         #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "b", minutesBeforeBoarding: -18)?.stopsAway == nil)
     }
 
+    /// Three minutes in, the vehicle has left c for the second a, 17 minutes away. The
+    /// first a's departure is closer in time, but the vehicle is well past it.
+    @Test("A vehicle on a long stretch back to a stop is on the visit it is heading to")
+    func vehicleOnTheLongWayBack() throws {
+        let departures = [0, 60, 120, 1200, 1500]
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "d", minutesBeforeBoarding: 17, departures: departures)?.stopsAway == 0)
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "b", minutesBeforeBoarding: -3, departures: departures)?.stopsAway == nil)
+        // Before the trip starts, it is heading to the first a.
+        #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "d", minutesBeforeBoarding: 21, departures: departures)?.stopsAway == 3)
+    }
+
     @Test("Without a schedule for every stop, a vehicle on a loop takes the nearest visit")
     func vehicleOnALoopWithoutASchedule() throws {
         #expect(try Self.loopVehicle(headingTo: "a", from: "a", to: "d", minutesBeforeBoarding: 21, departures: nil)?.stopsAway == 0)
