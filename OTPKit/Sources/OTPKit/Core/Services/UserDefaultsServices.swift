@@ -22,31 +22,42 @@ public final class UserDefaultsServices {
     // MARK: - Saved Location Data
 
     func getFavoriteLocationsData() -> Result<[Location], Error> {
+        // An absent key means there are no saved locations yet. Only a present but
+        // unreadable payload is an error; treating both alike would let a decode
+        // failure overwrite the stored data on the next write.
         guard let savedLocationsData = userDefaults.data(forKey: savedLocationsKey) else {
-            let error = NSError(domain: "UserDefaults",
-                                code: 1001,
-                                userInfo: [NSLocalizedDescriptionKey: OTPLoc(
-                                    "error.saved_locations_unavailable",
-                                    comment: "Shown when stored locations can't be read"
-                                )])
-            return .failure(error)
+            return .success([])
         }
 
-        let decoder = JSONDecoder()
         do {
-            let decodedSavedLocations = try decoder.decode([Location].self, from: savedLocationsData)
+            let decodedSavedLocations = try JSONDecoder().decode([Location].self, from: savedLocationsData)
             return .success(decodedSavedLocations)
         } catch {
-            return .failure(error)
+            return .failure(unreadableLocationsError(underlying: error))
         }
     }
 
+    private func unreadableLocationsError(underlying: Error) -> Error {
+        NSError(
+            domain: "UserDefaults",
+            code: 1001,
+            userInfo: [
+                NSLocalizedDescriptionKey: OTPLoc(
+                    "error.saved_locations_unavailable",
+                    comment: "Shown when stored locations can't be read"
+                ),
+                NSUnderlyingErrorKey: underlying
+            ]
+        )
+    }
+
     func saveFavoriteLocationData(data: Location) -> Result<Void, Error> {
-        var locations: [Location] = switch getFavoriteLocationsData() {
+        var locations: [Location]
+        switch getFavoriteLocationsData() {
         case let .success(existingLocations):
-            existingLocations
-        case .failure:
-            []
+            locations = existingLocations
+        case let .failure(error):
+            return .failure(error)
         }
 
         // Check if location already exists (by title and coordinates to avoid duplicates)
@@ -98,32 +109,27 @@ public final class UserDefaultsServices {
     // MARK: - Recent Location Data
 
     func getRecentLocations() -> Result<[Location], Error> {
+        // As with favorites: no stored value is an empty list, not a read failure.
         guard let savedLocationsData = userDefaults.data(forKey: recentLocationsKey) else {
-            let error = NSError(domain: "UserDefaults",
-                                code: 1001,
-                                userInfo: [NSLocalizedDescriptionKey: OTPLoc(
-                                    "error.saved_locations_unavailable",
-                                    comment: "Shown when stored locations can't be read"
-                                )])
-            return .failure(error)
+            return .success([])
         }
 
-        let decoder = JSONDecoder()
         do {
-            let decodedSavedLocations = try decoder.decode(Set<Location>.self, from: savedLocationsData)
+            let decodedSavedLocations = try JSONDecoder().decode(Set<Location>.self, from: savedLocationsData)
             let savedLocationsArray = decodedSavedLocations.sorted { $0.date > $1.date }
             return .success(savedLocationsArray)
         } catch {
-            return .failure(error)
+            return .failure(unreadableLocationsError(underlying: error))
         }
     }
 
     func saveRecentLocations(data: Location) -> Result<Void, Error> {
-        var locations: Set<Location> = switch getRecentLocations() {
+        var locations: Set<Location>
+        switch getRecentLocations() {
         case let .success(existingLocations):
-            Set(existingLocations)
-        case .failure:
-            []
+            locations = Set(existingLocations)
+        case let .failure(error):
+            return .failure(error)
         }
 
         // Replace any equal Location so the fresher `date` brings it back to the top.
@@ -141,11 +147,12 @@ public final class UserDefaultsServices {
 
     // MARK: - Update Recent Location Date
     func updateRecentLocations(_ data: Location) -> Result<Void, Error> {
-        var locations: Set<Location> = switch getRecentLocations() {
+        var locations: Set<Location>
+        switch getRecentLocations() {
         case let .success(existingLocations):
-            Set(existingLocations)
-        case .failure:
-            []
+            locations = Set(existingLocations)
+        case let .failure(error):
+            return .failure(error)
         }
 
         if var existingLocation = locations.first(where: { $0.id == data.id }) {

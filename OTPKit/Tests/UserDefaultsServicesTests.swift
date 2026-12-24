@@ -23,12 +23,16 @@ import ViewInspector
 @Suite("UserDefaultsServices Recent Locations Tests")
 struct UserDefaultsServicesTests {
 
-    private func makeIsolatedServices() -> (services: UserDefaultsServices, cleanup: () -> Void) {
+    private func makeIsolatedDefaults() -> (defaults: UserDefaults, cleanup: () -> Void) {
         let suiteName = "org.onebusaway.otpkit.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defaults.removePersistentDomain(forName: suiteName)
-        let services = UserDefaultsServices(userDefaults: defaults)
-        return (services, { defaults.removePersistentDomain(forName: suiteName) })
+        return (defaults, { defaults.removePersistentDomain(forName: suiteName) })
+    }
+
+    private func makeIsolatedServices() -> (services: UserDefaultsServices, cleanup: () -> Void) {
+        let (defaults, cleanup) = makeIsolatedDefaults()
+        return (UserDefaultsServices(userDefaults: defaults), cleanup)
     }
 
     private func makeLocation(title: String, subTitle: String, lat: Double, lon: Double, date: Date) -> Location {
@@ -171,5 +175,63 @@ struct UserDefaultsServicesTests {
 
         let updated = try services.getRecentLocations().get()
         #expect(updated.map(\.title) == ["Seattle Aquarium", "Space Needle"])
+    }
+
+    @Test("Missing stored lists read as empty instead of failing")
+    func missingListsReadAsEmpty() throws {
+        let (services, cleanup) = makeIsolatedServices()
+        defer { cleanup() }
+
+        #expect(try services.getRecentLocations().get().isEmpty)
+        #expect(try services.getFavoriteLocationsData().get().isEmpty)
+    }
+
+    @Test("saveRecentLocations leaves unreadable stored data untouched")
+    func saveRecentLocationsPreservesUnreadableData() {
+        assertWriteFailsAndPreserves(
+            key: "RecentLocations",
+            write: { services, location in services.saveRecentLocations(data: location) }
+        )
+    }
+
+    @Test("updateRecentLocations leaves unreadable stored data untouched")
+    func updateRecentLocationsPreservesUnreadableData() {
+        assertWriteFailsAndPreserves(
+            key: "RecentLocations",
+            write: { services, location in services.updateRecentLocations(location) }
+        )
+    }
+
+    @Test("saveFavoriteLocationData leaves unreadable stored data untouched")
+    func saveFavoriteLocationDataPreservesUnreadableData() {
+        assertWriteFailsAndPreserves(
+            key: "SavedLocations",
+            write: { services, location in services.saveFavoriteLocationData(data: location) }
+        )
+    }
+
+    private func assertWriteFailsAndPreserves(
+        key: String,
+        write: (UserDefaultsServices, Location) -> Result<Void, Error>
+    ) {
+        let (defaults, cleanup) = makeIsolatedDefaults()
+        defer { cleanup() }
+        let services = UserDefaultsServices(userDefaults: defaults)
+        let corruptData = Data("not valid json".utf8)
+        defaults.set(corruptData, forKey: key)
+
+        let location = makeLocation(
+            title: "Seattle Aquarium",
+            subTitle: "1483 Alaskan Way",
+            lat: 47.6077,
+            lon: -122.3430,
+            date: Date(timeIntervalSince1970: 1_000)
+        )
+        let result = write(services, location)
+
+        if case .success = result {
+            Issue.record("Expected writing over unreadable data to fail")
+        }
+        #expect(defaults.data(forKey: key) == corruptData)
     }
 }
