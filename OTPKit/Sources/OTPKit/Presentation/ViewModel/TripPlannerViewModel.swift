@@ -569,6 +569,21 @@ extension TripPlannerViewModel {
         mapCoordinator.setOrigin(currentLocation)
     }
 
+    /// Completes the auto-origin attempt after location permission becomes authorized.
+    /// The first lookup only asks for permission and returns nil, so the view calls
+    /// this when the authorization status changes. The started task is returned so
+    /// callers (and tests) can await it.
+    @discardableResult
+    func retryAutoOriginIfAuthorized(
+        previousStatus: CLAuthorizationStatus?,
+        status: CLAuthorizationStatus
+    ) -> Task<Void, Never>? {
+        guard previousStatus != nil,
+              status == .authorizedWhenInUse || status == .authorizedAlways,
+              selectedOrigin == nil else { return nil }
+        return Task { await setCurrentLocationAsOrigin() }
+    }
+
     /// Ends the trip the rider is taking. Posts `Notifications.tripEnded`, then resets
     /// the planner. A plain reset, such as closing the planner, does not post it.
     func endTrip() async {
