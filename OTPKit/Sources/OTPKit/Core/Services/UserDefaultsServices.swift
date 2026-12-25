@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import OSLog
 
 /// Manages data persistance
 /// Each CRUD features divided by `MARK` comment
@@ -21,44 +22,19 @@ public final class UserDefaultsServices {
 
     // MARK: - Saved Location Data
 
+    // Missing keys read as an empty list. Present values that are non-Data or fail to
+    // decode return an error on read so callers can surface it, while write paths back
+    // up the unreadable value once before recovering with an empty list.
     func getFavoriteLocationsData() -> Result<[Location], Error> {
-        // An absent key means there are no saved locations yet. Only a present but
-        // unreadable payload is an error; treating both alike would let a decode
-        // failure overwrite the stored data on the next write.
-        guard let savedLocationsData = userDefaults.data(forKey: savedLocationsKey) else {
-            return .success([])
-        }
-
-        do {
-            let decodedSavedLocations = try JSONDecoder().decode([Location].self, from: savedLocationsData)
-            return .success(decodedSavedLocations)
-        } catch {
-            return .failure(unreadableLocationsError(underlying: error))
-        }
-    }
-
-    private func unreadableLocationsError(underlying: Error) -> Error {
-        NSError(
-            domain: "UserDefaults",
-            code: 1001,
-            userInfo: [
-                NSLocalizedDescriptionKey: OTPLoc(
-                    "error.saved_locations_unavailable",
-                    comment: "Shown when stored locations can't be read"
-                ),
-                NSUnderlyingErrorKey: underlying
-            ]
-        )
+        decodeStoredCollection([Location].self, forKey: savedLocationsKey, emptyValue: [])
     }
 
     func saveFavoriteLocationData(data: Location) -> Result<Void, Error> {
-        var locations: [Location]
-        switch getFavoriteLocationsData() {
-        case let .success(existingLocations):
-            locations = existingLocations
-        case let .failure(error):
-            return .failure(error)
-        }
+        var locations = loadCollectionForWrite(
+            forKey: savedLocationsKey,
+            emptyValue: [],
+            read: getFavoriteLocationsData
+        )
 
         // Check if location already exists (by title and coordinates to avoid duplicates)
         let locationExists = locations.contains { existingLocation in
@@ -73,126 +49,74 @@ public final class UserDefaultsServices {
         }
 
         locations.append(data)
-
-        let encoder = JSONEncoder()
-        do {
-            let encoded = try encoder.encode(locations)
-            userDefaults.set(encoded, forKey: savedLocationsKey)
-            return .success(())
-        } catch {
-            return .failure(error)
-        }
+        return encodeAndSave(locations, forKey: savedLocationsKey)
     }
 
     func deleteFavoriteLocationData(with id: UUID) -> Result<Void, Error> {
-        var locations: [Location]
-
-        switch getFavoriteLocationsData() {
-        case let .success(existingLocations):
-            locations = existingLocations
-        case let .failure(error):
-            return .failure(error)
-        }
+        var locations = loadCollectionForWrite(
+            forKey: savedLocationsKey,
+            emptyValue: [],
+            read: getFavoriteLocationsData
+        )
 
         locations.removeAll { $0.id == id }
-
-        let encoder = JSONEncoder()
-        do {
-            let encoded = try encoder.encode(locations)
-            userDefaults.set(encoded, forKey: savedLocationsKey)
-            return .success(())
-        } catch {
-            return .failure(error)
-        }
+        return encodeAndSave(locations, forKey: savedLocationsKey)
     }
 
     // MARK: - Recent Location Data
 
     func getRecentLocations() -> Result<[Location], Error> {
-        // As with favorites: no stored value is an empty list, not a read failure.
-        guard let savedLocationsData = userDefaults.data(forKey: recentLocationsKey) else {
-            return .success([])
-        }
-
-        do {
-            let decodedSavedLocations = try JSONDecoder().decode(Set<Location>.self, from: savedLocationsData)
-            let savedLocationsArray = decodedSavedLocations.sorted { $0.date > $1.date }
-            return .success(savedLocationsArray)
-        } catch {
-            return .failure(unreadableLocationsError(underlying: error))
-        }
+        decodeStoredCollection(Set<Location>.self, forKey: recentLocationsKey, emptyValue: [])
+            .map { $0.sorted { $0.date > $1.date } }
     }
 
     func saveRecentLocations(data: Location) -> Result<Void, Error> {
-        var locations: Set<Location>
-        switch getRecentLocations() {
-        case let .success(existingLocations):
-            locations = Set(existingLocations)
-        case let .failure(error):
-            return .failure(error)
-        }
+        var locations = Set(
+            loadCollectionForWrite(
+                forKey: recentLocationsKey,
+                emptyValue: [],
+                read: getRecentLocations
+            )
+        )
 
         // Replace any equal Location so the fresher `date` brings it back to the top.
         locations.update(with: data)
-
-        let encoder = JSONEncoder()
-        do {
-            let encoded = try encoder.encode(locations)
-            userDefaults.set(encoded, forKey: recentLocationsKey)
-            return .success(())
-        } catch {
-            return .failure(error)
-        }
+        return encodeAndSave(locations, forKey: recentLocationsKey)
     }
 
     // MARK: - Update Recent Location Date
     func updateRecentLocations(_ data: Location) -> Result<Void, Error> {
-        var locations: Set<Location>
-        switch getRecentLocations() {
-        case let .success(existingLocations):
-            locations = Set(existingLocations)
-        case let .failure(error):
-            return .failure(error)
-        }
+        var locations = Set(
+            loadCollectionForWrite(
+                forKey: recentLocationsKey,
+                emptyValue: [],
+                read: getRecentLocations
+            )
+        )
 
         if var existingLocation = locations.first(where: { $0.id == data.id }) {
             existingLocation.date = Date()
             locations.update(with: existingLocation)
         }
 
-        let encoder = JSONEncoder()
-        do {
-            let encoded = try encoder.encode(locations)
-            userDefaults.set(encoded, forKey: recentLocationsKey)
-            return .success(())
-        } catch {
-            return .failure(error)
-        }
+        return encodeAndSave(locations, forKey: recentLocationsKey)
     }
 
     // MARK: - Delete Recent Location
     func deleteRecentLocation(with id: UUID) -> Result<Void, Error> {
-        var locations: Set<Location>
-
-        switch getRecentLocations() {
-        case let .success(existingLocations):
-            locations = Set(existingLocations)
-        case let .failure(error):
-            return .failure(error)
-        }
+        var locations = Set(
+            loadCollectionForWrite(
+                forKey: recentLocationsKey,
+                emptyValue: [],
+                read: getRecentLocations
+            )
+        )
 
         if let index = locations.firstIndex(where: { $0.id == id }) {
             locations.remove(at: index)
         }
 
-        let encoder = JSONEncoder()
-        do {
-            let encoded = try encoder.encode(locations)
-            userDefaults.set(encoded, forKey: recentLocationsKey)
-            return .success(())
-        } catch {
-            return .failure(error)
-        }
+        return encodeAndSave(locations, forKey: recentLocationsKey)
     }
 
     // MARK: - Trip Options Data
@@ -237,10 +161,99 @@ public final class UserDefaultsServices {
 
     func deleteAllObjects() {
         userDefaults.removeObject(forKey: savedLocationsKey)
+        userDefaults.removeObject(forKey: unreadableBackupKey(for: savedLocationsKey))
         userDefaults.removeObject(forKey: recentLocationsKey)
+        userDefaults.removeObject(forKey: unreadableBackupKey(for: recentLocationsKey))
         userDefaults.removeObject(forKey: wheelchairAccessibleKey)
         userDefaults.removeObject(forKey: maxWalkingDistanceKey)
         userDefaults.removeObject(forKey: routePreferenceKey)
+    }
+}
+
+private extension UserDefaultsServices {
+    func unreadableLocationsError(underlying: Error) -> Error {
+        NSError(
+            domain: "UserDefaults",
+            code: 1001,
+            userInfo: [
+                NSLocalizedDescriptionKey: OTPLoc(
+                    "error.saved_locations_unavailable",
+                    comment: "Shown when stored locations can't be read"
+                ),
+                NSUnderlyingErrorKey: underlying
+            ]
+        )
+    }
+
+    func decodeStoredCollection<T: Decodable>(
+        _ collectionType: T.Type,
+        forKey key: String,
+        emptyValue: T
+    ) -> Result<T, Error> {
+        guard let storedObject = userDefaults.object(forKey: key) else {
+            return .success(emptyValue)
+        }
+
+        guard let data = storedObject as? Data else {
+            let typeError = NSError(
+                domain: "UserDefaults",
+                code: 1002,
+                userInfo: [
+                    NSLocalizedDescriptionKey: "Expected Data for key '\(key)', found \(type(of: storedObject))"
+                ]
+            )
+            return .failure(unreadableLocationsError(underlying: typeError))
+        }
+
+        do {
+            return .success(try JSONDecoder().decode(collectionType, from: data))
+        } catch {
+            return .failure(unreadableLocationsError(underlying: error))
+        }
+    }
+
+    func unreadableBackupKey(for key: String) -> String {
+        "\(key).unreadable"
+    }
+
+    func loadCollectionForWrite<T>(
+        forKey key: String,
+        emptyValue: T,
+        read: () -> Result<T, Error>
+    ) -> T {
+        switch read() {
+        case let .success(existing):
+            return existing
+        case let .failure(error):
+            let backupKey = unreadableBackupKey(for: key)
+            let wroteBackup: Bool
+            if userDefaults.object(forKey: backupKey) == nil,
+               let unreadableValue = userDefaults.object(forKey: key) {
+                userDefaults.set(unreadableValue, forKey: backupKey)
+                wroteBackup = true
+            } else {
+                wroteBackup = false
+            }
+
+            let underlying = ((error as NSError).userInfo[NSUnderlyingErrorKey] as? Error) ?? error
+            let detail = String(describing: underlying)
+            if wroteBackup {
+                Logger.main.error("Failed to read stored locations for '\(key)'; backed up unreadable data: \(detail)")
+            } else {
+                Logger.main.error("Failed to read stored locations for '\(key)'; keeping existing backup: \(detail)")
+            }
+            return emptyValue
+        }
+    }
+
+    func encodeAndSave<T: Encodable>(_ value: T, forKey key: String) -> Result<Void, Error> {
+        do {
+            let encoded = try JSONEncoder().encode(value)
+            userDefaults.set(encoded, forKey: key)
+            return .success(())
+        } catch {
+            return .failure(error)
+        }
     }
 }
 

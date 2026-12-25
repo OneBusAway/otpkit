@@ -20,6 +20,7 @@ struct RecentsSectionView: View {
     @Environment(\.otpTheme) private var theme
     @State private var recentLocations: [Location] = []
     @State private var isLoading = true
+    @State private var errorMessage: String?
 
     private let maxDisplayCount = 6
 
@@ -76,6 +77,8 @@ struct RecentsSectionView: View {
         Group {
             if isLoading {
                 loadingView
+            } else if let errorMessage {
+                errorStateView(message: errorMessage)
             } else if recentLocations.isEmpty {
                 emptyStateView
             } else {
@@ -113,11 +116,20 @@ struct RecentsSectionView: View {
     }
 
     private var emptyStateView: some View {
+        centeredMessageView(OTPLoc("recents.empty_title", comment: "Shown when the recents section is empty"))
+    }
+
+    private func errorStateView(message: String) -> some View {
+        centeredMessageView(message)
+    }
+
+    private func centeredMessageView(_ message: String) -> some View {
         HStack {
             Spacer()
-            Text(OTPLoc("recents.empty_title", comment: "Shown when the recents section is empty"))
+            Text(message)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
             Spacer()
         }
         .padding(.horizontal, 16)
@@ -128,7 +140,9 @@ struct RecentsSectionView: View {
         List {
             ForEach(Array(recentLocations.prefix(maxDisplayCount)), id: \.id) { location in
                 Button(action: {
-                    _ = userDefaultsServices.updateRecentLocations(location)
+                    if case let .failure(error) = userDefaultsServices.updateRecentLocations(location) {
+                        Logger.main.error("Failed to update recent location: \(error.localizedDescription)")
+                    }
                     onLocationSelected(location)
                 }) {
                     HStack(spacing: 12) {
@@ -180,8 +194,11 @@ struct RecentsSectionView: View {
         switch userDefaultsServices.getRecentLocations() {
         case .success(let locations):
             recentLocations = locations
-        case .failure:
+            errorMessage = nil
+        case .failure(let error):
             recentLocations = []
+            errorMessage = error.localizedDescription
+            Logger.main.error("Failed to load recent locations: \(error.localizedDescription)")
         }
 
         isLoading = false

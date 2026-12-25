@@ -4,6 +4,7 @@
 //
 //  Created by Manu on 2025-07-08.
 //
+import OSLog
 import SwiftUI
 
 /// A sheet that displays a list of user's favourite transit locations.
@@ -23,6 +24,8 @@ struct FavouriteLocationsSheet: View {
                 if isLoading {
                     ProgressView(OTPLoc("favorites.loading", comment: "Shown while favorite locations load"))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if let errorMessage {
+                    LocationsLoadErrorView(message: errorMessage)
                 } else if favouriteLocations.isEmpty {
                     emptyStateView()
                 } else {
@@ -85,6 +88,7 @@ struct FavouriteLocationsSheet: View {
         case .failure(let error):
             favouriteLocations = []
             errorMessage = error.localizedDescription
+            Logger.main.error("Failed to load favorite locations: \(error.localizedDescription)")
         }
 
         isLoading = false

@@ -5,6 +5,7 @@
 //  Created by Manu on 2025-07-08.
 //
 
+import OSLog
 import SwiftUI
 
 /// A sheet that displays the user's recently selected locations.
@@ -23,6 +24,8 @@ struct RecentLocationsSheet: View {
                 if isLoading {
                     ProgressView(OTPLoc("recents.loading", comment: "Shown while recent locations load"))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if let errorMessage {
+                    LocationsLoadErrorView(message: errorMessage)
                 } else if recentLocations.isEmpty {
                     emptyStateView()
                 } else {
@@ -49,7 +52,9 @@ struct RecentLocationsSheet: View {
             Button(action: {
                 onLocationSelected(location, selectedMode)
                 // Update the recent location date when selected
-                _ = UserDefaultsServices.shared.updateRecentLocations(location)
+                if case let .failure(error) = UserDefaultsServices.shared.updateRecentLocations(location) {
+                    Logger.main.error("Failed to update recent location: \(error.localizedDescription)")
+                }
                 dismiss()
             }, label: {
                 LocationRowView(location: location, showClock: true)
@@ -87,6 +92,7 @@ struct RecentLocationsSheet: View {
         case .failure(let error):
             recentLocations = []
             errorMessage = error.localizedDescription
+            Logger.main.error("Failed to load recent locations: \(error.localizedDescription)")
         }
 
         isLoading = false

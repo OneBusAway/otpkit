@@ -186,34 +186,137 @@ struct UserDefaultsServicesTests {
         #expect(try services.getFavoriteLocationsData().get().isEmpty)
     }
 
-    @Test("saveRecentLocations leaves unreadable stored data untouched")
-    func saveRecentLocationsPreservesUnreadableData() {
-        assertWriteFailsAndPreserves(
+    @Test("Present non-Data values fail on read instead of reading as empty")
+    func nonDataStoredValuesFailOnRead() {
+        let (defaults, cleanup) = makeIsolatedDefaults()
+        defer { cleanup() }
+        let services = UserDefaultsServices(userDefaults: defaults)
+
+        defaults.set("not-data", forKey: "RecentLocations")
+        defaults.set(["invalid": 1], forKey: "SavedLocations")
+
+        if case let .success(locations) = services.getRecentLocations() {
+            Issue.record("Expected non-Data recents to fail, got \(locations.count) locations")
+        }
+        #expect(defaults.string(forKey: "RecentLocations") == "not-data")
+
+        if case let .success(locations) = services.getFavoriteLocationsData() {
+            Issue.record("Expected non-Data favorites to fail, got \(locations.count) locations")
+        }
+        #expect((defaults.dictionary(forKey: "SavedLocations") as? [String: Int])?["invalid"] == 1)
+    }
+
+    @Test("saveRecentLocations backs up unreadable data and writes the new location")
+    func saveRecentLocationsBacksUpUnreadableData() throws {
+        try assertWriteBacksUpCorruptDataAndRecovers(
             key: "RecentLocations",
-            write: { services, location in services.saveRecentLocations(data: location) }
+            write: { services, location in services.saveRecentLocations(data: location) },
+            read: { services in services.getRecentLocations() },
+            expectedRecoveredTitles: ["Seattle Aquarium"]
         )
     }
 
-    @Test("updateRecentLocations leaves unreadable stored data untouched")
-    func updateRecentLocationsPreservesUnreadableData() {
-        assertWriteFailsAndPreserves(
+    @Test("Write paths back up non-Data values and recover")
+    func nonDataValuesBackUpAndRecoverOnWrite() throws {
+        let (defaults, cleanup) = makeIsolatedDefaults()
+        defer { cleanup() }
+        let services = UserDefaultsServices(userDefaults: defaults)
+        defaults.set("not-data", forKey: "RecentLocations")
+        defaults.set(["invalid": 1], forKey: "SavedLocations")
+
+        let location = makeLocation(
+            title: "Seattle Aquarium",
+            subTitle: "1483 Alaskan Way",
+            lat: 47.6077,
+            lon: -122.3430,
+            date: Date(timeIntervalSince1970: 1_000)
+        )
+        _ = try services.saveRecentLocations(data: location).get()
+        _ = try services.saveFavoriteLocationData(data: location).get()
+
+        #expect(defaults.string(forKey: "RecentLocations.unreadable") == "not-data")
+        #expect((defaults.dictionary(forKey: "SavedLocations.unreadable") as? [String: Int])?["invalid"] == 1)
+        #expect(try services.getRecentLocations().get().map(\.title) == ["Seattle Aquarium"])
+        #expect(try services.getFavoriteLocationsData().get().map(\.title) == ["Seattle Aquarium"])
+    }
+
+    @Test("updateRecentLocations backs up unreadable data and resets to a valid empty list")
+    func updateRecentLocationsBacksUpUnreadableData() throws {
+        try assertWriteBacksUpCorruptDataAndRecovers(
             key: "RecentLocations",
-            write: { services, location in services.updateRecentLocations(location) }
+            write: { services, location in services.updateRecentLocations(location) },
+            read: { services in services.getRecentLocations() },
+            expectedRecoveredTitles: []
         )
     }
 
-    @Test("saveFavoriteLocationData leaves unreadable stored data untouched")
-    func saveFavoriteLocationDataPreservesUnreadableData() {
-        assertWriteFailsAndPreserves(
+    @Test("deleteRecentLocation backs up unreadable data and resets to a valid empty list")
+    func deleteRecentLocationBacksUpUnreadableData() throws {
+        try assertWriteBacksUpCorruptDataAndRecovers(
+            key: "RecentLocations",
+            write: { services, location in services.deleteRecentLocation(with: location.id) },
+            read: { services in services.getRecentLocations() },
+            expectedRecoveredTitles: []
+        )
+    }
+
+    @Test("saveFavoriteLocationData backs up unreadable data and writes the new location")
+    func saveFavoriteLocationDataBacksUpUnreadableData() throws {
+        try assertWriteBacksUpCorruptDataAndRecovers(
             key: "SavedLocations",
-            write: { services, location in services.saveFavoriteLocationData(data: location) }
+            write: { services, location in services.saveFavoriteLocationData(data: location) },
+            read: { services in services.getFavoriteLocationsData() },
+            expectedRecoveredTitles: ["Seattle Aquarium"]
         )
     }
 
-    private func assertWriteFailsAndPreserves(
+    @Test("deleteFavoriteLocationData backs up unreadable data and resets to a valid empty list")
+    func deleteFavoriteLocationDataBacksUpUnreadableData() throws {
+        try assertWriteBacksUpCorruptDataAndRecovers(
+            key: "SavedLocations",
+            write: { services, location in services.deleteFavoriteLocationData(with: location.id) },
+            read: { services in services.getFavoriteLocationsData() },
+            expectedRecoveredTitles: []
+        )
+    }
+
+    @Test("Write recovery does not overwrite an existing unreadable backup")
+    func writeRecoveryPreservesExistingBackup() throws {
+        let (defaults, cleanup) = makeIsolatedDefaults()
+        defer { cleanup() }
+        let services = UserDefaultsServices(userDefaults: defaults)
+
+        let existingBackup = Data("earlier unreadable payload".utf8)
+        let newerCorrupt = Data("newer unreadable payload".utf8)
+
+        for key in ["RecentLocations", "SavedLocations"] {
+            defaults.set(existingBackup, forKey: "\(key).unreadable")
+            defaults.set(newerCorrupt, forKey: key)
+        }
+
+        let location = makeLocation(
+            title: "Seattle Aquarium",
+            subTitle: "1483 Alaskan Way",
+            lat: 47.6077,
+            lon: -122.3430,
+            date: Date(timeIntervalSince1970: 1_000)
+        )
+
+        _ = try services.saveRecentLocations(data: location).get()
+        _ = try services.saveFavoriteLocationData(data: location).get()
+
+        #expect(defaults.data(forKey: "RecentLocations.unreadable") == existingBackup)
+        #expect(defaults.data(forKey: "SavedLocations.unreadable") == existingBackup)
+        #expect(try services.getRecentLocations().get().map(\.title) == ["Seattle Aquarium"])
+        #expect(try services.getFavoriteLocationsData().get().map(\.title) == ["Seattle Aquarium"])
+    }
+
+    private func assertWriteBacksUpCorruptDataAndRecovers(
         key: String,
-        write: (UserDefaultsServices, Location) -> Result<Void, Error>
-    ) {
+        write: (UserDefaultsServices, Location) -> Result<Void, Error>,
+        read: (UserDefaultsServices) -> Result<[Location], Error>,
+        expectedRecoveredTitles: [String]
+    ) throws {
         let (defaults, cleanup) = makeIsolatedDefaults()
         defer { cleanup() }
         let services = UserDefaultsServices(userDefaults: defaults)
@@ -227,11 +330,10 @@ struct UserDefaultsServicesTests {
             lon: -122.3430,
             date: Date(timeIntervalSince1970: 1_000)
         )
-        let result = write(services, location)
+        _ = try write(services, location).get()
 
-        if case .success = result {
-            Issue.record("Expected writing over unreadable data to fail")
-        }
-        #expect(defaults.data(forKey: key) == corruptData)
+        #expect(defaults.data(forKey: "\(key).unreadable") == corruptData)
+        let recovered = try read(services).get()
+        #expect(recovered.map(\.title) == expectedRecoveredTitles)
     }
 }
