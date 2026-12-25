@@ -79,7 +79,9 @@ class SearchManager: NSObject, MKLocalSearchCompleterDelegate {
                 )
 
                 // Add to recent locations
-                _ = UserDefaultsServices.shared.saveRecentLocations(data: location)
+                if case let .failure(error) = UserDefaultsServices.shared.saveRecentLocations(data: location) {
+                    Logger.main.error("Failed to save recent location: \(error.localizedDescription)")
+                }
 
                 onLocationSelected(location)
             }

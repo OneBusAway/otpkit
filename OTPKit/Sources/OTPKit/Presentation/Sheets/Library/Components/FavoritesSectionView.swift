@@ -5,6 +5,7 @@
 //  Created by Manu on 2025-08-28.
 //
 
+import OSLog
 import SwiftUI
 
 /// A horizontal scrolling section that displays user's favorite locations with circular icons
@@ -17,6 +18,7 @@ struct FavoritesSectionView: View {
     @Environment(\.otpTheme) private var theme
     @State private var favoriteLocations: [Location] = []
     @State private var isLoading = true
+    @State private var errorMessage: String?
 
     private let maxDisplayCount = 4
 
@@ -52,6 +54,8 @@ struct FavoritesSectionView: View {
         Group {
             if isLoading {
                 loadingView
+            } else if let errorMessage {
+                errorStateView(message: errorMessage)
             } else if favoriteLocations.isEmpty {
                 emptyStateView
             } else {
@@ -79,12 +83,21 @@ struct FavoritesSectionView: View {
     }
 
     private var emptyStateView: some View {
+        centeredMessageView(OTPLoc("favorites.empty", comment: "Shown when the favorites section is empty"))
+    }
+
+    private func errorStateView(message: String) -> some View {
+        centeredMessageView(message)
+    }
+
+    private func centeredMessageView(_ message: String) -> some View {
         HStack {
             Spacer()
-            Text(OTPLoc("favorites.empty", comment: "Shown when the favorites section is empty"))
+            Text(message)
                 .font(.caption)
                 .fontWeight(.medium)
                 .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
             Spacer()
         }
         .padding(.horizontal, 16)
@@ -139,8 +152,11 @@ struct FavoritesSectionView: View {
         switch UserDefaultsServices.shared.getFavoriteLocationsData() {
         case .success(let locations):
             favoriteLocations = locations
-        case .failure:
+            errorMessage = nil
+        case .failure(let error):
             favoriteLocations = []
+            errorMessage = error.localizedDescription
+            Logger.main.error("Failed to load favorite locations: \(error.localizedDescription)")
         }
 
         isLoading = false
