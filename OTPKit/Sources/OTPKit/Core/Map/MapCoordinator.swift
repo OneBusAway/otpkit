@@ -214,7 +214,9 @@ public class MapCoordinator: ObservableObject { // swiftlint:disable:this type_b
     public func focusOnLeg(_ leg: Leg, bottomPadding: CGFloat = 0, animated: Bool = true) {
         let mapRect = leg.polylineMapRect
 
-        guard !mapRect.isNull, !mapRect.isEmpty else {
+        // Only reject null rects (empty/invalid polyline). Straight N-S or E-W legs
+        // have zero width or height (so `isEmpty` is true) yet still have a valid span.
+        guard !mapRect.isNull else {
             Logger.main.warning("focusOnLeg: No coordinates available for leg")
             return
         }
