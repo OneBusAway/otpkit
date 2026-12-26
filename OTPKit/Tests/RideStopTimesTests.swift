@@ -78,19 +78,20 @@ struct RideStopTimesTests {
                 {"name": "C", "lon": -117.14, "lat": 32.73, "vertexType": "TRANSIT", "stopId": "MTS:3"}
             ],
             "legGeometry": {"points": "AA@@", "length": 4},
-            "distance": 3000, "transitLeg": true, "duration": 900
+            "distance": 3000, "transitLeg": true, "interlineWithPreviousLeg": false, "duration": 900
         }
         """
         return try JSONDecoder.otpDecoder().decode(Leg.self, from: Data(json.utf8))
     }
 
-    private func busLeg(route: String, from: Place, to: Place, start: Date, stops: [Place]?) -> Leg {
+    private func busLeg(route: String, from: Place, to: Place, start: Date, stops: [Place]?, sameVehicle: Bool? = nil) -> Leg {
         Leg(
             startTime: start, endTime: start.addingTimeInterval(300), mode: "BUS",
             routeType: .bus, routeColor: nil, routeTextColor: nil, route: route, agencyName: "Metro Transit",
             from: from, to: to, legGeometry: LegGeometry(points: "AA@@", length: 4),
             distance: 1000, transitLeg: true, duration: 300, realTime: false,
-            streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: stops
+            streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: stops,
+            interlineWithPreviousLeg: sameVehicle
         )
     }
 
@@ -183,6 +184,54 @@ struct RideStopTimesTests {
         let continuing = busLeg(route: "10", from: stop("Pine St & 9th Ave", id: "kcm:1085"),
                                 to: stop("B", id: "kcm:2"), start: start.addingTimeInterval(300), stops: nil)
         #expect(Leg.shouldMergeLegs(leg1: first, leg2: continuing))
+    }
+
+    /// Two trips of the 7 at Rainier Beach: the first ends there, and the rider waits for the next.
+    private func sameRouteRides(sameVehicle: Bool?) -> [Leg] {
+        let henderson = stop("Rainier Ave S & S Henderson St", id: "kcm:3")
+        let start = Date(timeIntervalSince1970: 1_753_000_000)
+        return [
+            busLeg(route: "7", from: stop("A", id: "kcm:1"), to: henderson, start: start, stops: nil),
+            busLeg(route: "7", from: henderson, to: stop("B", id: "kcm:2"), start: start.addingTimeInterval(900),
+                   stops: nil, sameVehicle: sameVehicle)
+        ]
+    }
+
+    private func itinerary(of legs: [Leg]) -> Itinerary {
+        Itinerary(
+            duration: 1200, startTime: legs[0].startTime, endTime: legs[1].endTime, walkTime: 0, transitTime: 600,
+            waitingTime: 600, walkDistance: 0, walkLimitExceeded: false, elevationLost: 0, elevationGained: 0,
+            transfers: 1, legs: legs
+        )
+    }
+
+    @Test("Changing to another vehicle of the same route at the same stop stays two rides")
+    func sameRouteOnAnotherVehicleIsNotMerged() {
+        let transfer = itinerary(of: sameRouteRides(sameVehicle: false))
+        #expect(transfer.relevantLegs.map(\.to.name) == ["Rainier Ave S & S Henderson St", "B"])
+
+        #expect(itinerary(of: sameRouteRides(sameVehicle: true)).relevantLegs.count == 1)
+        // A server that doesn't say merges, as before.
+        #expect(itinerary(of: sameRouteRides(sameVehicle: nil)).relevantLegs.count == 1)
+    }
+
+    @Test("New live times don't turn a change of vehicle into one ride")
+    func liveTimesKeepVehicleChange() {
+        let rides = sameRouteRides(sameVehicle: false)
+        let updated = rides[1].with(LegTimes(
+            startTime: rides[1].startTime.addingTimeInterval(120), endTime: rides[1].endTime.addingTimeInterval(120),
+            realTime: true, departureDelay: 120, arrivalDelay: 120, intermediateStops: nil
+        ))
+        #expect(!Leg.shouldMergeLegs(leg1: rides[0], leg2: updated))
+    }
+
+    @Test("REST and GraphQL legs decode whether the rider stays aboard")
+    func decodesInterlining() throws {
+        let legs = try itinerary().legs
+        #expect(legs[1].interlineWithPreviousLeg == false)
+        #expect(legs[2].interlineWithPreviousLeg == true)
+        #expect(try restLeg(withTimes: true).interlineWithPreviousLeg == false)
+        #expect(GraphQLAPIService.planQuery(includingVia: false).contains("interlineWithPreviousLeg"))
     }
 
     // MARK: - Counting down
