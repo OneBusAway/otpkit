@@ -35,6 +35,7 @@ struct SearchSheetView: View {
                             .frame(maxWidth: .infinity)
 
                         Button(OTPLoc("common.cancel", comment: "Cancel button")) {
+                            searchManager?.cancel()
                             dismiss()
                         }
                     }
@@ -79,6 +80,9 @@ struct SearchSheetView: View {
             if searchManager == nil {
                 searchManager = SearchManager(region: searchRegion)
             }
+        }
+        .onDisappear {
+            searchManager?.cancel()
         }
     }
 
