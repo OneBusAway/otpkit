@@ -372,6 +372,7 @@ public actor GraphQLAPIService: APIService, VehicleRentalService { // swiftlint:
             distance
             transitLeg
             rentedBike
+            interlineWithPreviousLeg
             duration
             realTime
             departureDelay

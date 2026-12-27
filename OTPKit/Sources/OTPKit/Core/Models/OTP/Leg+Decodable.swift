@@ -35,6 +35,7 @@ extension Leg: Decodable {
         case transitLeg
         case tripWheelchairAccessible
         case rentedBike
+        case interlineWithPreviousLeg
         case duration
         case realTime
         case departureDelay
@@ -74,6 +75,7 @@ extension Leg: Decodable {
         // encoded leg reads back the same.
         tripWheelchairAccessible = try container.decodeIfPresent(WheelchairAccess.self, forKey: .tripWheelchairAccessible)
         rentedBike = try container.decodeIfPresent(Bool.self, forKey: .rentedBike)
+        interlineWithPreviousLeg = try container.decodeIfPresent(Bool.self, forKey: .interlineWithPreviousLeg)
         duration = try container.decode(Int.self, forKey: .duration)
         realTime = try container.decodeIfPresent(Bool.self, forKey: .realTime)
         departureDelay = try container.decodeIfPresent(Int.self, forKey: .departureDelay)

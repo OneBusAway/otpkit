@@ -129,6 +129,7 @@ struct GraphQLLeg: Decodable {
     let distance: Double
     let transitLeg: Bool?
     let rentedBike: Bool?
+    let interlineWithPreviousLeg: Bool?
     let duration: Double
     let realTime: Bool?
     let departureDelay: Int?
@@ -325,6 +326,7 @@ extension GraphQLLeg {
             departureDelay: departureDelay,
             arrivalDelay: arrivalDelay,
             rentedBike: rentedBike,
+            interlineWithPreviousLeg: interlineWithPreviousLeg,
             routeLongName: route?.longName,
             alerts: ServiceAlert.cleaned((alerts?.elements ?? []).map { $0.toServiceAlert() }),
             id: id

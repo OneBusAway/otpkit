@@ -113,6 +113,7 @@ extension Leg {
             departureDelay: departureDelay,
             arrivalDelay: arrivalDelay,
             rentedBike: rentedBike,
+            interlineWithPreviousLeg: interlineWithPreviousLeg,
             routeLongName: routeLongName,
             alerts: alerts,
             id: id

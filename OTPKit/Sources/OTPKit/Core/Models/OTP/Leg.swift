@@ -98,6 +98,10 @@ public struct Leg: Encodable, Hashable {
     /// is plain "BICYCLE", so this flag is the only reliable rental discriminator.
     public let rentedBike: Bool?
 
+    /// True when the rider stays on the previous leg's vehicle for this ride, false when
+    /// they board another one. Nil when the server doesn't say.
+    public let interlineWithPreviousLeg: Bool?
+
     /// Duration of the leg in seconds.
     public let duration: Int
 
@@ -169,6 +173,7 @@ public struct Leg: Encodable, Hashable {
         departureDelay: Int? = nil,
         arrivalDelay: Int? = nil,
         rentedBike: Bool? = nil,
+        interlineWithPreviousLeg: Bool? = nil,
         routeLongName: String? = nil,
         alerts: [ServiceAlert] = [],
         id: String? = nil
@@ -198,6 +203,7 @@ public struct Leg: Encodable, Hashable {
         self.departureDelay = departureDelay
         self.arrivalDelay = arrivalDelay
         self.rentedBike = rentedBike
+        self.interlineWithPreviousLeg = interlineWithPreviousLeg
         self.routeLongName = routeLongName
         self.alerts = alerts
     }
@@ -235,6 +241,7 @@ public struct Leg: Encodable, Hashable {
             departureDelay: leg1.departureDelay,
             arrivalDelay: leg2.arrivalDelay,
             rentedBike: leg1.rentedBike,
+            interlineWithPreviousLeg: leg1.interlineWithPreviousLeg,
             routeLongName: leg1.routeLongName,
             alerts: ServiceAlert.deduplicated(leg1.alerts + leg2.alerts)
         )
@@ -250,7 +257,8 @@ public struct Leg: Encodable, Hashable {
     }
 
     /// Returns true if the two legs should be merged (with mergeLegs) and false otherwise:
-    /// the same route, continuing from the stop where the first leg ends.
+    /// the same route, continuing from the stop where the first leg ends, unless the server
+    /// says the rider changes vehicles there.
     /// - Parameters:
     ///   - leg1: The earlier leg
     ///   - leg2: The later leg
@@ -261,6 +269,10 @@ public struct Leg: Encodable, Hashable {
         // practice rental legs are non-transit and can't match the conditions
         // below anyway — this guard keeps that invariant explicit.
         guard leg1.isRentalRide == leg2.isRentalRide else { return false }
+
+        // The same route from the same stop can still be another vehicle: a merge would
+        // hide the transfer and its wait, and keep the rider aboard past their stop.
+        guard leg2.interlineWithPreviousLeg != false else { return false }
 
         return leg1.route != nil &&
         leg2.route != nil &&
