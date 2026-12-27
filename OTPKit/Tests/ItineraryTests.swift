@@ -621,7 +621,143 @@ struct ItineraryTests {
         #expect(relevant.count == 2, "Should not merge legs with nil routes")
     }
 
+    @Test("mergeLegs combines polylines and deduplicates a shared junction coordinate")
+    func testMergeLegsCombinesPolylinesAndDeduplicatesJunction() throws {
+        let stopA = CLLocationCoordinate2D(latitude: 47.62289, longitude: -122.31274)
+        let stopB = CLLocationCoordinate2D(latitude: 47.61338, longitude: -122.33260)
+        let stopMid = CLLocationCoordinate2D(latitude: 47.61177, longitude: -122.33646)
+        let stopC = CLLocationCoordinate2D(latitude: 47.61110, longitude: -122.33803)
+
+        let leg1 = makeTransitLeg(
+            route: "10", fromStopId: "1", toStopId: "2",
+            geometry: LegGeometry(points: encodeCoordinates([stopA, stopB]), length: 2)
+        )
+        let leg2 = makeTransitLeg(
+            route: "10", fromStopId: "2", toStopId: "3",
+            geometry: LegGeometry(points: encodeCoordinates([stopB, stopMid, stopC]), length: 3)
+        )
+
+        let merged = Leg.mergeLegs(leg1: leg1, leg2: leg2)
+        let coords = try #require(merged.decodePolyline())
+
+        #expect(coords.count == 4)
+        #expect(merged.legGeometry.length == 4)
+        #expect(merged.polylineMapRect.insetBy(dx: -1, dy: -1).contains(MKMapPoint(stopC)))
+        guard coords.count == 4 else { return }
+        #expect(abs(coords[0].latitude - stopA.latitude) < 1e-5)
+        #expect(abs(coords[1].latitude - stopB.latitude) < 1e-5)
+        #expect(abs(coords[2].latitude - stopMid.latitude) < 1e-5)
+        #expect(abs(coords[3].latitude - stopC.latitude) < 1e-5)
+        #expect(abs(coords[3].longitude - stopC.longitude) < 1e-5)
+    }
+
+    @Test("mergeLegs keeps both polylines when junction coordinates differ")
+    func testMergeLegsPreservesBothPolylinesWhenJunctionDiffers() throws {
+        let coords1 = [
+            CLLocationCoordinate2D(latitude: 47.62289, longitude: -122.31274),
+            CLLocationCoordinate2D(latitude: 47.61340, longitude: -122.33255)
+        ]
+        let coords2 = [
+            CLLocationCoordinate2D(latitude: 47.61335, longitude: -122.33265),
+            CLLocationCoordinate2D(latitude: 47.61110, longitude: -122.33803)
+        ]
+
+        let leg1 = makeTransitLeg(
+            route: "10", fromStopId: "1", toStopId: "2",
+            geometry: LegGeometry(points: encodeCoordinates(coords1), length: 2)
+        )
+        let leg2 = makeTransitLeg(
+            route: "10", fromStopId: "2", toStopId: "3",
+            geometry: LegGeometry(points: encodeCoordinates(coords2), length: 2)
+        )
+
+        let merged = Leg.mergeLegs(leg1: leg1, leg2: leg2)
+        let decoded = try #require(merged.decodePolyline())
+
+        #expect(decoded.count == 4)
+        #expect(merged.legGeometry.length == 4)
+        guard decoded.count == 4 else { return }
+        #expect(abs(decoded[3].latitude - coords2[1].latitude) < 1e-5)
+    }
+
+    @Test("mergeLegs preserves the non-empty geometry when one leg has empty geometry")
+    func testMergeLegsFallsBackWhenOneLegGeometryIsEmpty() {
+        let validGeometry = LegGeometry(
+            points: encodeCoordinates([
+                CLLocationCoordinate2D(latitude: 47.61338, longitude: -122.33260),
+                CLLocationCoordinate2D(latitude: 47.61110, longitude: -122.33803)
+            ]),
+            length: 2
+        )
+        let emptyGeometry = LegGeometry(points: "", length: 0)
+
+        let mergedFirstEmpty = Leg.mergeLegs(
+            leg1: makeTransitLeg(route: "10", fromStopId: "1", toStopId: "2", geometry: emptyGeometry),
+            leg2: makeTransitLeg(route: "10", fromStopId: "2", toStopId: "3", geometry: validGeometry)
+        )
+        #expect(mergedFirstEmpty.legGeometry == validGeometry)
+
+        let mergedSecondEmpty = Leg.mergeLegs(
+            leg1: makeTransitLeg(route: "10", fromStopId: "1", toStopId: "2", geometry: validGeometry),
+            leg2: makeTransitLeg(route: "10", fromStopId: "2", toStopId: "3", geometry: emptyGeometry)
+        )
+        #expect(mergedSecondEmpty.legGeometry == validGeometry)
+    }
+
+    @Test("relevantLegs keeps the second half's geometry on a real interlined ride")
+    func testRelevantLegsPreservesSecondLegGeometryOnInterlinedFixture() throws {
+        let data = Fixtures.loadData(file: "graphql_plan_stop_times.json")
+        let envelope = try JSONDecoder.otpDecoder().decode(GraphQLEnvelope<GraphQLPlanData>.self, from: data)
+        let itinerary = try #require(envelope.data?.plan?.toPlan().itineraries.first)
+
+        let firstHalf = itinerary.legs[1]
+        let secondHalf = itinerary.legs[2]
+        let firstCoords = try #require(firstHalf.decodePolyline())
+        let secondCoords = try #require(secondHalf.decodePolyline())
+        let secondEnd = try #require(secondCoords.last)
+
+        let merged = itinerary.relevantLegs[1]
+        let mergedCoords = try #require(merged.decodePolyline())
+        let mergedEnd = try #require(mergedCoords.last)
+
+        #expect(mergedCoords.count >= firstCoords.count + secondCoords.count - 1)
+        #expect(merged.legGeometry.length == mergedCoords.count)
+        #expect(abs(mergedEnd.latitude - secondEnd.latitude) < 1e-5)
+        #expect(abs(mergedEnd.longitude - secondEnd.longitude) < 1e-5)
+        #expect(merged.polylineMapRect.insetBy(dx: -1, dy: -1).contains(MKMapPoint(secondEnd)))
+    }
+
     // MARK: - Helper Methods
+
+    private func makeTransitLeg(
+        route: String,
+        fromStopId: String,
+        toStopId: String,
+        geometry: LegGeometry
+    ) -> Leg {
+        Leg(
+            startTime: Date(),
+            endTime: Date().addingTimeInterval(300),
+            mode: "BUS",
+            routeType: .bus,
+            routeColor: "FDB71A",
+            routeTextColor: "000000",
+            route: route,
+            agencyName: "Metro Transit",
+            from: Place(name: "Stop \(fromStopId)", lon: -122.31, lat: 47.62, vertexType: "STOP", stopId: fromStopId),
+            to: Place(name: "Stop \(toStopId)", lon: -122.33, lat: 47.61, vertexType: "STOP", stopId: toStopId),
+            legGeometry: geometry,
+            distance: 1000,
+            transitLeg: true,
+            duration: 300,
+            realTime: false,
+            streetNames: nil,
+            pathway: false,
+            steps: nil,
+            headsign: nil,
+            intermediateStops: nil
+        )
+    }
 
     /// Simple polyline encoder for test purposes
     private func encodeCoordinates(_ coordinates: [CLLocationCoordinate2D]) -> String {
