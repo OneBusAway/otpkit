@@ -300,7 +300,11 @@ private func decodeSingleCoordinate(byteArray: UnsafeRawBufferPointer, length: I
     var component: Int32 = 0
 
     repeat {
-        currentChar = Int8(byteArray[position]) - 63
+        let byte = byteArray[position]
+        guard byte >= 63, byte <= 126 else {
+            throw PolylineError.singleCoordinateDecodingError
+        }
+        currentChar = Int8(byte) - 63
         component = Int32(currentChar & bitMask)
         coordinate |= (component << (5 * componentCounter))
         position += 1

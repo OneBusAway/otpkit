@@ -704,6 +704,32 @@ struct ItineraryTests {
         #expect(mergedSecondEmpty.legGeometry == validGeometry)
     }
 
+    @Test("mergeLegs preserves valid geometry when the other leg has malformed or non-ASCII bytes")
+    func testMergeLegsFallsBackWhenOneLegGeometryHasMalformedBytes() {
+        let validGeometry = LegGeometry(points: "??", length: 1)
+        let nonASCIIGeometry = LegGeometry(points: "é", length: 1)
+        let belowRangeGeometry = LegGeometry(points: "12", length: 1)
+
+        let decodedNonASCII: [CLLocationCoordinate2D]? = OTPKit.decodePolyline("é")
+        let decodedBelowRange: [CLLocationCoordinate2D]? = OTPKit.decodePolyline("12")
+        #expect(decodedNonASCII == nil)
+        #expect(decodedBelowRange == nil)
+
+        for malformed in [nonASCIIGeometry, belowRangeGeometry] {
+            let validFirst = Leg.mergeLegs(
+                leg1: makeTransitLeg(route: "10", fromStopId: "1", toStopId: "2", geometry: validGeometry),
+                leg2: makeTransitLeg(route: "10", fromStopId: "2", toStopId: "3", geometry: malformed)
+            )
+            #expect(validFirst.legGeometry == validGeometry)
+
+            let validSecond = Leg.mergeLegs(
+                leg1: makeTransitLeg(route: "10", fromStopId: "1", toStopId: "2", geometry: malformed),
+                leg2: makeTransitLeg(route: "10", fromStopId: "2", toStopId: "3", geometry: validGeometry)
+            )
+            #expect(validSecond.legGeometry == validGeometry)
+        }
+    }
+
     @Test("relevantLegs keeps the second half's geometry on a real interlined ride")
     func testRelevantLegsPreservesSecondLegGeometryOnInterlinedFixture() throws {
         let data = Fixtures.loadData(file: "graphql_plan_stop_times.json")
