@@ -56,7 +56,7 @@ extension GraphQLAPIService: LegTimesService {
 
         var times: [String: LegTimes] = [:]
         for (index, id) in ids.enumerated() {
-            if let leg = legs[Self.legAlias(index)] ?? nil {
+            if let leg = legs[Self.legAlias(index)] {
                 times[id] = leg.toLegTimes()
             }
         }
