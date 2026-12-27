@@ -305,12 +305,12 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
             do {
                 let response = try await apiService.fetchPlan(request)
                 guard !Task.isCancelled else { return }
-                    // Before the response is handled: an itinerariesUpdated observer that
-                    // clears the results then clears their pages with them.
-                    if response.error == nil, let inputs {
-                        self.paging = ItineraryPaging(request: request, inputs: inputs, response: response)
-                    }
-                    self.handlePlanResponse(response, for: request)
+                // Before the response is handled: an itinerariesUpdated observer that
+                // clears the results then clears their pages with them.
+                if response.error == nil, let inputs {
+                    self.paging = ItineraryPaging(request: request, inputs: inputs, response: response)
+                }
+                self.handlePlanResponse(response, for: request)
             } catch {
                 guard !Task.isCancelled else { return }
                 self.handleError(error)
