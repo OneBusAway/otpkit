@@ -163,6 +163,44 @@ struct PlannerNotificationTests {
         #expect(itinerary(of: note) == trip)
     }
 
+    @Test("Resetting the planner ends an active preview exactly once")
+    func previewEndedByReset() throws {
+        let center = NotificationCenter()
+        let planner = makePlanner(center)
+        let recorder = Recorder(center, object: planner)
+        let trip = TestHelpers.itinerary()
+
+        planner.viewModel.handleItineraryPreview(trip)
+        planner.mapCoordinator.showItinerary(trip)
+        planner.viewModel.resetTripPlanner()
+        planner.viewModel.resetTripPlanner()
+
+        let started = recorder.named(Notifications.itineraryPreviewStarted)
+        let ended = recorder.named(Notifications.itineraryPreviewEnded)
+        #expect(started.count == 1)
+        #expect(ended.count == 1)
+        #expect(ended.first?.object as? TripPlanner === planner)
+        #expect(itinerary(of: ended.first) == trip)
+        #expect(planner.viewModel.selectedItinerary == nil)
+        #expect(planner.mapCoordinator.displayedItinerary == nil)
+    }
+
+    @Test("Resetting the planner ends an open preview sheet even if the route was not yet drawn")
+    func previewEndedByResetWithoutDisplayedRoute() throws {
+        let center = NotificationCenter()
+        let planner = makePlanner(center)
+        let recorder = Recorder(center, object: planner)
+        let trip = TestHelpers.itinerary()
+
+        planner.viewModel.handleItineraryPreview(trip)
+        planner.viewModel.resetTripPlanner()
+
+        let ended = recorder.named(Notifications.itineraryPreviewEnded)
+        #expect(ended.count == 1)
+        #expect(itinerary(of: ended.first) == trip)
+        #expect(planner.viewModel.activeSheet == nil)
+    }
+
     @Test("Clearing the preview with nothing on the map carries no userInfo, as before")
     func previewEndedWithNothingShown() throws {
         let center = NotificationCenter()
