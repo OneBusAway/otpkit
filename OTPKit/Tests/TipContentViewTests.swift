@@ -27,8 +27,9 @@ struct TipContentViewTests {
     private let tripStart = Date(timeIntervalSince1970: 1_785_340_000)
 
     /// 4-leg itinerary (walk -> bus -> bus -> walk), each leg > 60s so `relevantLegs` preserves all 4.
-    private func makeFourLegTrip() -> Trip {
-        let leg0End = tripStart.addingTimeInterval(300)       // 0..300
+    private func makeFourLegTrip(startingAt start: Date? = nil) -> Trip {
+        let baseStart = start ?? tripStart
+        let leg0End = baseStart.addingTimeInterval(300)       // 0..300
         let leg1End = leg0End.addingTimeInterval(600)         // 300..900
         let leg2End = leg1End.addingTimeInterval(600)         // 900..1500
         let leg3End = leg2End.addingTimeInterval(300)         // 1500..1800
@@ -41,7 +42,7 @@ struct TipContentViewTests {
 
         let legs: [Leg] = [
             Leg(
-                startTime: tripStart, endTime: leg0End, mode: "WALK",
+                startTime: baseStart, endTime: leg0End, mode: "WALK",
                 routeType: nil, routeColor: nil, routeTextColor: nil, route: nil, agencyName: nil,
                 from: home, to: stopA, legGeometry: LegGeometry(points: "AA@@", length: 4),
                 distance: 300, transitLeg: false, duration: 300, realTime: nil,
@@ -72,7 +73,7 @@ struct TipContentViewTests {
 
         let itinerary = Itinerary(
             duration: 1800,
-            startTime: tripStart,
+            startTime: baseStart,
             endTime: leg3End,
             walkTime: 600,
             transitTime: 1200,
@@ -158,5 +159,74 @@ struct TipContentViewTests {
 
         #expect(DirectionsSheetView.resolvedFocusedLegIndex(3, for: arrived) == nil)
         #expect(DirectionsSheetView.resolvedFocusedLegIndex(1, for: arrived) == 1)
+    }
+
+    @Test("DirectionsSheetView resets a stale expanded detent to tipDetent when an underway trip opens")
+    func underwayTripResetsStaleDetentToTipOnAppear() async {
+        let trip = makeFourLegTrip(startingAt: Date().addingTimeInterval(-60))
+
+        for staleDetent in [PresentationDetent.large, .medium] {
+            let mapProvider = MockMapProvider()
+            let mapCoordinator = MapCoordinator(mapProvider: mapProvider)
+            let viewModel = TripPlannerViewModel(
+                config: TestFixtures.makeOTPConfiguration(),
+                apiService: RestAPIService(baseURL: URL(string: "https://example.com")!, dataLoader: MockDataLoader()),
+                mapCoordinator: mapCoordinator,
+                currentLocationProvider: { nil }
+            )
+
+            var detent = staleDetent
+            let binding = Binding<PresentationDetent>(get: { detent }, set: { detent = $0 })
+
+            await withCheckedContinuation { continuation in
+                var hasResumed = false
+                let hosted = DirectionsSheetView(trip: trip, sheetDetent: binding)
+                    .environmentObject(viewModel)
+                    .environmentObject(mapCoordinator)
+                    .onAppear {
+                        guard !hasResumed else { return }
+                        hasResumed = true
+                        continuation.resume()
+                    }
+                ViewHosting.host(view: hosted)
+            }
+            ViewHosting.expel()
+
+            #expect(detent == DirectionsSheetView.tipDetent)
+            #expect(mapProvider.addRouteCalls.isEmpty)
+            #expect(!mapProvider.setVisibleMapRectCalls.isEmpty)
+        }
+    }
+
+    @Test("DirectionsSheetView opens a pre-trip plan at medium detent")
+    func preTripOpensAtMediumDetentOnAppear() async {
+        let trip = makeFourLegTrip(startingAt: Date().addingTimeInterval(3600))
+        let mapProvider = MockMapProvider()
+        let mapCoordinator = MapCoordinator(mapProvider: mapProvider)
+        let viewModel = TripPlannerViewModel(
+            config: TestFixtures.makeOTPConfiguration(),
+            apiService: RestAPIService(baseURL: URL(string: "https://example.com")!, dataLoader: MockDataLoader()),
+            mapCoordinator: mapCoordinator,
+            currentLocationProvider: { nil }
+        )
+
+        var detent = DirectionsSheetView.tipDetent
+        let binding = Binding<PresentationDetent>(get: { detent }, set: { detent = $0 })
+
+        await withCheckedContinuation { continuation in
+            var hasResumed = false
+            let hosted = DirectionsSheetView(trip: trip, sheetDetent: binding)
+                .environmentObject(viewModel)
+                .environmentObject(mapCoordinator)
+                .onAppear {
+                    guard !hasResumed else { return }
+                    hasResumed = true
+                    continuation.resume()
+                }
+            ViewHosting.host(view: hosted)
+        }
+        ViewHosting.expel()
+
+        #expect(detent == .medium)
     }
 }
