@@ -126,10 +126,10 @@ struct ItineraryPaging: Equatable {
 }
 
 /// What makes two trips the same trip, even fetched a minute apart: each leg's mode,
-/// route, stops (falling back to coordinates when stop IDs are absent) and scheduled start.
-/// Not `Itinerary ==`, because live delays, and the walks timed around them, can change
-/// between fetches. A walk leg's times follow the ride after it, so a walk counts by its
-/// ends only.
+/// route, stops (falling back to coordinates when stop IDs are absent), stop pattern and
+/// scheduled times. Not `Itinerary ==`, because live delays, and the walks timed around
+/// them, can change between fetches. A walk leg's times follow the ride after it, so a
+/// walk counts by its ends only.
 struct ItinerarySignature: Hashable {
     enum PlaceKey: Hashable {
         case stop(String)
@@ -154,20 +154,30 @@ struct ItinerarySignature: Hashable {
         let route: String?
         let from: PlaceKey
         let to: PlaceKey
+        let intermediateStops: [PlaceKey]
         let scheduledStart: Date?
+        let scheduledEnd: Date?
     }
 
     let legs: [Leg]
 
     init(_ itinerary: Itinerary) {
         legs = itinerary.legs.map { leg in
-            Leg(
+            let isTransit = leg.isTransitRide
+            let arrivalDelay = leg.arrivalDelay ?? leg.departureDelay ?? 0
+            return Leg(
                 mode: leg.mode,
                 route: leg.route,
                 from: PlaceKey(leg.from),
                 to: PlaceKey(leg.to),
-                scheduledStart: leg.transitLeg == true
+                intermediateStops: isTransit
+                    ? (leg.intermediateStops?.map(PlaceKey.init) ?? [])
+                    : [],
+                scheduledStart: isTransit
                     ? leg.startTime.addingTimeInterval(-TimeInterval(leg.departureDelay ?? 0))
+                    : nil,
+                scheduledEnd: isTransit
+                    ? leg.endTime.addingTimeInterval(-TimeInterval(arrivalDelay))
                     : nil
             )
         }
