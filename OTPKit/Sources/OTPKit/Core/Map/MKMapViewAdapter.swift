@@ -17,6 +17,7 @@ public class MKMapViewAdapter: NSObject, OTPMapProvider {
     // MARK: - Properties
 
     private weak var mapView: MKMapView?
+    private weak var tapGestureRecognizer: UITapGestureRecognizer?
     private var routeOverlays: [String: MKPolyline] = [:]
     private var annotations: [String: MKAnnotation] = [:]
     private var tapHandler: ((CLLocationCoordinate2D) -> Void)?
@@ -37,12 +38,12 @@ public class MKMapViewAdapter: NSObject, OTPMapProvider {
     }
 
     deinit {
-        // Clean up to prevent retain cycles
-        mapView?.delegate = nil
-        if let gestureRecognizers = mapView?.gestureRecognizers {
-            for recognizer in gestureRecognizers where recognizer.delegate === self {
-                mapView?.removeGestureRecognizer(recognizer)
-            }
+        // Clean up only what this adapter installed, without clobbering a host delegate.
+        if mapView?.delegate === self {
+            mapView?.delegate = nil
+        }
+        if let tapGestureRecognizer {
+            mapView?.removeGestureRecognizer(tapGestureRecognizer)
         }
     }
 
@@ -54,6 +55,7 @@ public class MKMapViewAdapter: NSObject, OTPMapProvider {
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleMapTap(_:)))
         tapGesture.delegate = self
         mapView.addGestureRecognizer(tapGesture)
+        tapGestureRecognizer = tapGesture
     }
 
     // MARK: - Route Display
