@@ -552,6 +552,35 @@ struct ItineraryPagingViewModelTests {
         #expect(viewModel.pageNote(.later) == nil)
     }
 
+    @Test("An unknown routing error keeps stepping with its cursor")
+    func unknownPageErrorAdvancesCursor() async {
+        let api = PagingAPIService(plan: PagingFixtures.response(shown, later: "l1"))
+        let base = TestHelpers.response(with: [])
+        let unknown = OTPResponse(
+            requestParameters: base.requestParameters,
+            plan: base.plan,
+            error: ErrorResponse(id: nil, message: "Unrecognized routing code", messageCode: .unknown),
+            previousPageCursor: nil,
+            nextPageCursor: "l2"
+        )
+        api.pages["l1"] = .success(unknown)
+        api.pages["l2"] = .success(PagingFixtures.response([PagingFixtures.trip(25)]))
+        let viewModel = await makeViewModel(api)
+
+        await load(.later, on: viewModel)
+
+        #expect(viewModel.itineraries == shown)
+        #expect(viewModel.pageNote(.later) == .noneFound)
+        #expect(viewModel.paging?.cursor(for: .later) == "l2")
+        #expect(viewModel.offersPage(.later))
+
+        await load(.later, on: viewModel)
+
+        #expect(api.requests.suffix(2).map(\.pageCursor) == ["l1", "l2"])
+        #expect(viewModel.itineraries == shown + [PagingFixtures.trip(25)])
+        #expect(viewModel.pageNote(.later) == nil)
+    }
+
     @Test("Changing the time stops paging, even with the results still on screen")
     func inputChangeStopsPaging() async {
         let api = PagingAPIService(plan: PagingFixtures.response(shown, earlier: "e1", later: "l1"))

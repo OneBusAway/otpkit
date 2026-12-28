@@ -702,7 +702,7 @@ extension TripPlannerViewModel {
         }
         paging.loading = nil
 
-        let page = response.plan?.itineraries ?? []
+        let page = response.error == nil ? (response.plan?.itineraries ?? []) : []
         let merge = ItineraryPaging.merged(
             plan.itineraries, page: page, direction: direction, arriveBy: paging.request.arriveBy
         )

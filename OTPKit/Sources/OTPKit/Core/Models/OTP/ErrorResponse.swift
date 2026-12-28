@@ -82,13 +82,13 @@ public enum ErrorResponseCode: String, Codable, Hashable {
     }
 
     /// Whether retrying the same page request could plausibly succeed.
-    /// Deterministic routing outcomes keep the page cursor so the rider can keep
-    /// stepping; transient/server failures keep the cursor and invite a retry.
+    /// Transient/server failures keep the cursor and invite a retry; deterministic
+    /// routing outcomes advance the cursor so the rider can keep stepping.
     public var isRetryablePageError: Bool {
         switch self {
-        case .systemError, .graphUnavailable, .requestTimeout, .unknown:
+        case .systemError, .graphUnavailable, .requestTimeout:
             return true
-        case .outsideBounds, .pathNotFound, .noTransitTimes, .bogusParameter,
+        case .unknown, .outsideBounds, .pathNotFound, .noTransitTimes, .bogusParameter,
              .geocodeFromNotFound, .geocodeToNotFound, .geocodeFromToNotFound,
              .tooClose, .locationNotAccessible, .geocodeFromAmbiguous,
              .geocodeToAmbiguous, .geocodeFromToAmbiguous, .underspecifiedTriangle,
