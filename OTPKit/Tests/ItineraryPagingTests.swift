@@ -499,7 +499,7 @@ struct ItineraryPagingViewModelTests {
         #expect(viewModel.pageNote(.earlier) == .noneFound)
     }
 
-    @Test("An error page counts as none found")
+    @Test("An error page keeps the cursor and shows the retryable failed state")
     func errorPage() async {
         let api = PagingAPIService(plan: PagingFixtures.response(shown, later: "l1"))
         let error = TestHelpers.response(with: [], error: ErrorResponse(id: 404, message: "No trip found", messageCode: .pathNotFound))
@@ -509,8 +509,15 @@ struct ItineraryPagingViewModelTests {
         await load(.later, on: viewModel)
 
         #expect(viewModel.itineraries == shown)
-        #expect(viewModel.pageNote(.later) == .noneFound)
-        #expect(!viewModel.offersPage(.later))
+        #expect(viewModel.pageNote(.later) == .failed)
+        #expect(viewModel.offersPage(.later))
+
+        api.pages["l1"] = .success(PagingFixtures.response([PagingFixtures.trip(25)]))
+        await load(.later, on: viewModel)
+
+        #expect(api.requests.suffix(2).map(\.pageCursor) == ["l1", "l1"])
+        #expect(viewModel.itineraries == shown + [PagingFixtures.trip(25)])
+        #expect(viewModel.pageNote(.later) == nil)
     }
 
     @Test("Changing the time stops paging, even with the results still on screen")

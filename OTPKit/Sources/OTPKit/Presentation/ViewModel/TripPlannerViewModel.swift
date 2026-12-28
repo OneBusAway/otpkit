@@ -693,9 +693,16 @@ extension TripPlannerViewModel {
     /// asked for later trips must not see.
     private func handlePage(_ response: OTPResponse, direction: ResultsPageDirection) {
         guard var paging, let current = tripPlanResponse, let plan = current.plan else { return }
+        if let error = response.error {
+            handlePageFailure(
+                OTPKitError.tripPlanningFailed("\(error.messageCode.rawValue): \(error.message)"),
+                direction: direction
+            )
+            return
+        }
         paging.loading = nil
 
-        let page = response.error == nil ? (response.plan?.itineraries ?? []) : []
+        let page = response.plan?.itineraries ?? []
         let merge = ItineraryPaging.merged(
             plan.itineraries, page: page, direction: direction, arriveBy: paging.request.arriveBy
         )
