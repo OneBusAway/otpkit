@@ -79,8 +79,8 @@ class Formatters {
     // MARK: - Distance Formatting
 
     private var cachedDistanceLocale: Locale?
-    private var cachedFeetFormatter: MeasurementFormatter?
-    private var cachedMilesFormatter: MeasurementFormatter?
+    private var cachedShortUnitFormatter: MeasurementFormatter?
+    private var cachedLongUnitFormatter: MeasurementFormatter?
 
     private func makeMeasurementFormatter(locale: Locale, maximumFractionDigits: Int) -> MeasurementFormatter {
         let formatter = MeasurementFormatter()
@@ -96,21 +96,21 @@ class Formatters {
         return formatter
     }
 
-    private func distanceFormatters(for locale: Locale) -> (feet: MeasurementFormatter, miles: MeasurementFormatter) {
+    private func distanceFormatters(for locale: Locale) -> (short: MeasurementFormatter, long: MeasurementFormatter) {
         if cachedDistanceLocale == locale,
-           let feet = cachedFeetFormatter,
-           let miles = cachedMilesFormatter {
-            return (feet, miles)
+           let short = cachedShortUnitFormatter,
+           let long = cachedLongUnitFormatter {
+            return (short, long)
         }
 
         // Rebuild rather than mutating `formatter.locale` in place, which resets
         // `MeasurementFormatter.numberFormatter` back to default fraction digits on iOS.
-        let feet = makeMeasurementFormatter(locale: locale, maximumFractionDigits: 0)
-        let miles = makeMeasurementFormatter(locale: locale, maximumFractionDigits: 1)
+        let short = makeMeasurementFormatter(locale: locale, maximumFractionDigits: 0)
+        let long = makeMeasurementFormatter(locale: locale, maximumFractionDigits: 1)
         cachedDistanceLocale = locale
-        cachedFeetFormatter = feet
-        cachedMilesFormatter = miles
-        return (feet, miles)
+        cachedShortUnitFormatter = short
+        cachedLongUnitFormatter = long
+        return (short, long)
     }
 
     func formatDistance(_ distance: Int) -> String {
@@ -125,22 +125,22 @@ class Formatters {
             // Use feet for distances under 0.1 miles (~528 feet)
             if feet < 528.0 {
                 let measurement = Measurement(value: feet, unit: UnitLength.feet)
-                return formatters.feet.string(from: measurement)
+                return formatters.short.string(from: measurement)
             } else {
                 let miles = meters * 0.000621371
                 let measurement = Measurement(value: miles, unit: UnitLength.miles)
-                return formatters.miles.string(from: measurement)
+                return formatters.long.string(from: measurement)
             }
         }
 
         // Metric: use meters or kilometers
         if meters < 1000 {
             let measurement = Measurement(value: meters, unit: UnitLength.meters)
-            return formatters.feet.string(from: measurement)  // No decimals
+            return formatters.short.string(from: measurement)
         } else {
             let km = meters / 1000
             let measurement = Measurement(value: km, unit: UnitLength.kilometers)
-            return formatters.miles.string(from: measurement)  // 1 decimal
+            return formatters.long.string(from: measurement)
         }
     }
 
