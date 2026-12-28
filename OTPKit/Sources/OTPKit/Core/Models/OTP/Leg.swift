@@ -226,7 +226,7 @@ public struct Leg: Encodable, Hashable {
             agencyName: leg1.agencyName,
             from: leg1.from,
             to: leg2.to,
-            legGeometry: leg1.legGeometry,
+            legGeometry: joinedGeometry(leg1: leg1, leg2: leg2),
             distance: leg1.distance + leg2.distance,
             transitLeg: leg1.transitLeg,
             duration: leg1.duration + leg2.duration,
@@ -254,6 +254,32 @@ public struct Leg: Encodable, Hashable {
         guard leg1.intermediateStops != nil || leg2.intermediateStops != nil else { return nil }
         let junction = leg1.to.withTimes(arrival: leg1.endTime, departure: leg2.startTime)
         return (leg1.intermediateStops ?? []) + [junction] + (leg2.intermediateStops ?? [])
+    }
+
+    /// The polyline a merged ride follows: the first half's coordinates followed by
+    /// the second's, dropping the repeated junction point when they meet.
+    private static func joinedGeometry(leg1: Leg, leg2: Leg) -> LegGeometry {
+        let coords1 = leg1.decodePolyline() ?? []
+        let coords2 = leg2.decodePolyline() ?? []
+
+        guard !coords1.isEmpty else {
+            return coords2.isEmpty ? leg1.legGeometry : leg2.legGeometry
+        }
+        guard !coords2.isEmpty else {
+            return leg1.legGeometry
+        }
+
+        let tail: ArraySlice<CLLocationCoordinate2D>
+        if let last = coords1.last, let first = coords2.first,
+           Int(round(last.latitude * 1e5)) == Int(round(first.latitude * 1e5)),
+           Int(round(last.longitude * 1e5)) == Int(round(first.longitude * 1e5)) {
+            tail = coords2.dropFirst()
+        } else {
+            tail = coords2[...]
+        }
+
+        let combined = coords1 + tail
+        return LegGeometry(points: OTPKit.encodeCoordinates(combined), length: combined.count)
     }
 
     /// Returns true if the two legs should be merged (with mergeLegs) and false otherwise:
