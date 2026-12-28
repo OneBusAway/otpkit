@@ -81,6 +81,22 @@ public enum ErrorResponseCode: String, Codable, Hashable {
         try container.encode(rawValue)
     }
 
+    /// Whether retrying the same page request could plausibly succeed.
+    /// Deterministic routing outcomes keep the page cursor so the rider can keep
+    /// stepping; transient/server failures keep the cursor and invite a retry.
+    public var isRetryablePageError: Bool {
+        switch self {
+        case .systemError, .graphUnavailable, .requestTimeout, .unknown:
+            return true
+        case .outsideBounds, .pathNotFound, .noTransitTimes, .bogusParameter,
+             .geocodeFromNotFound, .geocodeToNotFound, .geocodeFromToNotFound,
+             .tooClose, .locationNotAccessible, .geocodeFromAmbiguous,
+             .geocodeToAmbiguous, .geocodeFromToAmbiguous, .underspecifiedTriangle,
+             .triangleNotAffine, .triangleOptimizeTypeNotSet, .triangleValuesNotSet:
+            return false
+        }
+    }
+
     /// Localization key used to resolve a user-facing message
     public var displayMessage: String {
         switch self {

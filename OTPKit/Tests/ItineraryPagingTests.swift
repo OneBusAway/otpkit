@@ -499,10 +499,13 @@ struct ItineraryPagingViewModelTests {
         #expect(viewModel.pageNote(.earlier) == .noneFound)
     }
 
-    @Test("An error page keeps the cursor and shows the retryable failed state")
+    @Test("A transient error page keeps the cursor and shows the retryable failed state")
     func errorPage() async {
         let api = PagingAPIService(plan: PagingFixtures.response(shown, later: "l1"))
-        let error = TestHelpers.response(with: [], error: ErrorResponse(id: 404, message: "No trip found", messageCode: .pathNotFound))
+        let error = TestHelpers.response(
+            with: [],
+            error: ErrorResponse(id: nil, message: "Service unavailable", messageCode: .systemError)
+        )
         api.pages["l1"] = .success(error)
         let viewModel = await makeViewModel(api)
 
@@ -516,6 +519,35 @@ struct ItineraryPagingViewModelTests {
         await load(.later, on: viewModel)
 
         #expect(api.requests.suffix(2).map(\.pageCursor) == ["l1", "l1"])
+        #expect(viewModel.itineraries == shown + [PagingFixtures.trip(25)])
+        #expect(viewModel.pageNote(.later) == nil)
+    }
+
+    @Test("A deterministic no-results page keeps stepping with its cursor")
+    func noTransitTimesPageAdvancesCursor() async {
+        let api = PagingAPIService(plan: PagingFixtures.response(shown, later: "l1"))
+        let base = TestHelpers.response(with: [])
+        let noResults = OTPResponse(
+            requestParameters: base.requestParameters,
+            plan: base.plan,
+            error: ErrorResponse(id: nil, message: "No trips in window", messageCode: .noTransitTimes),
+            previousPageCursor: nil,
+            nextPageCursor: "l2"
+        )
+        api.pages["l1"] = .success(noResults)
+        api.pages["l2"] = .success(PagingFixtures.response([PagingFixtures.trip(25)]))
+        let viewModel = await makeViewModel(api)
+
+        await load(.later, on: viewModel)
+
+        #expect(viewModel.itineraries == shown)
+        #expect(viewModel.pageNote(.later) == .noneFound)
+        #expect(viewModel.paging?.cursor(for: .later) == "l2")
+        #expect(viewModel.offersPage(.later))
+
+        await load(.later, on: viewModel)
+
+        #expect(api.requests.suffix(2).map(\.pageCursor) == ["l1", "l2"])
         #expect(viewModel.itineraries == shown + [PagingFixtures.trip(25)])
         #expect(viewModel.pageNote(.later) == nil)
     }
