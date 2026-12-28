@@ -345,6 +345,17 @@ struct LaterDeparturesTests {
         #expect(try state(of: "getoff-3", in: progress) == .upcoming)
     }
 
+    @Test("Downstream walks and progress segments stay upcoming while an earlier ride runs late")
+    func downstreamWalkAndSegmentsStayUpcomingWhenEarlierRideRunsLate() throws {
+        let late = try itinerary(bus33Late: 1560)
+        let finalWalk = try #require(late.legs.last)
+        let progress = TripProgress(itinerary: late, now: finalWalk.endTime.addingTimeInterval(10))
+        #expect(progress.phase == .riding(legIndex: Self.bus33))
+        #expect(try state(of: "walk-4", in: progress) == .upcoming)
+        #expect(progress.segments[Self.dLine].fillFraction == 0)
+        #expect(progress.segments[4].fillFraction == 0)
+    }
+
     @Test("On time, no card draws them")
     func onTimeRailHasNone() throws {
         let planned = try plannedItinerary()

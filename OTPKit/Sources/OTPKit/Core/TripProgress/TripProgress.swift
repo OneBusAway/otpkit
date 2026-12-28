@@ -60,6 +60,11 @@ public enum TripPhase: Equatable {
         if self == .arrived { return true }
         return legIndex.map { $0 > index } ?? false
     }
+
+    /// True while the rider is actively walking or riding the leg at `index`.
+    func isInProgress(legAt index: Int) -> Bool {
+        self == .walking(legIndex: index) || self == .riding(legIndex: index)
+    }
 }
 
 /// A single row of the in-trip progress rail.
@@ -231,7 +236,7 @@ public struct TripProgress {
         case .walking(let walkingIndex) where walkingIndex == index:
             state = .current
         default:
-            state = now >= leg.endTime ? .done : .upcoming
+            state = phase.isPast(legAt: index) ? .done : .upcoming
         }
 
         return RailRow(id: "walk-\(index)", kind: .walk(legIndex: index), state: state, time: leg.startTime, status: nil)
@@ -262,7 +267,7 @@ public struct TripProgress {
         if case .waiting(let boardingIndex) = phase, boardingIndex == index {
             state = .current
         } else {
-            state = now >= leg.startTime ? .done : .upcoming
+            state = isRiding(index, phase: phase) || phase.isPast(legAt: index) ? .done : .upcoming
         }
 
         return RailRow(
@@ -458,15 +463,16 @@ public struct TripProgress {
         let totalDuration = durations.reduce(0, +)
         guard totalDuration > 0 else { return [] }
 
+        let currentPhase = phase
         return legs.enumerated().map { index, leg in
             let duration = durations[index]
             let fill: Double
-            if now >= leg.endTime {
+            if currentPhase.isPast(legAt: index) {
                 fill = 1
-            } else if now <= leg.startTime || duration <= 0 {
-                fill = 0
+            } else if currentPhase.isInProgress(legAt: index), duration > 0, now > leg.startTime {
+                fill = min(1, now.timeIntervalSince(leg.startTime) / duration)
             } else {
-                fill = now.timeIntervalSince(leg.startTime) / duration
+                fill = 0
             }
 
             return Segment(

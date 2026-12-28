@@ -325,6 +325,142 @@ struct TripProgressTests {
         #expect(abs(segments[0].fillFraction - 0.5) < 0.01)
         #expect(segments[1].fillFraction == 0)
         #expect(segments[1].isTransit)
+        #expect(segments[2].fillFraction == 0)
+
+        // Before start, during stop wait, and after arrival.
+        #expect(progress(at: -240).segments.allSatisfy { $0.fillFraction == 0 })
+        let waiting = progress(at: 300).segments
+        #expect(waiting[0].fillFraction == 1)
+        #expect(waiting[1].fillFraction == 0)
+        #expect(waiting[2].fillFraction == 0)
+        #expect(progress(at: 3000).segments.allSatisfy { $0.fillFraction == 1 })
+    }
+
+    @Test func lateEarlierRideKeepsDownstreamWalkAndSegmentsUpcoming() throws {
+        // Delayed first bus (300s..2100s) runs past both the scheduled second bus
+        // (1100s..1500s) and the final walk (1500s..1700s).
+        let base = makeItinerary()
+        let bus1Start = tripStart.addingTimeInterval(300)
+        let bus1End = tripStart.addingTimeInterval(2100)
+        let bus2Start = tripStart.addingTimeInterval(1100)
+        let bus2End = tripStart.addingTimeInterval(1500)
+        let finalWalkEnd = tripStart.addingTimeInterval(1700)
+
+        let stopA = base.legs[1].from
+        let stopB = base.legs[1].to
+        let stopC = Place(name: "Westlake", lon: -122.337, lat: 47.611, vertexType: "STOP")
+
+        let walkToBus1 = Leg(
+            startTime: tripStart, endTime: bus1Start, mode: "WALK",
+            routeType: nil, routeColor: nil, routeTextColor: nil, route: nil, agencyName: nil,
+            from: base.legs[0].from, to: stopA,
+            legGeometry: LegGeometry(points: "AA@@", length: 4),
+            distance: 200, transitLeg: false, duration: 300, realTime: nil,
+            streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: nil
+        )
+        let delayedBus1 = Leg(
+            startTime: bus1Start, endTime: bus1End, mode: "BUS",
+            routeType: .bus, routeColor: "FDB71A", routeTextColor: "000000",
+            route: "33", agencyName: "Metro Transit",
+            from: stopA, to: stopB,
+            legGeometry: LegGeometry(points: "AA@@", length: 4),
+            distance: 4000, transitLeg: true, duration: 1800, realTime: true,
+            streetNames: nil, pathway: nil, steps: nil, headsign: "Downtown",
+            intermediateStops: nil, departureDelay: 900, arrivalDelay: 900
+        )
+        let scheduledBus2 = Leg(
+            startTime: bus2Start, endTime: bus2End, mode: "BUS",
+            routeType: .bus, routeColor: "9C2136", routeTextColor: "FFFFFF",
+            route: "D Line", agencyName: "Metro Transit",
+            from: stopB, to: stopC,
+            legGeometry: LegGeometry(points: "AA@@", length: 4),
+            distance: 3000, transitLeg: true, duration: 400, realTime: false,
+            streetNames: nil, pathway: nil, steps: nil, headsign: "Ballard",
+            intermediateStops: nil
+        )
+        let finalWalk = Leg(
+            startTime: bus2End, endTime: finalWalkEnd, mode: "WALK",
+            routeType: nil, routeColor: nil, routeTextColor: nil, route: nil, agencyName: nil,
+            from: stopC, to: base.legs[2].to,
+            legGeometry: LegGeometry(points: "AA@@", length: 4),
+            distance: 180, transitLeg: false, duration: 200, realTime: nil,
+            streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: nil
+        )
+
+        let itinerary = Itinerary(
+            duration: Int(bus1End.timeIntervalSince(tripStart)),
+            startTime: tripStart, endTime: bus1End,
+            walkTime: 500, transitTime: 2200, waitingTime: 0,
+            walkDistance: 380, walkLimitExceeded: false,
+            elevationLost: 0, elevationGained: 0, transfers: 1,
+            legs: [walkToBus1, delayedBus1, scheduledBus2, finalWalk]
+        )
+
+        // Rider is still aboard delayed bus 1, after the scheduled end of bus 2 and the final walk.
+        let progress = TripProgress(itinerary: itinerary, now: finalWalkEnd.addingTimeInterval(60))
+        #expect(progress.phase == .riding(legIndex: 1))
+
+        let rows = progress.rows
+        #expect(try #require(rows.first { $0.id == "walk-0" }).state == .done)
+        #expect(try #require(rows.first { $0.id == "board-1" }).state == .done)
+        #expect(try #require(rows.first { $0.id == "ride-1" }).state == .current)
+        #expect(try #require(rows.first { $0.id == "getoff-1" }).state == .upcoming)
+        #expect(try #require(rows.first { $0.id == "board-2" }).state == .upcoming)
+        #expect(try #require(rows.first { $0.id == "getoff-2" }).state == .upcoming)
+        #expect(try #require(rows.first { $0.id == "walk-3" }).state == .upcoming)
+
+        let segments = progress.segments
+        #expect(segments[0].fillFraction == 1)
+        #expect(segments[1].fillFraction > 0 && segments[1].fillFraction < 1)
+        #expect(segments[2].fillFraction == 0)
+        #expect(segments[3].fillFraction == 0)
+    }
+
+    @Test func lateEarlierRideKeepsDownstreamRentalPickupAndSegmentUpcoming() throws {
+        // Delayed bus (180s..1500s) runs past a downstream rental bike leg (900s..1300s).
+        let rental = makeRentalItinerary()
+        let busStart = tripStart.addingTimeInterval(180)
+        let busEnd = tripStart.addingTimeInterval(1500)
+        let rentalStart = tripStart.addingTimeInterval(900)
+        let rentalEnd = tripStart.addingTimeInterval(1300)
+
+        let delayedBus = Leg(
+            startTime: busStart, endTime: busEnd, mode: "BUS",
+            routeType: .bus, routeColor: "FDB71A", routeTextColor: "000000",
+            route: "33", agencyName: "Metro Transit",
+            from: rental.legs[0].to, to: rental.legs[1].from,
+            legGeometry: LegGeometry(points: "AA@@", length: 4),
+            distance: 3000, transitLeg: true, duration: 1320, realTime: true,
+            streetNames: nil, pathway: nil, steps: nil, headsign: "Downtown",
+            intermediateStops: nil, departureDelay: 600, arrivalDelay: 600
+        )
+        let downstreamRental = Leg(
+            startTime: rentalStart, endTime: rentalEnd, mode: "BICYCLE",
+            routeType: nil, routeColor: nil, routeTextColor: nil, route: nil, agencyName: nil,
+            from: rental.legs[1].from, to: rental.legs[1].to,
+            legGeometry: LegGeometry(points: "AA@@", length: 4),
+            distance: 1500, transitLeg: false, duration: 400, realTime: nil,
+            streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: nil,
+            rentedBike: true
+        )
+
+        let itinerary = Itinerary(
+            duration: Int(busEnd.timeIntervalSince(tripStart)),
+            startTime: tripStart, endTime: busEnd,
+            walkTime: 180, transitTime: 1320, waitingTime: 0,
+            walkDistance: 250, walkLimitExceeded: false,
+            elevationLost: 0, elevationGained: 0, transfers: 0,
+            legs: [rental.legs[0], delayedBus, downstreamRental]
+        )
+
+        // Rider is still aboard the delayed bus, past the rental's scheduled start and end.
+        let progress = TripProgress(itinerary: itinerary, now: rentalEnd.addingTimeInterval(30))
+        #expect(progress.phase == .riding(legIndex: 1))
+
+        let rows = progress.rows
+        #expect(try #require(rows.first { $0.id == "pickup-2" }).state == .upcoming)
+        #expect(try #require(rows.first { $0.id == "dropoff-2" }).state == .upcoming)
+        #expect(progress.segments[2].fillFraction == 0)
     }
 
     // MARK: - Real-Time Status
