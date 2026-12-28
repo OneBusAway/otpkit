@@ -258,6 +258,38 @@ struct ItineraryMergeTests {
         let merge = ItineraryPaging.merged([], page: [PagingFixtures.trip(5), PagingFixtures.trip(5)], direction: .later, arriveBy: false)
         #expect(merge.added == 1)
     }
+
+    @Test("Walking trips with identical endpoint names but different coordinates stay distinct")
+    func sameNameWalksWithDifferentCoordinatesStayDistinct() {
+        func walkTrip(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, shift: TimeInterval = 0) -> Itinerary {
+            let start = PagingFixtures.base.addingTimeInterval(shift)
+            let end = start.addingTimeInterval(600)
+            let walk = Leg(
+                startTime: start, endTime: end,
+                mode: "WALK", routeType: .nonTransit, routeColor: nil, routeTextColor: nil, route: nil, agencyName: nil,
+                from: Place(name: "Park", lon: fromLon, lat: fromLat, vertexType: "NORMAL", stopId: nil),
+                to: Place(name: "Station", lon: toLon, lat: toLat, vertexType: "NORMAL", stopId: nil),
+                legGeometry: LegGeometry(points: "", length: 0), distance: 500, transitLeg: false, duration: 600,
+                realTime: nil, streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: nil
+            )
+            return Itinerary(
+                duration: 600, startTime: start, endTime: end, walkTime: 600, transitTime: 0,
+                waitingTime: 0, walkDistance: 500, walkLimitExceeded: false, elevationLost: 0, elevationGained: 0,
+                transfers: 0, legs: [walk]
+            )
+        }
+
+        let first = walkTrip(fromLat: 47.6000, fromLon: -122.3000, toLat: 47.6100, toLon: -122.3100)
+        let second = walkTrip(fromLat: 47.6500, fromLon: -122.3500, toLat: 47.6600, toLon: -122.3600)
+        let retimedFirst = walkTrip(fromLat: 47.6000, fromLon: -122.3000, toLat: 47.6100, toLon: -122.3100, shift: 90)
+
+        #expect(ItinerarySignature(first) != ItinerarySignature(second))
+        #expect(ItinerarySignature(first) == ItinerarySignature(retimedFirst))
+
+        let merge = ItineraryPaging.merged([first], page: [second, retimedFirst], direction: .later, arriveBy: false)
+        #expect(merge.added == 1)
+        #expect(merge.itineraries == [first, second])
+    }
 }
 
 // MARK: - View model

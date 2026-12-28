@@ -126,15 +126,34 @@ struct ItineraryPaging: Equatable {
 }
 
 /// What makes two trips the same trip, even fetched a minute apart: each leg's mode,
-/// route, stops and scheduled start. Not `Itinerary ==`, because live delays, and the
-/// walks timed around them, can change between fetches. A walk leg's times follow the
-/// ride after it, so a walk counts by its ends only.
+/// route, stops (falling back to coordinates when stop IDs are absent) and scheduled start.
+/// Not `Itinerary ==`, because live delays, and the walks timed around them, can change
+/// between fetches. A walk leg's times follow the ride after it, so a walk counts by its
+/// ends only.
 struct ItinerarySignature: Hashable {
+    enum PlaceKey: Hashable {
+        case stop(String)
+        case coordinate(name: String, lat: Double, lon: Double)
+
+        init(_ place: Place) {
+            if let stopId = place.stopId, !stopId.isEmpty {
+                self = .stop(stopId)
+            } else {
+                // Round to 1e-6 degrees (~0.11m) to avoid spurious float jitter.
+                self = .coordinate(
+                    name: place.name,
+                    lat: (place.lat * 1_000_000).rounded(),
+                    lon: (place.lon * 1_000_000).rounded()
+                )
+            }
+        }
+    }
+
     struct Leg: Hashable {
         let mode: String
         let route: String?
-        let from: String
-        let to: String
+        let from: PlaceKey
+        let to: PlaceKey
         let scheduledStart: Date?
     }
 
@@ -145,8 +164,8 @@ struct ItinerarySignature: Hashable {
             Leg(
                 mode: leg.mode,
                 route: leg.route,
-                from: leg.from.stopId ?? leg.from.name,
-                to: leg.to.stopId ?? leg.to.name,
+                from: PlaceKey(leg.from),
+                to: PlaceKey(leg.to),
                 scheduledStart: leg.transitLeg == true
                     ? leg.startTime.addingTimeInterval(-TimeInterval(leg.departureDelay ?? 0))
                     : nil
