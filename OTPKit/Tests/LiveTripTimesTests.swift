@@ -490,6 +490,24 @@ struct LiveTripTimesTests {
         #expect(planned.updating(with: [:], now: Self.beforeTrip) == planned)
     }
 
+    @Test("An inverted live timing update retains prior timing instead of producing a negative duration")
+    func invertedLegTimesIgnored() throws {
+        let planned = try plannedItinerary()
+        let bus = planned.legs[1]
+        let busID = try #require(bus.id)
+        let inverted = LegTimes(
+            startTime: bus.startTime,
+            endTime: bus.startTime.addingTimeInterval(-60),
+            realTime: true,
+            departureDelay: 0,
+            arrivalDelay: -60,
+            intermediateStops: nil
+        )
+
+        #expect(bus.with(inverted) == bus)
+        #expect(planned.updating(with: [busID: inverted], now: Self.beforeTrip) == planned)
+    }
+
     // MARK: - Keeping Times Current
 
     @Test("Every ride is fetched until it has been over for the grace period")
