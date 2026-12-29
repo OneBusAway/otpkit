@@ -15,7 +15,10 @@
  */
 
 import Foundation
+import Foundation
+import SwiftUI
 import Testing
+import ViewInspector
 @testable import OTPKit
 
 @Suite("TripPlannerResultsView row identity")
@@ -75,5 +78,35 @@ struct TripPlannerResultsViewTests {
         #expect(Set(withEarlier.map(\.id)).count == 3)
         #expect(withEarlier[1].id == initial[0].id)
         #expect(withEarlier[2].id == initial[1].id)
+    }
+
+    @Test("Preview and Go buttons are siblings and invoke only their own callbacks")
+    @MainActor
+    func previewAndGoAreSeparateSiblingButtons() throws {
+        var previewCount = 0
+        var selectedCount = 0
+        let itinerary = TestHelpers.itinerary()
+
+        let row = ItineraryPreviewView(
+            itinerary: itinerary,
+            onItinerarySelected: { _ in selectedCount += 1 },
+            onItineraryPreview: { _ in previewCount += 1 }
+        )
+
+        let stack = try row.inspect().hStack()
+        let previewButton = try stack.button(0)
+        let goButton = try stack.button(1)
+
+        // Neither button wraps another button.
+        #expect(try previewButton.findAll(ViewType.Button.self).isEmpty)
+        #expect(try goButton.findAll(ViewType.Button.self).isEmpty)
+
+        try goButton.tap()
+        #expect(selectedCount == 1)
+        #expect(previewCount == 0)
+
+        try previewButton.tap()
+        #expect(selectedCount == 1)
+        #expect(previewCount == 1)
     }
 }

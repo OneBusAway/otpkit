@@ -15,37 +15,54 @@ struct ItineraryPreviewView: View {
 
     let itinerary: Itinerary
     let onItinerarySelected: (Itinerary) -> Void
+    var onItineraryPreview: ((Itinerary) -> Void)?
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(SpokenText.duration(itinerary.duration))
-                    .font(.title)
-                    .fontWeight(.semibold)
-                ItineraryTimesView(itinerary: itinerary)
-
-                legsFlow(itinerary: itinerary)
-                    .frame(
-                        maxWidth: .infinity,
-                        alignment: .leading
-                    )
-
-                if let alertStyle = ServiceAlertStyle.style(for: itinerary.serviceAlerts) {
-                    ServiceAlertBadge(style: alertStyle)
-                        .padding(.top, 4)
-                }
-
-                if let text = WheelchairAccessMark.tripLine(for: itinerary.wheelchairAccess, wheelchairRouting: wheelchairRouting) {
-                    WheelchairAccessLine(text: text)
-                        .font(.subheadline)
-                        .padding(.top, 4)
-                }
+            if let onItineraryPreview {
+                Button(action: {
+                    onItineraryPreview(itinerary)
+                }, label: {
+                    summaryContent
+                        .contentShape(Rectangle())
+                })
+                .buttonStyle(.plain)
+                // One label for the preview action; Go stays a sibling named button.
+                .accessibilityLabel(PlannerSpeech.itineraryRow(itinerary, wheelchairRouting: wheelchairRouting))
+            } else {
+                summaryContent
             }
 
             goButton(itinerary: itinerary)
         }
         .padding(8)
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var summaryContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(SpokenText.duration(itinerary.duration))
+                .font(.title)
+                .fontWeight(.semibold)
+            ItineraryTimesView(itinerary: itinerary)
+
+            legsFlow(itinerary: itinerary)
+                .frame(
+                    maxWidth: .infinity,
+                    alignment: .leading
+                )
+
+            if let alertStyle = ServiceAlertStyle.style(for: itinerary.serviceAlerts) {
+                ServiceAlertBadge(style: alertStyle)
+                    .padding(.top, 4)
+            }
+
+            if let text = WheelchairAccessMark.tripLine(for: itinerary.wheelchairAccess, wheelchairRouting: wheelchairRouting) {
+                WheelchairAccessLine(text: text)
+                    .font(.subheadline)
+                    .padding(.top, 4)
+            }
+        }
     }
 
     private func goButton(itinerary: Itinerary) -> some View {
