@@ -378,6 +378,14 @@ struct ServiceAlertTests {
                 == "Route Status\n\n7 Cancelled")
     }
 
+    @Test("Semantic sectioning elements keep paragraph boundaries")
+    func semanticBlockBoundaries() {
+        #expect(PlainText.from(html: "<section>North</section><section>South</section>")
+                == PlainText.from(html: "<div>North</div><div>South</div>"))
+        #expect(PlainText.from(html: "<article>North</article><article>South</article>") == "North\n\nSouth")
+        #expect(PlainText.from(html: "<address>North</address><address>South</address>") == "North\n\nSouth")
+    }
+
     // MARK: - Deduplication and merging
 
     @Test("Alerts with the same id are one alert, the first one seen")
