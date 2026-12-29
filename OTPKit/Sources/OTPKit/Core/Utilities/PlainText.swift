@@ -45,6 +45,7 @@ enum PlainText {
             .replacing(#/(?i)<br\s*\/?>/#, with: "\n")
             .replacing(#/(?i)<li\b[^>]*>/#, with: "\n• ")
             .replacing(#/(?i)<\/?(p|div|ul|ol|li|h[1-6]|table|tr|blockquote)\b[^>]*>/#, with: "\n")
+            .replacing(#/(?i)<\/?(td|th)\b[^>]*>/#, with: " ")
             .replacing(#/<\/?[a-zA-Z][^>]*>/#, with: "")
             .replacing(#/<![^>]*>/#, with: "")
     }

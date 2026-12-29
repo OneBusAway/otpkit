@@ -371,6 +371,13 @@ struct ServiceAlertTests {
         #expect(PlainText.from(html: "<p>Buses will\n   use   the\talternate stop.</p>") == "Buses will use the alternate stop.")
     }
 
+    @Test("Adjacent table cells stay separated")
+    func tableCellsStaySeparated() {
+        #expect(PlainText.from(html: "<table><tr><td>Route 7</td><td>Cancelled</td></tr></table>") == "Route 7 Cancelled")
+        #expect(PlainText.from(html: "<table><tr><th>Route</th><th>Status</th></tr><tr><td>7</td><td>Cancelled</td></tr></table>")
+                == "Route Status\n\n7 Cancelled")
+    }
+
     // MARK: - Deduplication and merging
 
     @Test("Alerts with the same id are one alert, the first one seen")
