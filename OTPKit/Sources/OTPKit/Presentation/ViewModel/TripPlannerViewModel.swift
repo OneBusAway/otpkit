@@ -315,12 +315,7 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
             do {
                 let response = try await apiService.fetchPlan(request)
                 guard !Task.isCancelled else { return }
-                // Before the response is handled: an itinerariesUpdated observer that
-                // clears the results then clears their pages with them.
-                if response.error == nil, let inputs {
-                    self.paging = ItineraryPaging(request: request, inputs: inputs, response: response)
-                }
-                self.handlePlanResponse(response, for: request)
+                self.handlePlanResponse(response, for: request, inputs: inputs)
             } catch {
                 guard !Task.isCancelled else { return }
                 self.handleError(error)
@@ -359,17 +354,29 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         }
     }
 
-    private func handlePlanResponse(_ response: OTPResponse, for request: TripPlanRequest) {
+    private func handlePlanResponse(
+        _ response: OTPResponse,
+        for request: TripPlanRequest,
+        inputs: PlanInputs?
+    ) {
         isLoading = false
+        clearTripPlanResults()
+        // A synchronous `itineraryPreviewEnded` observer inside `clearTripPlanResults()`
+        // may reset, invalidate, or supersede this plan; stop before applying its response.
+        guard !Task.isCancelled else { return }
 
         if let error = response.error {
             Logger.main.error("Planner Error: \(error.message)")
             Logger.main.error("Planner Error Code: \(error.messageCode.rawValue)")
 
-            tripPlanResponse = nil
             showError(error.messageCode.displayMessage)
             postTripPlanEmpty(reason: Notifications.tripPlanEmptyReasonError, for: request)
         } else {
+            // Before the response is handled: an itinerariesUpdated observer that
+            // clears the results then clears their pages with them.
+            if let inputs {
+                paging = ItineraryPaging(request: request, inputs: inputs, response: response)
+            }
             // Classify from the response itself: an itinerariesUpdated observer may change state.
             let isEmpty = response.plan?.itineraries.isEmpty ?? true
             tripPlanResponse = response
@@ -387,6 +394,7 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         let otpError = error as? OTPKitError ?? OTPKitError.tripPlanningFailed(error.localizedDescription)
         isLoading = false
         clearTripPlanResults()
+        guard !Task.isCancelled else { return }
         showError(otpError.displayMessage)
     }
 

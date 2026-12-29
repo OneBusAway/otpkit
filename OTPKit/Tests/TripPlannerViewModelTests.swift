@@ -840,6 +840,153 @@ struct TripPlannerViewModelTests {
         #expect(viewModel.isLoading == false)
     }
 
+    @Test("planTrip OTP error response clears active trip, directions sheet, and map route")
+    func planTripOTPErrorClearsActiveTripDirectionsSheetAndMapRoute() async throws {
+        let mockAPIService = TestFixtures.MockAPIService()
+        let notificationCenter = NotificationCenter()
+        let mapCoordinator = MapCoordinator(mapProvider: MockMapProvider())
+        let viewModel = TripPlannerViewModel(
+            config: TestFixtures.makeOTPConfiguration(),
+            apiService: mockAPIService,
+            mapCoordinator: mapCoordinator,
+            notificationCenter: notificationCenter,
+            currentLocationProvider: { nil }
+        )
+
+        viewModel.selectedOrigin = TestHelpers.location(title: "Origin")
+        viewModel.selectedDestination = TestHelpers.location(title: "Destination")
+
+        let firstItinerary = TestHelpers.itinerary()
+        mockAPIService.mockResponse = TestHelpers.response(with: [firstItinerary])
+        viewModel.planTrip()
+        await waitForLoadingComplete(viewModel)
+
+        viewModel.handleTripStarted(firstItinerary)
+        #expect(viewModel.selectedItinerary == firstItinerary)
+        #expect(mapCoordinator.displayedItinerary == firstItinerary)
+        if case .directions = viewModel.activeSheet {} else {
+            Issue.record("Expected .directions sheet after starting trip")
+        }
+
+        var previewEndedCount = 0
+        let observer = notificationCenter.addObserver(
+            forName: Notifications.itineraryPreviewEnded,
+            object: nil,
+            queue: nil
+        ) { _ in
+            previewEndedCount += 1
+        }
+        defer { notificationCenter.removeObserver(observer) }
+
+        mockAPIService.mockResponse = TestHelpers.response(
+            error: .init(id: 1, message: "Path not found", messageCode: .pathNotFound)
+        )
+        viewModel.planTrip()
+        await waitForLoadingComplete(viewModel)
+
+        #expect(viewModel.tripPlanResponse == nil)
+        #expect(viewModel.selectedItinerary == nil)
+        #expect(viewModel.activeSheet == nil)
+        #expect(mapCoordinator.displayedItinerary == nil)
+        #expect(previewEndedCount == 1)
+    }
+
+    @Test("planTrip re-plan clears prior active trip on empty or refreshed results while keeping new paging")
+    func planTripReplanClearsActiveTripAndKeepsNewPaging() async throws {
+        let mockAPIService = TestFixtures.MockAPIService()
+        let notificationCenter = NotificationCenter()
+        let mapCoordinator = MapCoordinator(mapProvider: MockMapProvider())
+        let viewModel = TripPlannerViewModel(
+            config: TestFixtures.makeOTPConfiguration(),
+            apiService: mockAPIService,
+            mapCoordinator: mapCoordinator,
+            notificationCenter: notificationCenter,
+            currentLocationProvider: { nil }
+        )
+
+        viewModel.selectedOrigin = TestHelpers.location(title: "Origin")
+        viewModel.selectedDestination = TestHelpers.location(title: "Destination")
+
+        var previewEndedCount = 0
+        let observer = notificationCenter.addObserver(
+            forName: Notifications.itineraryPreviewEnded,
+            object: nil,
+            queue: nil
+        ) { _ in
+            previewEndedCount += 1
+        }
+        defer { notificationCenter.removeObserver(observer) }
+
+        let firstItinerary = TestHelpers.itinerary()
+        viewModel.handleTripStarted(firstItinerary)
+        #expect(viewModel.selectedItinerary == firstItinerary)
+
+        // Empty re-plan clears the active trip, directions sheet, and map route.
+        mockAPIService.mockResponse = TestHelpers.response(with: [])
+        viewModel.planTrip()
+        await waitForLoadingComplete(viewModel)
+
+        #expect(viewModel.selectedItinerary == nil)
+        #expect(viewModel.activeSheet == nil)
+        #expect(mapCoordinator.displayedItinerary == nil)
+        #expect(previewEndedCount == 1)
+
+        // Refreshed re-plan clears the prior active trip and preserves paging for the new results.
+        viewModel.handleTripStarted(firstItinerary)
+        let refreshedItinerary = TestHelpers.itinerary()
+        mockAPIService.mockResponse = TestHelpers.response(with: [refreshedItinerary])
+        viewModel.planTrip()
+        await waitForLoadingComplete(viewModel)
+
+        #expect(viewModel.tripPlanResponse?.plan?.itineraries == [refreshedItinerary])
+        #expect(viewModel.selectedItinerary == nil)
+        #expect(viewModel.activeSheet == nil)
+        #expect(mapCoordinator.displayedItinerary == nil)
+        #expect(previewEndedCount == 2)
+        #expect(viewModel.paging != nil)
+    }
+
+    @Test("planTrip stops applying response if itineraryPreviewEnded observer resets the planner")
+    func planTripRespectsCancellationDuringPreviewEndedNotification() async throws {
+        let mockAPIService = TestFixtures.MockAPIService()
+        let notificationCenter = NotificationCenter()
+        let mapCoordinator = MapCoordinator(mapProvider: MockMapProvider())
+        let viewModel = TripPlannerViewModel(
+            config: TestFixtures.makeOTPConfiguration(),
+            apiService: mockAPIService,
+            mapCoordinator: mapCoordinator,
+            notificationCenter: notificationCenter,
+            currentLocationProvider: { nil }
+        )
+
+        viewModel.selectedOrigin = TestHelpers.location(title: "Origin")
+        viewModel.selectedDestination = TestHelpers.location(title: "Destination")
+
+        let firstItinerary = TestHelpers.itinerary()
+        viewModel.handleTripStarted(firstItinerary)
+
+        let observer = notificationCenter.addObserver(
+            forName: Notifications.itineraryPreviewEnded,
+            object: nil,
+            queue: nil
+        ) { _ in
+            MainActor.assumeIsolated {
+                viewModel.resetTripPlanner()
+            }
+        }
+        defer { notificationCenter.removeObserver(observer) }
+
+        mockAPIService.mockResponse = TestHelpers.response(with: [TestHelpers.itinerary()])
+        viewModel.planTrip()
+        await waitForLoadingComplete(viewModel)
+
+        #expect(viewModel.tripPlanResponse == nil)
+        #expect(viewModel.paging == nil)
+        #expect(viewModel.selectedItinerary == nil)
+        #expect(viewModel.activeSheet == nil)
+        #expect(viewModel.showingError == false)
+    }
+
     @Test("planTrip handles PATH_NOT_FOUND error code with correct message")
     func planTripHandlesPathNotFoundError() async throws {
         let mockAPIService = TestFixtures.MockAPIService()
