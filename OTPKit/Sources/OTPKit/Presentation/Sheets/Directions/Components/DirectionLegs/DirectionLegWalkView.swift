@@ -9,6 +9,7 @@ import SwiftUI
 
 struct DirectionLegWalkView: View {
     let leg: Leg
+    var didAppear: ((Self) -> Void)?
     @State private var showSteps = false
 
     var body: some View {
@@ -57,7 +58,7 @@ struct DirectionLegWalkView: View {
                 HStack(alignment: .top, spacing: 12) {
                     // Step descriptions
                     VStack(alignment: .leading, spacing: 6) {
-                        ForEach(steps, id: \.self) { step in
+                        ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
                             Text(step.localizedInstruction)
                                 .font(.subheadline)
                                 .foregroundColor(.gray)
@@ -67,6 +68,9 @@ struct DirectionLegWalkView: View {
                 }
                 .padding(.leading, 20)
             }
+        }
+        .onAppear {
+            didAppear?(self)
         }
     }
 
