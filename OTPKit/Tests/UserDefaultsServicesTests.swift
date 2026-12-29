@@ -84,6 +84,42 @@ struct UserDefaultsServicesTests {
         #expect(updated.first?.date == refreshedDate)
     }
 
+    @Test("saveRecentLocations does not regress a stored location's timestamp when given an older copy")
+    func saveRecentLocationsKeepsNewerDate() throws {
+        let (services, cleanup) = makeIsolatedServices()
+        defer { cleanup() }
+
+        let olderA = makeLocation(
+            title: "Seattle Aquarium",
+            subTitle: "1483 Alaskan Way",
+            lat: 47.6077,
+            lon: -122.3430,
+            date: Date(timeIntervalSince1970: 1_000)
+        )
+        let placeB = makeLocation(
+            title: "Space Needle",
+            subTitle: "400 Broad St",
+            lat: 47.6205,
+            lon: -122.3493,
+            date: Date(timeIntervalSince1970: 2_000)
+        )
+        let newerA = makeLocation(
+            title: "Seattle Aquarium",
+            subTitle: "1483 Alaskan Way",
+            lat: 47.6077,
+            lon: -122.3430,
+            date: Date(timeIntervalSince1970: 3_000)
+        )
+
+        _ = try services.saveRecentLocations(data: placeB).get()
+        _ = try services.saveRecentLocations(data: newerA).get()
+        _ = try services.saveRecentLocations(data: olderA).get()
+
+        let stored = try services.getRecentLocations().get()
+        #expect(stored.map(\.title) == ["Seattle Aquarium", "Space Needle"])
+        #expect(stored.first?.date == Date(timeIntervalSince1970: 3_000))
+    }
+
     @Test("updateRecentLocations bumps an existing location to the top without creating duplicates")
     func updateRecentLocationsMovesToTop() throws {
         let (services, cleanup) = makeIsolatedServices()
