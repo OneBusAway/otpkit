@@ -51,6 +51,51 @@ struct DirectionLegViewTests {
         }
     }
 
+    @Test("Repeated identical walking steps remain addressable when expanding and collapsing")
+    func repeatedWalkStepsStayDistinct() async throws {
+        let repeatedStep = Step(
+            distance: 50,
+            streetName: "Loop Path",
+            relativeDirection: "CONTINUE",
+            elevationChange: nil,
+            lon: -122.33,
+            lat: 47.61
+        )
+        let walkLeg = Self.leg(mode: "WALK", steps: [repeatedStep, repeatedStep])
+        var inspectionError: Error?
+
+        defer { ViewHosting.expel() }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            var hasResumed = false
+            let sut = DirectionLegWalkView(leg: walkLeg) { view in
+                guard !hasResumed else { return }
+                hasResumed = true
+                do {
+                    let toggle = try view.inspect().find(ViewType.Button.self)
+                    try toggle.tap()
+                    let expanded = try view.inspect().findAll(ViewType.Text.self) { text in
+                        (try? text.string()) == repeatedStep.localizedInstruction
+                    }
+                    #expect(expanded.count == 2)
+
+                    try toggle.tap()
+                    let collapsed = try view.inspect().findAll(ViewType.Text.self) { text in
+                        (try? text.string()) == repeatedStep.localizedInstruction
+                    }
+                    #expect(collapsed.isEmpty)
+                } catch {
+                    inspectionError = error
+                }
+                continuation.resume()
+            }
+            ViewHosting.host(view: sut)
+        }
+
+        if let inspectionError {
+            throw inspectionError
+        }
+    }
+
     // MARK: - Naming the route
 
     /// The shape OTP 2.x returns for an MBTA subway leg: no short name, only a long one.
@@ -95,7 +140,8 @@ struct DirectionLegViewTests {
         routeLongName: String? = nil,
         agencyName: String? = nil,
         headsign: String? = nil,
-        transitLeg: Bool? = nil
+        transitLeg: Bool? = nil,
+        steps: [Step]? = nil
     ) -> Leg {
         Leg(
             startTime: Date(),
@@ -115,7 +161,7 @@ struct DirectionLegViewTests {
             realTime: false,
             streetNames: nil,
             pathway: nil,
-            steps: nil,
+            steps: steps,
             headsign: headsign,
             intermediateStops: nil,
             routeLongName: routeLongName
