@@ -460,6 +460,16 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         cancelPaging()
         stopLiveTimes()
 
+        // Capture any displayed route or open preview before clearing state.
+        let previewed: Itinerary?
+        if let displayed = mapCoordinator.displayedItinerary {
+            previewed = displayed
+        } else if case .preview(let trip) = activeSheet {
+            previewed = trip.itinerary
+        } else {
+            previewed = nil
+        }
+
         // Clear location selections
         selectedOrigin = nil
         selectedDestination = nil
@@ -472,8 +482,6 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         // Reset map state
         mapCoordinator.clearRoute()
         mapCoordinator.clearLocations()
-
-        // TODO: Notify that route preview ended
 
         // Clear error states
         errorMessage = nil
@@ -502,6 +510,10 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
 
         // Dismiss any active sheets
         activeSheet = nil
+
+        if let previewed {
+            post(Notifications.itineraryPreviewEnded, itinerary: previewed)
+        }
     }
 }
 
