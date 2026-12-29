@@ -135,6 +135,12 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
 
     private var resetCount = 0
 
+    /// Saves trip options off the main thread. Tests inject a handler to control completion order.
+    private let saveTripOptionsHandler: @Sendable (TripOptions) async -> Void
+
+    /// Handle to the latest scheduled trip-options save so writes stay serialized in change order.
+    private(set) var saveTripOptionsTask: Task<Void, Never>?
+
     /// Flag to prevent saving during initialization
     private var isInitializationComplete = false
 
@@ -147,7 +153,10 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         currentLocationProvider: @escaping @MainActor () async -> Location? = {
             await LocationManager.shared.getCurrentLocation()
         },
-        liveTimesEnvironment: LiveTripTimesEnvironment = LiveTripTimesEnvironment()
+        liveTimesEnvironment: LiveTripTimesEnvironment = LiveTripTimesEnvironment(),
+        saveTripOptionsHandler: @escaping @Sendable (TripOptions) async -> Void = { options in
+            UserDefaultsServices.shared.saveTripOptions(options)
+        }
     ) {
         self.config = config
         self.apiService = apiService
@@ -155,6 +164,7 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         self.notificationCenter = notificationCenter
         self.currentLocationProvider = currentLocationProvider
         self.liveTimesEnvironment = liveTimesEnvironment
+        self.saveTripOptionsHandler = saveTripOptionsHandler
         self.laterDepartures = (apiService as? LaterDeparturesService).map {
             LaterDepartures(service: $0, environment: liveTimesEnvironment)
         }
@@ -441,9 +451,12 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
             maxWalkingDistance: maxWalkingDistance,
             routePreference: routePreference
         )
-        // UserDefaults is thread-safe, use background task to avoid blocking main thread
-        Task.detached(priority: .background) {
-            UserDefaultsServices.shared.saveTripOptions(options)
+        let previousTask = saveTripOptionsTask
+        let handler = saveTripOptionsHandler
+        // Serialize detached writes so an older snapshot can never finish after a newer one.
+        saveTripOptionsTask = Task.detached(priority: .background) {
+            await previousTask?.value
+            await handler(options)
         }
     }
 

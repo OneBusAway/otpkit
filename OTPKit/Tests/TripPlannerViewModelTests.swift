@@ -44,7 +44,10 @@ struct TripPlannerViewModelTests {
         enabledModes: [TransportMode] = [.transit, .walk, .bike],
         mockAPIService: TestFixtures.MockAPIService? = nil,
         notificationCenter: NotificationCenter = .default,
-        currentLocationProvider: @escaping @MainActor () async -> Location? = { nil }
+        currentLocationProvider: @escaping @MainActor () async -> Location? = { nil },
+        saveTripOptionsHandler: @escaping @Sendable (TripOptions) async -> Void = { options in
+            UserDefaultsServices.shared.saveTripOptions(options)
+        }
     ) -> TripPlannerViewModel {
         // Clear UserDefaults before each test to ensure clean state
         let defaults = UserDefaults.standard
@@ -63,7 +66,8 @@ struct TripPlannerViewModelTests {
             apiService: apiService,
             mapCoordinator: mapCoordinator,
             notificationCenter: notificationCenter,
-            currentLocationProvider: currentLocationProvider
+            currentLocationProvider: currentLocationProvider,
+            saveTripOptionsHandler: saveTripOptionsHandler
         )
     }
 
@@ -1043,5 +1047,102 @@ struct TripPlannerViewModelTests {
             status: .authorizedWhenInUse
         ) == nil)
         #expect(viewModel.selectedOrigin == chosen)
+    }
+
+    // MARK: - Trip Options Persistence Tests
+
+    @Test("Rapid trip option changes save in order so the final combination wins")
+    func tripOptionSavesAreSerialized() async {
+        final class SaveGate: @unchecked Sendable {
+            private let lock = NSLock()
+            private var saved: [TripOptions] = []
+            private var startedFirst = false
+            private var firstStartedContinuation: CheckedContinuation<Void, Never>?
+            private var releaseFirstContinuation: CheckedContinuation<Void, Never>?
+            private var releasedFirst = false
+
+            var savedSnapshots: [TripOptions] {
+                lock.withLock { saved }
+            }
+
+            func waitUntilFirstStarted() async {
+                await withCheckedContinuation { continuation in
+                    let alreadyStarted = lock.withLock {
+                        if startedFirst {
+                            return true
+                        }
+                        firstStartedContinuation = continuation
+                        return false
+                    }
+                    if alreadyStarted {
+                        continuation.resume()
+                    }
+                }
+            }
+
+            func releaseFirst() {
+                let continuation: CheckedContinuation<Void, Never>? = lock.withLock {
+                    releasedFirst = true
+                    let pending = releaseFirstContinuation
+                    releaseFirstContinuation = nil
+                    return pending
+                }
+                continuation?.resume()
+            }
+
+            func record(_ options: TripOptions) async {
+                let isFirst = lock.withLock {
+                    if !startedFirst {
+                        startedFirst = true
+                        let started = firstStartedContinuation
+                        firstStartedContinuation = nil
+                        started?.resume()
+                        return true
+                    }
+                    return false
+                }
+
+                if isFirst {
+                    await withCheckedContinuation { continuation in
+                        let alreadyReleased = lock.withLock {
+                            if releasedFirst {
+                                return true
+                            }
+                            releaseFirstContinuation = continuation
+                            return false
+                        }
+                        if alreadyReleased {
+                            continuation.resume()
+                        }
+                    }
+                }
+
+                lock.withLock {
+                    saved.append(options)
+                }
+            }
+        }
+
+        let gate = SaveGate()
+        let viewModel = createViewModel { options in
+            await gate.record(options)
+        }
+
+        viewModel.isWheelchairAccessible = true
+        await gate.waitUntilFirstStarted()
+
+        viewModel.maxWalkingDistance = .halfMile
+        viewModel.routePreference = .fewestTransfers
+
+        #expect(gate.savedSnapshots.isEmpty)
+
+        gate.releaseFirst()
+        await viewModel.saveTripOptionsTask?.value
+
+        let final = gate.savedSnapshots.last
+        #expect(gate.savedSnapshots.count == 3)
+        #expect(final?.isWheelchairAccessible == true)
+        #expect(final?.maxWalkingDistance == .halfMile)
+        #expect(final?.routePreference == .fewestTransfers)
     }
 }
