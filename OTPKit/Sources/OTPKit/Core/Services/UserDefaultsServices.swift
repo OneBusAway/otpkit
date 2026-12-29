@@ -40,7 +40,7 @@ public final class UserDefaultsServices {
         let locationExists = locations.contains { existingLocation in
             existingLocation.title == data.title &&
             abs(existingLocation.latitude - data.latitude) < 0.0001 &&
-            abs(existingLocation.longitude - data.longitude) < 0.0001
+            Self.longitudeDifference(existingLocation.longitude, data.longitude) < 0.0001
         }
 
         if locationExists {
@@ -171,6 +171,11 @@ public final class UserDefaultsServices {
 }
 
 private extension UserDefaultsServices {
+    static func longitudeDifference(_ lhs: Double, _ rhs: Double) -> Double {
+        let raw = abs(lhs - rhs).truncatingRemainder(dividingBy: 360)
+        return min(raw, 360 - raw)
+    }
+
     func unreadableLocationsError(underlying: Error) -> Error {
         NSError(
             domain: "UserDefaults",
