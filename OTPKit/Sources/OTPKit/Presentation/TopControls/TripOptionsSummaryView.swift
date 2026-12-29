@@ -116,12 +116,30 @@ struct TripOptionsSummaryView: View {
 
     /// Formats date and time into readable string
     private func formatTime(date: Date, time: Date) -> String {
-        let calendar = Calendar.current
+        Self.formatTime(date: date, time: time)
+    }
 
-        // Combine date and time components
+    /// Formats the selected date and wall clock time without allowing a local spring-forward
+    /// DST gap to shift the displayed time away from the separate date/time sent to OTP.
+    static func formatTime(
+        date: Date,
+        time: Date,
+        calendar: Calendar = .current,
+        locale: Locale = .current
+    ) -> String {
+        let isDefault = calendar == .current && locale == .current
+        let timeText = formatTimeOnly(time, calendar: calendar, locale: locale, useCached: isDefault)
+
+        // Check today/tomorrow against the chosen date directly so a midnight DST gap cannot shift days.
+        if calendar.isDateInToday(date) {
+            return timeText
+        }
+        if calendar.isDateInTomorrow(date) {
+            return OTPLoc("trip_options.tomorrow_time", comment: "A time occurring tomorrow", timeText)
+        }
+
         let dateComponents = calendar.dateComponents([.year, .month, .day], from: date)
         let timeComponents = calendar.dateComponents([.hour, .minute], from: time)
-
         var combined = DateComponents()
         combined.year = dateComponents.year
         combined.month = dateComponents.month
@@ -129,27 +147,50 @@ struct TripOptionsSummaryView: View {
         combined.hour = timeComponents.hour
         combined.minute = timeComponents.minute
 
-        guard let combinedDate = calendar.date(from: combined) else {
-            return formatTimeOnly(time)
+        if let localDate = calendar.date(from: combined),
+           calendar.component(.hour, from: localDate) == timeComponents.hour,
+           calendar.component(.minute, from: localDate) == timeComponents.minute {
+            let formatter = isDefault
+                ? Self.dateTimeFormatter
+                : Self.makeDateTimeFormatter(calendar: calendar, locale: locale)
+            return formatter.string(from: localDate)
         }
 
-        // Check if it's today
-        if calendar.isDateInToday(combinedDate) {
-            return formatTimeOnly(time)
+        // The chosen wall time does not exist locally (spring-forward gap); format the raw
+        // wall components in GMT so the summary agrees with the separate date/time API fields.
+        var wallCalendar = Calendar(identifier: calendar.identifier)
+        wallCalendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        guard let wallDate = wallCalendar.date(from: combined) else {
+            return timeText
         }
+        return Self.makeDateTimeFormatter(calendar: wallCalendar, locale: locale).string(from: wallDate)
+    }
 
-        // Check if it's tomorrow
-        if calendar.isDateInTomorrow(combinedDate) {
-            return OTPLoc("trip_options.tomorrow_time", comment: "A time occurring tomorrow", formatTimeOnly(time))
-        }
-
-        // Otherwise show date and time
-        return Self.dateTimeFormatter.string(from: combinedDate)
+    private static func makeDateTimeFormatter(calendar: Calendar, locale: Locale) -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = locale
+        formatter.setLocalizedDateFormatFromTemplate("MMMdjmm")
+        return formatter
     }
 
     /// Formats time only, respects user's locale (e.g., "3:30 PM" or "15:30")
-    private func formatTimeOnly(_ time: Date) -> String {
-        Self.timeFormatter.string(from: time)
+    private static func formatTimeOnly(
+        _ time: Date,
+        calendar: Calendar,
+        locale: Locale,
+        useCached: Bool
+    ) -> String {
+        if useCached {
+            return Self.timeFormatter.string(from: time)
+        }
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = locale
+        formatter.timeStyle = .short
+        return formatter.string(from: time)
     }
 
     /// Formats walking distance for display
