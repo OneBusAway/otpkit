@@ -46,6 +46,9 @@ extension GraphQLAPIService: LaterDeparturesService {
             throw OTPKitError.invalidResponse()
         }
         let legs = answer.leg?.nextLegs ?? []
+        if legs.isEmpty, let firstError = envelope.errors?.first {
+            throw OTPKitError.apiError(firstError.message)
+        }
         return legs.map { $0.toLeg() }.sorted { $0.startTime < $1.startTime }
     }
 

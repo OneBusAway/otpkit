@@ -164,6 +164,66 @@ struct LaterDeparturesTests {
         }
     }
 
+    @Test("GraphQL errors with null or empty leg data throw instead of returning empty")
+    func errorWithNullOrEmptyDataThrows() async throws {
+        let payloads = [
+            (#"{"data":{"leg":null},"errors":[{"message":"Internal error"}]}"#, "Internal error"),
+            (#"{"data":{"leg":{"nextLegs":null}},"errors":[{"message":"Timeout"}]}"#, "Timeout"),
+            (#"{"data":{"leg":{"nextLegs":[]}},"errors":[{"message":"Upstream failure"}]}"#, "Upstream failure")
+        ]
+
+        for (body, expectedMessage) in payloads {
+            let (service, _) = service(answering: Data(body.utf8))
+            do {
+                _ = try await service.fetchLaterDepartures(after: "leg", count: 3)
+                Issue.record("Expected apiError(\(expectedMessage)) for payload: \(body)")
+            } catch let error as OTPKitError {
+                guard case .apiError(let message, _) = error else {
+                    Issue.record("Expected .apiError, got \(error)")
+                    continue
+                }
+                #expect(message == expectedMessage)
+            }
+        }
+    }
+
+    @Test("Partial GraphQL errors keep returned departures")
+    func partialErrorWithDeparturesKeepsDepartures() async throws {
+        var json = try #require(try JSONSerialization.jsonObject(
+            with: Fixtures.loadData(file: "graphql_later_departures.json")
+        ) as? [String: Any])
+        json["errors"] = [["message": "Partial warning"]]
+        let (service, _) = service(answering: try JSONSerialization.data(withJSONObject: json))
+
+        let departures = try await service.fetchLaterDepartures(after: "leg", count: 3)
+        #expect(departures.count == 3)
+    }
+
+    @Test("A GraphQL error with null leg keeps cached departures and backs off")
+    func graphQLErrorWithNullLegKeepsCachedDeparturesAndBacksOff() async throws {
+        let loader = AnsweringDataLoader(answers: [
+            Fixtures.loadData(file: "graphql_later_departures.json"),
+            Data(#"{"data":{"leg":null},"errors":[{"message":"Internal error"}]}"#.utf8)
+        ])
+        let service = GraphQLAPIService(baseURL: URL(string: "https://otp.example.com/otp/")!, dataLoader: loader)
+        var store: LaterDepartures?
+        var waits: [Duration] = []
+        var cachedCounts: [Int?] = []
+        var environment = LiveTripTimesEnvironment.fixed(now: .now)
+        environment.sleep = { duration in
+            waits.append(duration)
+            cachedCounts.append(store?.departures(after: "the-33", now: .distantPast)?.count)
+            if waits.count == 2 { throw CancellationError() }
+        }
+        let laterDepartures = LaterDepartures(service: service, environment: environment)
+        store = laterDepartures
+
+        await laterDepartures.keepFresh(after: "the-33")
+
+        #expect(waits == [.seconds(30), .seconds(60)])
+        #expect(cachedCounts == [3, 3])
+    }
+
     // MARK: - When the Rail Offers Them
 
     @Test("A plan's own times never miss a connection")
@@ -498,13 +558,17 @@ struct LaterDeparturesTests {
 
 // MARK: - Test Doubles
 
-/// Answers every request with `answer`, and keeps each request's body.
+/// Answers each request with the next queued payload (or repeats the last), and keeps each request's body.
 private final class AnsweringDataLoader: NSObject, URLDataLoader {
-    private let answer: Data
+    private var answers: [Data]
     private(set) var bodies: [Data] = []
 
-    init(answer: Data) {
-        self.answer = answer
+    convenience init(answer: Data) {
+        self.init(answers: [answer])
+    }
+
+    init(answers: [Data]) {
+        self.answers = answers
     }
 
     func dataTask(
@@ -517,7 +581,8 @@ private final class AnsweringDataLoader: NSObject, URLDataLoader {
     func data(for request: URLRequest) async throws -> (Data, URLResponse) {
         bodies.append(request.httpBody ?? Data())
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
-        return (answer, response)
+        let payload = answers.count > 1 ? answers.removeFirst() : answers[0]
+        return (payload, response)
     }
 }
 
