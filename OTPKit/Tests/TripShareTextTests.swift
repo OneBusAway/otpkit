@@ -182,6 +182,40 @@ struct TripShareTextTests {
         #expect(!returning.text.contains("Current Location"))
     }
 
+    @Test("A saved current location stays recognized even after its localized labels no longer match")
+    func currentLocationSurvivesLanguageSwitch() throws {
+        let walk = Self.leg("WALK", Self.place("Origin"), Self.place("Destination"), at: 0, minutes: 12)
+        let original = Location.currentLocation(from: .init(latitude: 47.6, longitude: -122.3))
+        let encoded = try JSONEncoder().encode(original)
+        var json = try #require(try JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        // Simulate decoding in a different app language than the one used when encoding.
+        json["title"] = "Ubicación actual"
+        json["subTitle"] = "Ubicación GPS"
+        let decoded = try JSONDecoder().decode(Location.self, from: JSONSerialization.data(withJSONObject: json))
+
+        #expect(decoded.isCurrentLocation)
+
+        let airport = TestHelpers.location(title: "Airport", lat: 47.4, lon: -122.3)
+        let leaving = TripShareText(origin: decoded, destination: airport, itinerary: Self.itinerary([walk]))
+        #expect(leaving.title == "Trip to Airport")
+        #expect(!leaving.text.contains("Ubicación actual"))
+    }
+
+    @Test("Legacy current-location JSON without a marker falls back to localized labels")
+    func legacyCurrentLocationFallback() throws {
+        let current = Location.currentLocation(from: .init(latitude: 47.6, longitude: -122.3))
+        let json: [String: Any] = [
+            "id": UUID().uuidString,
+            "title": current.title,
+            "subTitle": current.subTitle,
+            "latitude": 47.6,
+            "longitude": -122.3,
+            "date": 0.0
+        ]
+        let decoded = try JSONDecoder().decode(Location.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(decoded.isCurrentLocation)
+    }
+
     @Test("Every language keeps each name and time, and Arabic lines start right to left")
     func everyLanguage() throws {
         let keys = ["share.title_fmt", "share.title_to_fmt", "share.ride_fmt", "share.times_may_change", "share.trip"]

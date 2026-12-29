@@ -17,16 +17,40 @@ public struct Location: Identifiable, Codable, Equatable, Hashable {
     public let longitude: Double
     public var date: Date = Date()
 
+    /// Persisted marker distinguishing a GPS current-location entry from a named place
+    /// even if the app language changes after encoding. `nil` for legacy entries saved
+    /// before this marker existed.
+    private let isCurrentLocationMarker: Bool?
+
     public var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
     }
 
     public init(id: UUID = UUID(), title: String, subTitle: String, latitude: Double, longitude: Double) {
+        self.init(
+            id: id,
+            title: title,
+            subTitle: subTitle,
+            latitude: latitude,
+            longitude: longitude,
+            isCurrentLocationMarker: nil
+        )
+    }
+
+    private init(
+        id: UUID = UUID(),
+        title: String,
+        subTitle: String,
+        latitude: Double,
+        longitude: Double,
+        isCurrentLocationMarker: Bool?
+    ) {
         self.id = id
         self.title = title
         self.subTitle = subTitle
         self.latitude = latitude
         self.longitude = longitude
+        self.isCurrentLocationMarker = isCurrentLocationMarker
     }
 
     /// Builds the "Current Location" entry shown wherever the user's own position is offered
@@ -37,13 +61,17 @@ public struct Location: Identifiable, Codable, Equatable, Hashable {
             title: OTPLoc("location_picker.current_location_title", comment: "Name given to the device's location"),
             subTitle: OTPLoc("location_picker.gps_location_subtitle", comment: "Subtitle for the device's location"),
             latitude: coordinate.latitude,
-            longitude: coordinate.longitude
+            longitude: coordinate.longitude,
+            isCurrentLocationMarker: true
         )
     }
 
     /// True when this is the entry `currentLocation(from:)` builds: the rider's own position,
     /// which names nothing to anyone else.
     var isCurrentLocation: Bool {
+        if let isCurrentLocationMarker {
+            return isCurrentLocationMarker
+        }
         let current = Location.currentLocation(from: coordinate)
         return title == current.title && subTitle == current.subTitle
     }
