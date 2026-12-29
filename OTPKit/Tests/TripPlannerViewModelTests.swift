@@ -1145,4 +1145,43 @@ struct TripPlannerViewModelTests {
         #expect(final?.maxWalkingDistance == .halfMile)
         #expect(final?.routePreference == .fewestTransfers)
     }
+
+    // MARK: - Fallback Request Clock Tests
+
+    @Test("Fallback request date and time share one instant across midnight")
+    func fallbackDateTimeUsesSingleInstant() {
+        let beforeMidnight = Date(timeIntervalSince1970: 1_798_588_799) // 2026-12-29 23:59:59 UTC
+        let afterMidnight = Date(timeIntervalSince1970: 1_798_588_801)  // 2026-12-30 00:00:01 UTC
+        let instants = [beforeMidnight, afterMidnight]
+        var index = 0
+        let clock: () -> Date = {
+            defer { index += 1 }
+            return instants[min(index, instants.count - 1)]
+        }
+
+        let viewModel = createViewModel()
+        viewModel.timePreference = .departAt
+        viewModel.departureDate = nil
+        viewModel.departureTime = nil
+
+        let (departDate, departTime) = viewModel.getRequestDateTime(now: clock)
+        #expect(index == 1)
+        #expect(departDate == beforeMidnight)
+        #expect(departTime == beforeMidnight)
+
+        index = 0
+        viewModel.timePreference = .arriveBy
+        let (arriveDate, arriveTime) = viewModel.getRequestDateTime(now: clock)
+        #expect(index == 1)
+        #expect(arriveDate == beforeMidnight)
+        #expect(arriveTime == beforeMidnight)
+
+        index = 0
+        viewModel.departureDate = beforeMidnight
+        viewModel.departureTime = afterMidnight
+        let (explicitDate, explicitTime) = viewModel.getRequestDateTime(now: clock)
+        #expect(index == 0)
+        #expect(explicitDate == beforeMidnight)
+        #expect(explicitTime == afterMidnight)
+    }
 }

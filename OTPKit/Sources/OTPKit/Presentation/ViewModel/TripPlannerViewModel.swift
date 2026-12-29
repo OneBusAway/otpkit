@@ -345,17 +345,19 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
 
     /// Determines the appropriate date and time for the trip request based on time preference
     /// - Returns: A tuple containing the date and time to use for the request
-    private func getRequestDateTime() -> (Date, Date) {
+    func getRequestDateTime(now: () -> Date = Date.init) -> (Date, Date) {
         switch timePreference {
         case .leaveNow:
             // Use current date and time
-            let now = Date()
-            return (now, now)
+            let instant = now()
+            return (instant, instant)
         case .departAt, .arriveBy:
-            // Use stored departure date and time, fallback to current if nil
-            let requestDate = departureDate ?? Date()
-            let requestTime = departureTime ?? Date()
-            return (requestDate, requestTime)
+            // Capture a single fallback instant so date and time cannot straddle midnight.
+            if let departureDate, let departureTime {
+                return (departureDate, departureTime)
+            }
+            let instant = now()
+            return (departureDate ?? instant, departureTime ?? instant)
         }
     }
 
