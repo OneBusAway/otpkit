@@ -79,8 +79,12 @@ public final class UserDefaultsServices {
             )
         )
 
-        // Replace any equal Location so the fresher `date` brings it back to the top.
-        locations.update(with: data)
+        // Replace any equal Location without regressing its `date` to an older timestamp.
+        var entry = data
+        if let existingIndex = locations.firstIndex(of: data), locations[existingIndex].date > entry.date {
+            entry.date = locations[existingIndex].date
+        }
+        locations.update(with: entry)
         return encodeAndSave(locations, forKey: recentLocationsKey)
     }
 
