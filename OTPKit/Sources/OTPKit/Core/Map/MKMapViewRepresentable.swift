@@ -96,6 +96,7 @@ public struct OTPMapView: View {
     // MARK: - Properties
 
     @State private var mapProvider: OTPMapProvider?
+    @State private var notifiedProviderID: ObjectIdentifier?
 
     let initialRegion: MKCoordinateRegion
     let showsUserLocation: Bool
@@ -131,12 +132,20 @@ public struct OTPMapView: View {
             showsUserLocation: showsUserLocation,
             mapType: mapType
         )
-        .onAppear {
-            if let provider = mapProvider {
-                // Create coordinator with actual map provider
-                let coordinator = MapCoordinator(mapProvider: provider)
-                onMapReadyCallback(coordinator)
-            }
+        .onChange(of: mapProvider.map(ObjectIdentifier.init)) { _, _ in
+            notifyMapReadyIfNeeded()
         }
+        .onAppear {
+            notifyMapReadyIfNeeded()
+        }
+    }
+
+    private func notifyMapReadyIfNeeded() {
+        guard let provider = mapProvider else { return }
+        let providerID = ObjectIdentifier(provider)
+        guard notifiedProviderID != providerID else { return }
+        notifiedProviderID = providerID
+        let coordinator = MapCoordinator(mapProvider: provider)
+        onMapReadyCallback(coordinator)
     }
 }
