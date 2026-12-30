@@ -15,8 +15,10 @@
  */
 
 import MapKit
+import SwiftUI
 import Testing
 import UIKit
+import ViewInspector
 @testable import OTPKit
 
 @Suite("MKMapViewAdapter Tests")
@@ -65,5 +67,94 @@ struct MKMapViewAdapterTests {
         }
 
         #expect(mapView.delegate == nil)
+    }
+
+    @Test("OTPMapView invokes onMapReady once on initial mount")
+    func otpMapViewInvokesOnMapReadyOnceOnMount() async {
+        let region = MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: 47.6062, longitude: -122.3321),
+            span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
+        )
+
+        var readyCoordinators: [MapCoordinator] = []
+        let view = OTPMapView(initialRegion: region) { coordinator in
+            readyCoordinators.append(coordinator)
+        }
+
+        defer { ViewHosting.expel() }
+
+        await withCheckedContinuation { continuation in
+            var hasResumed = false
+            ViewHosting.host(
+                view: view.onAppear {
+                    guard !hasResumed else { return }
+                    hasResumed = true
+                    // Drain main queue so MKMapViewRepresentable's DispatchQueue.main.async
+                    // adapter assignment and SwiftUI's resulting state update run.
+                    DispatchQueue.main.async {
+                        DispatchQueue.main.async {
+                            continuation.resume()
+                        }
+                    }
+                }
+            )
+        }
+
+        #expect(readyCoordinators.count == 1)
+    }
+
+    @Test("OTPMapView does not invoke onMapReady a second time when reappearing")
+    func otpMapViewDoesNotDuplicateCoordinatorOnReappear() async {
+        final class HostModel: ObservableObject {
+            @Published var tab = 0
+        }
+
+        struct TabHost: View {
+            @ObservedObject var model: HostModel
+            let region: MKCoordinateRegion
+            let onReady: (MapCoordinator) -> Void
+
+            var body: some View {
+                TabView(selection: $model.tab) {
+                    OTPMapView(initialRegion: region, onMapReady: onReady)
+                        .tag(0)
+                    Text("Other")
+                        .tag(1)
+                }
+            }
+        }
+
+        let region = MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: 47.6062, longitude: -122.3321),
+            span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
+        )
+        let model = HostModel()
+        var readyCount = 0
+
+        defer { ViewHosting.expel() }
+
+        await withCheckedContinuation { continuation in
+            var hasResumed = false
+            ViewHosting.host(
+                view: TabHost(model: model, region: region) { _ in
+                    readyCount += 1
+                }
+                .onAppear {
+                    guard !hasResumed else { return }
+                    hasResumed = true
+                    DispatchQueue.main.async {
+                        model.tab = 1
+                        DispatchQueue.main.async {
+                            model.tab = 0
+                            DispatchQueue.main.async {
+                                continuation.resume()
+                            }
+                        }
+                    }
+                }
+            )
+        }
+
+        #expect(readyCount == 1)
     }
 }
