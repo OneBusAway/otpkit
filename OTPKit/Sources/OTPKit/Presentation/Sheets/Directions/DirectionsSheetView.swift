@@ -101,11 +101,11 @@ struct DirectionsSheetView: View {
         }
         .onAppear {
             // Pre-trip, open at the overview height so the rider sees the whole
-            // plan and the Start Trip button; the tip detent hides both.
+            // plan and the Start Trip button; the tip detent hides both. Once
+            // underway, reset to the tip instead of inheriting the previous
+            // trip's expanded detent (End Trip only lives there).
             let progress = TripProgress(itinerary: itinerary, now: Date())
-            if !hasStarted(progress) {
-                sheetDetent = .medium
-            }
+            sheetDetent = hasStarted(progress) ? Self.tipDetent : .medium
             updateMap(now: Date())
             tripPlannerVM.setLiveTimesOnScreen(true)
         }
