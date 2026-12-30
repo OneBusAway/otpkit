@@ -98,8 +98,9 @@ struct TripPlannerResultsViewTests {
         let goButton = try stack.button(1)
 
         // Neither button wraps another button.
-        #expect(try previewButton.findAll(ViewType.Button.self).isEmpty)
-        #expect(try goButton.findAll(ViewType.Button.self).isEmpty)
+        #expect(try row.inspect().findAll(ViewType.Button.self).count == 2)
+        #expect(try previewButton.labelView().findAll(ViewType.Button.self).isEmpty)
+        #expect(try goButton.labelView().findAll(ViewType.Button.self).isEmpty)
 
         try goButton.tap()
         #expect(selectedCount == 1)
