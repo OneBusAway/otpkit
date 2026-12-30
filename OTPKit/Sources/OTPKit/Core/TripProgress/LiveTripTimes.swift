@@ -243,7 +243,7 @@ final class LiveTripTimes {
     static func waitForLookahead(itinerary: Itinerary, now: Date) -> Duration? {
         guard let nextStart = pendingLegs(in: itinerary, now: now).map(\.startTime).min() else { return nil }
         let untilLookahead = nextStart.timeIntervalSince(now) - lookahead
-        return untilLookahead > 0 ? .seconds(Int(untilLookahead.rounded())) : nil
+        return untilLookahead > 0 ? .seconds(untilLookahead.rounded(.up)) : nil
     }
 
     // MARK: - App Lifecycle

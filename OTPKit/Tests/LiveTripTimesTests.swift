@@ -549,6 +549,50 @@ struct LiveTripTimesTests {
         #expect(service.requestedIDs.count == 1)
     }
 
+    @Test("Fractional waits before the lookahead window round up instead of returning zero")
+    func fractionalLookaheadRoundsUpWithoutZeroWait() throws {
+        let planned = try plannedItinerary()
+        let firstRide = planned.legs[1].startTime
+        let boundary = firstRide.addingTimeInterval(-LiveTripTimes.lookahead)
+
+        #expect(LiveTripTimes.waitForLookahead(itinerary: planned, now: boundary) == nil)
+        #expect(LiveTripTimes.waitForLookahead(itinerary: planned, now: boundary.addingTimeInterval(-0.001)) == .seconds(1))
+        #expect(LiveTripTimes.waitForLookahead(itinerary: planned, now: boundary.addingTimeInterval(-0.25)) == .seconds(1))
+        #expect(LiveTripTimes.waitForLookahead(itinerary: planned, now: boundary.addingTimeInterval(-0.49)) == .seconds(1))
+        #expect(LiveTripTimes.waitForLookahead(itinerary: planned, now: boundary.addingTimeInterval(-1.4)) == .seconds(2))
+    }
+
+    @Test("Starting just before the lookahead boundary sleeps once and fetches instead of spinning", .timeLimit(.minutes(5)))
+    func loopDoesNotSpinBeforeLookaheadBoundary() async throws {
+        let planned = try plannedItinerary()
+        let firstRide = planned.legs[1].startTime
+        let justBeforeLookahead = firstRide.addingTimeInterval(-(LiveTripTimes.lookahead + 0.25))
+        let service = ScriptedLegTimesService(answers: [.success(try await fetchedTimes())])
+        let clock = TestClock(now: justBeforeLookahead)
+        var waits: [Duration] = []
+        var environment = LiveTripTimesEnvironment()
+        environment.now = { clock.now }
+        environment.sleep = { delay in
+            waits.append(delay)
+            if waits.count >= 5 {
+                throw CancellationError()
+            }
+            if service.requestedIDs.isEmpty {
+                let seconds = Double(delay.components.seconds) + Double(delay.components.attoseconds) / 1e18
+                clock.now = clock.now.addingTimeInterval(seconds)
+            } else {
+                clock.now = planned.endTime.addingTimeInterval(LiveTripTimes.gracePeriod)
+            }
+        }
+        let times = LiveTripTimes(itinerary: planned, service: service, environment: environment) { _ in }
+
+        times.start()
+        await times.runningTask?.value
+
+        #expect(waits == [.seconds(1), .seconds(30)])
+        #expect(service.requestedIDs.count == 1)
+    }
+
     @Test("A fetch applies the trip's new times and reports them once")
     func refreshAppliesAndReports() async throws {
         let planned = try plannedItinerary()
