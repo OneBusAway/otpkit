@@ -311,7 +311,7 @@ private func decodeSingleCoordinate(byteArray: UnsafeRawBufferPointer, length: I
         componentCounter += 1
     } while ((currentChar & 0x20) == 0x20) && (position < length) && (componentCounter < 6)
 
-    if componentCounter == 6, (currentChar & 0x20) == 0x20 {
+    if (currentChar & 0x20) == 0x20 {
         throw PolylineError.singleCoordinateDecodingError
     }
 
