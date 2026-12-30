@@ -36,9 +36,10 @@ public final class UserDefaultsServices {
             read: getFavoriteLocationsData
         )
 
-        // Check if location already exists (by title and coordinates to avoid duplicates)
+        // Check if location already exists (by title, subtitle, and coordinates to avoid duplicates)
         let locationExists = locations.contains { existingLocation in
             existingLocation.title == data.title &&
+            existingLocation.subTitle == data.subTitle &&
             abs(existingLocation.latitude - data.latitude) < 0.0001 &&
             Self.longitudeDifference(existingLocation.longitude, data.longitude) < 0.0001
         }

@@ -373,6 +373,23 @@ struct UserDefaultsServicesTests {
         #expect(try zeroServices.getFavoriteLocationsData().get().count == 1)
     }
 
+    @Test("saveFavoriteLocationData keeps entries with identical title and nearby coordinates when subtitles differ")
+    func saveFavoriteKeepsDistinctSubtitles() throws {
+        let (services, cleanup) = makeIsolatedServices()
+        defer { cleanup() }
+
+        let platformA = makeLocation(title: "King Street Station", subTitle: "Platform A", lat: 47.5984, lon: -122.3299, date: Date(timeIntervalSince1970: 1_000))
+        let platformB = makeLocation(title: "King Street Station", subTitle: "Platform B", lat: 47.59841, lon: -122.32991, date: Date(timeIntervalSince1970: 2_000))
+        let platformADuplicate = makeLocation(title: "King Street Station", subTitle: "Platform A", lat: 47.59842, lon: -122.32992, date: Date(timeIntervalSince1970: 3_000))
+
+        _ = try services.saveFavoriteLocationData(data: platformA).get()
+        _ = try services.saveFavoriteLocationData(data: platformB).get()
+        _ = try services.saveFavoriteLocationData(data: platformADuplicate).get()
+
+        let favorites = try services.getFavoriteLocationsData().get()
+        #expect(favorites.map(\.subTitle) == ["Platform A", "Platform B"])
+    }
+
     private func assertWriteBacksUpCorruptDataAndRecovers(
         key: String,
         write: (UserDefaultsServices, Location) -> Result<Void, Error>,
