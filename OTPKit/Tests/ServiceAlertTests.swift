@@ -386,6 +386,12 @@ struct ServiceAlertTests {
         #expect(PlainText.from(html: "<p>A<br-x>B</p>") == "AB")
     }
 
+    @Test("Preformatted blocks keep their source newlines")
+    func preformattedLineBreaks() {
+        #expect(PlainText.from(html: "<p>Temp\nschedule:</p><pre>10:00 Stop A\n10:15 Stop B</pre>")
+                == "Temp schedule:\n\n10:00 Stop A\n10:15 Stop B")
+    }
+
     @Test("Adjacent table cells stay separated")
     func tableCellsStaySeparated() {
         #expect(PlainText.from(html: "<table><tr><td>Route 7</td><td>Cancelled</td></tr></table>") == "Route 7 Cancelled")

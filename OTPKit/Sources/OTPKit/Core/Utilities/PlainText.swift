@@ -69,18 +69,36 @@ enum PlainText {
         }
     }
 
-    /// Line breaks in markup come from its tags, not from the source's own newlines.
+    /// Line breaks in markup come from its tags, except inside `<pre>` blocks.
     private static func textFromMarkup(_ html: String) -> String {
-        html
-            .replacingOccurrences(of: "\n", with: " ")
+        let withoutRawText = html
             .replacing(#/(?is)<script\b[^>]*>.*?<\/script\s*>/#, with: "")
             .replacing(#/(?is)<style\b[^>]*>.*?<\/style\s*>/#, with: "")
+        return collapseMarkupNewlines(in: withoutRawText)
             .replacing(#/(?i)<br(?=[\s\/>])[^>]*>/#, with: "\n")
             .replacing(#/(?i)<li\b[^>]*>/#, with: "\n• ")
             .replacing(#/(?i)<\/?(p|div|ul|ol|li|h[1-6]|table|tr|blockquote|section|article|address)\b[^>]*>/#, with: "\n")
             .replacing(#/(?i)<\/?(td|th)\b[^>]*>/#, with: " ")
             .replacing(#/<\/?[a-zA-Z][^>]*>/#, with: "")
             .replacing(#/<![^>]*>/#, with: "")
+    }
+
+    /// Replaces source newlines with spaces outside `<pre>` while keeping row boundaries inside it.
+    private static func collapseMarkupNewlines(in html: String) -> String {
+        let prePattern = #/(?is)(<pre\b[^>]*>)(.*?)(<\/pre\s*>)/#
+        var result = ""
+        var cursor = html.startIndex
+
+        for match in html.matches(of: prePattern) {
+            result.append(html[cursor..<match.range.lowerBound].replacingOccurrences(of: "\n", with: " "))
+            result.append("\n")
+            result.append(contentsOf: match.output.2)
+            result.append("\n")
+            cursor = match.range.upperBound
+        }
+
+        result.append(html[cursor...].replacingOccurrences(of: "\n", with: " "))
+        return result
     }
 
     /// Decodes character references in one pass, so "&amp;lt;" stays "&lt;".
