@@ -133,9 +133,10 @@ extension Itinerary {
     /// wait at the stop grows instead. A leg after a ride that now ends after `now` has
     /// not begun, whatever its planned start: the rider is still on that ride.
     ///
-    /// The ride total changes by as much as the rides do, and the wait total by as much
-    /// as the gaps between the legs do, so a wait that grows at a transfer shows in
-    /// `waitingTime`.
+    /// The ride total changes by as much as the rides do. The wait total keeps any
+    /// non-gap wait reported by the server (`max(0, waitingTime - gaps)`) plus the
+    /// current gaps between the legs, so a wait that grows at a transfer shows in
+    /// `waitingTime` without going negative or drifting across repeated refreshes.
     func updating(with times: [String: LegTimes], now: Date) -> Itinerary {
         guard !times.isEmpty, let firstLeg = legs.first, let lastLeg = legs.last else { return self }
 
@@ -182,7 +183,7 @@ extension Itinerary {
             endTime: endTime.addingTimeInterval(endShift),
             walkTime: walkTime,
             transitTime: transitTime + transitChange,
-            waitingTime: waitingTime + Self.waiting(between: updatedLegs) - Self.waiting(between: legs),
+            waitingTime: max(0, waitingTime - Self.waiting(between: legs)) + Self.waiting(between: updatedLegs),
             walkDistance: walkDistance,
             walkLimitExceeded: walkLimitExceeded,
             elevationLost: elevationLost,
