@@ -50,4 +50,10 @@ struct LocationRowViewTests {
         let texts = try view.inspect().findAll(ViewType.Text.self).map { try $0.string() }
         #expect(texts == ["Space Needle"])
     }
+
+    @Test("Uses semantic Dynamic Type fonts for leading icon and trailing chevron")
+    func usesDynamicTypeForIcons() {
+        #expect(LocationRowView.leadingIconFont == .title3)
+        #expect(LocationRowView.chevronFont == .subheadline.weight(.medium))
+    }
 }
