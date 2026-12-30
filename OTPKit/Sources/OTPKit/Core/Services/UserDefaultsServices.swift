@@ -70,6 +70,17 @@ public final class UserDefaultsServices {
             .map { $0.sorted { $0.date > $1.date } }
     }
 
+    /// Loads recent locations and maps read failures to a logged user-facing message.
+    func loadRecentLocationsState() -> (locations: [Location], errorMessage: String?) {
+        switch getRecentLocations() {
+        case .success(let locations):
+            return (locations, nil)
+        case .failure(let error):
+            Logger.main.error("Failed to load recent locations: \(error.localizedDescription)")
+            return ([], error.localizedDescription)
+        }
+    }
+
     func saveRecentLocations(data: Location) -> Result<Void, Error> {
         var locations = Set(
             loadCollectionForWrite(
