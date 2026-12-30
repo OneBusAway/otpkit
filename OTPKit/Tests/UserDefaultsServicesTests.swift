@@ -347,6 +347,32 @@ struct UserDefaultsServicesTests {
         #expect(try services.getFavoriteLocationsData().get().map(\.title) == ["Seattle Aquarium"])
     }
 
+    @Test("saveFavoriteLocationData deduplicates across the antimeridian the same as near zero longitude")
+    func saveFavoriteDeduplicatesAcrossDateLine() throws {
+        let (services, cleanup) = makeIsolatedServices()
+        defer { cleanup() }
+
+        let eastOfDateLine = makeLocation(title: "Stop", subTitle: "A", lat: 0, lon: 179.99999, date: Date(timeIntervalSince1970: 1_000))
+        let westOfDateLine = makeLocation(title: "Stop", subTitle: "A", lat: 0, lon: -179.99999, date: Date(timeIntervalSince1970: 2_000))
+        let fartherWest = makeLocation(title: "Stop", subTitle: "B", lat: 0, lon: -179.9999, date: Date(timeIntervalSince1970: 3_000))
+
+        _ = try services.saveFavoriteLocationData(data: eastOfDateLine).get()
+        _ = try services.saveFavoriteLocationData(data: westOfDateLine).get()
+        #expect(try services.getFavoriteLocationsData().get().count == 1)
+
+        // 0.00011° apart across the date line stays distinct.
+        _ = try services.saveFavoriteLocationData(data: fartherWest).get()
+        #expect(try services.getFavoriteLocationsData().get().count == 2)
+
+        let (zeroServices, zeroCleanup) = makeIsolatedServices()
+        defer { zeroCleanup() }
+        let justEast = makeLocation(title: "Zero", subTitle: "A", lat: 0, lon: 0.00001, date: Date(timeIntervalSince1970: 1_000))
+        let justWest = makeLocation(title: "Zero", subTitle: "A", lat: 0, lon: -0.00001, date: Date(timeIntervalSince1970: 2_000))
+        _ = try zeroServices.saveFavoriteLocationData(data: justEast).get()
+        _ = try zeroServices.saveFavoriteLocationData(data: justWest).get()
+        #expect(try zeroServices.getFavoriteLocationsData().get().count == 1)
+    }
+
     private func assertWriteBacksUpCorruptDataAndRecovers(
         key: String,
         write: (UserDefaultsServices, Location) -> Result<Void, Error>,
