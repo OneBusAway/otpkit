@@ -38,7 +38,8 @@ extension Leg {
     /// This leg with the times the server has for it now. Everything else, its id
     /// and its shape included, stays as planned.
     func with(_ times: LegTimes) -> Leg {
-        copy(
+        guard times.endTime >= times.startTime else { return self }
+        return copy(
             startTime: times.startTime,
             endTime: times.endTime,
             duration: Int(times.endTime.timeIntervalSince(times.startTime).rounded()),
@@ -142,7 +143,7 @@ extension Itinerary {
         var startShifts: [Int: TimeInterval] = [:]
         var endShifts: [Int: TimeInterval] = [:]
         for index in legs.indices {
-            guard let id = legs[index].id, let current = times[id] else { continue }
+            guard let id = legs[index].id, let current = times[id], current.endTime >= current.startTime else { continue }
             startShifts[index] = current.startTime.timeIntervalSince(legs[index].startTime)
             endShifts[index] = current.endTime.timeIntervalSince(legs[index].endTime)
             updatedLegs[index] = legs[index].with(current)
