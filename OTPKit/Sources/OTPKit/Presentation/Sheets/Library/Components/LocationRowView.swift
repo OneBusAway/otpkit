@@ -8,9 +8,6 @@
 import SwiftUI
 
 struct LocationRowView: View {
-    static let leadingIconFont: Font = .title3
-    static let chevronFont: Font = .subheadline.weight(.medium)
-
     let location: Location
     var showHeart: Bool = false
     var showClock: Bool = false
@@ -23,17 +20,17 @@ struct LocationRowView: View {
             // Icon
             if showHeart {
                 Image(systemName: "heart.fill")
-                    .font(Self.leadingIconFont)
+                    .font(.title3)
                     .foregroundColor(.red)
                     .frame(width: iconWidth)
             } else if showClock {
                 Image(systemName: "clock.fill")
-                    .font(Self.leadingIconFont)
+                    .font(.title3)
                     .foregroundColor(theme.primaryColor)
                     .frame(width: iconWidth)
             } else {
                 Image(systemName: "mappin.circle.fill")
-                    .font(Self.leadingIconFont)
+                    .font(.title3)
                     .foregroundColor(theme.primaryColor)
                     .frame(width: iconWidth)
             }
@@ -57,7 +54,7 @@ struct LocationRowView: View {
 
             // Arrow
             Image(systemName: "chevron.right")
-                .font(Self.chevronFont)
+                .font(.subheadline.weight(.medium))
                 .foregroundColor(theme.secondaryColor)
         }
         .padding(.vertical, 8)
