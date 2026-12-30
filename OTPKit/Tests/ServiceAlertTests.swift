@@ -366,6 +366,12 @@ struct ServiceAlertTests {
         #expect(PlainText.from(html: "Fares < $2 today\r\nStop #2690\r\n\r\n\r\n\r\nStop #2710") == "Fares < $2 today\nStop #2690\n\nStop #2710")
     }
 
+    @Test("Literal angle-bracketed route labels stay intact in plain-text alerts")
+    func literalAngleBracketLabelPreserved() {
+        #expect(PlainText.from(html: "Board <Express> at bay 4") == "Board <Express> at bay 4")
+        #expect(PlainText.from(html: "Board <Express> at bay 4\nCheck signs.") == "Board <Express> at bay 4\nCheck signs.")
+    }
+
     @Test("In markup, the source's own newlines and runs of spaces are just spaces")
     func markupWhitespace() {
         #expect(PlainText.from(html: "<p>Buses will\n   use   the\talternate stop.</p>") == "Buses will use the alternate stop.")
