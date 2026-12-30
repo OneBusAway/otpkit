@@ -37,15 +37,31 @@ struct SearchCompletionRowTests {
         override var subtitle: String { stubSubtitle }
     }
 
-    @Test("Uses semantic Dynamic Type styles and renders full title and subtitle")
+    @Test("Applies semantic Dynamic Type fonts and renders full title and subtitle")
     func usesDynamicTypeAndRendersText() throws {
         let title = "Downtown Transit Center — Northbound Express Bay 4"
         let subtitle = "3rd Ave & Pike St, Seattle, WA"
         let view = SearchCompletionRow(completion: StubCompletion(title: title, subtitle: subtitle)) {}
 
-        let texts = try view.inspect().findAll(ViewType.Text.self).map { try $0.string() }
-        #expect(texts == [title, subtitle])
-        #expect(SearchCompletionRow.titleFont == .body.weight(.medium))
-        #expect(SearchCompletionRow.subtitleFont == .subheadline)
+        let inspected = try view.inspect()
+        let texts = inspected.findAll(ViewType.Text.self)
+        #expect(try texts.map { try $0.string() } == [title, subtitle])
+        #expect(try texts[0].attributes().font() == .body.weight(.medium))
+        #expect(try texts[1].attributes().font() == .subheadline)
+
+        let images = inspected.findAll(ViewType.Image.self)
+        #expect(images.count == 2)
+        #expect(try images[0].font() == .title3)
+        #expect(try images[1].font() == .caption)
+    }
+
+    @Test("Omits subtitle and keeps title Dynamic Type font when subtitle is empty")
+    func omitsSubtitleWhenEmpty() throws {
+        let title = "King Street Station"
+        let view = SearchCompletionRow(completion: StubCompletion(title: title, subtitle: "")) {}
+
+        let texts = try view.inspect().findAll(ViewType.Text.self)
+        #expect(try texts.map { try $0.string() } == [title])
+        #expect(try texts[0].attributes().font() == .body.weight(.medium))
     }
 }

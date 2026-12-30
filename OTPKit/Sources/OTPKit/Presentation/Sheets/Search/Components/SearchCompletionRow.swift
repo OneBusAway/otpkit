@@ -8,9 +8,6 @@ import SwiftUI
 import MapKit
 
 struct SearchCompletionRow: View {
-    static let titleFont: Font = .body.weight(.medium)
-    static let subtitleFont: Font = .subheadline
-
     let completion: MKLocalSearchCompletion
     let onTap: () -> Void
 
@@ -29,13 +26,13 @@ struct SearchCompletionRow: View {
                 // Location details
                 VStack(alignment: .leading, spacing: 2) {
                     Text(completion.title)
-                        .font(Self.titleFont)
+                        .font(.body.weight(.medium))
                         .foregroundColor(.primary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     if !completion.subtitle.isEmpty {
                         Text(completion.subtitle)
-                            .font(Self.subtitleFont)
+                            .font(.subheadline)
                             .foregroundColor(theme.secondaryColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }

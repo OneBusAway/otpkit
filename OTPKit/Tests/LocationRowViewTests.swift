@@ -51,9 +51,32 @@ struct LocationRowViewTests {
         #expect(texts == ["Space Needle"])
     }
 
-    @Test("Uses semantic Dynamic Type fonts for leading icon and trailing chevron")
-    func usesDynamicTypeForIcons() {
-        #expect(LocationRowView.leadingIconFont == .title3)
-        #expect(LocationRowView.chevronFont == .subheadline.weight(.medium))
+    @Test("Applies semantic Dynamic Type fonts to icons and text across row variants", arguments: [
+        (false, false, "mappin.circle.fill"),
+        (true, false, "heart.fill"),
+        (false, true, "clock.fill")
+    ])
+    func usesDynamicTypeFonts(showHeart: Bool, showClock: Bool, expectedIcon: String) throws {
+        let location = Location(
+            title: "Space Needle",
+            subTitle: "400 Broad St, Seattle, WA",
+            latitude: 47.6205,
+            longitude: -122.3493
+        )
+        let view = LocationRowView(location: location, showHeart: showHeart, showClock: showClock)
+
+        let inspected = try view.inspect()
+        let images = inspected.findAll(ViewType.Image.self)
+        #expect(images.count == 2)
+        #expect(try images[0].actualImage().name() == expectedIcon)
+        #expect(try images[0].font() == .title3)
+        #expect(try images[1].actualImage().name() == "chevron.right")
+        #expect(try images[1].font() == .subheadline.weight(.medium))
+
+        let texts = inspected.findAll(ViewType.Text.self)
+        #expect(texts.count == 2)
+        #expect(try texts[0].attributes().font() == .headline)
+        #expect(try texts[0].attributes().fontWeight() == .semibold)
+        #expect(try texts[1].attributes().font() == .subheadline)
     }
 }
