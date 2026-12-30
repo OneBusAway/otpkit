@@ -508,6 +508,71 @@ struct LiveTripTimesTests {
         #expect(planned.updating(with: [busID: inverted], now: Self.beforeTrip) == planned)
     }
 
+    @Test("Clamping the non-gap wait baseline prevents negative waitingTime and stays path-independent")
+    func waitingTimeClampedAtBaseline() {
+        let base = Self.ms(1_797_971_000_000)
+        let first = Leg(
+            startTime: base, endTime: base.addingTimeInterval(600),
+            mode: "BUS", routeType: .bus, routeColor: nil, routeTextColor: nil, route: "1", agencyName: "Metro",
+            from: Place(name: "A", lon: -122.3, lat: 47.6, vertexType: "TRANSIT", stopId: "1"),
+            to: Place(name: "B", lon: -122.31, lat: 47.61, vertexType: "TRANSIT", stopId: "2"),
+            legGeometry: LegGeometry(points: "", length: 0), distance: 1000, transitLeg: true, duration: 600,
+            realTime: false, streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: nil,
+            id: "r1"
+        )
+        let second = Leg(
+            startTime: base.addingTimeInterval(900), endTime: base.addingTimeInterval(1500),
+            mode: "BUS", routeType: .bus, routeColor: nil, routeTextColor: nil, route: "2", agencyName: "Metro",
+            from: Place(name: "B", lon: -122.31, lat: 47.61, vertexType: "TRANSIT", stopId: "2"),
+            to: Place(name: "C", lon: -122.32, lat: 47.62, vertexType: "TRANSIT", stopId: "3"),
+            legGeometry: LegGeometry(points: "", length: 0), distance: 1000, transitLeg: true, duration: 600,
+            realTime: false, streetNames: nil, pathway: nil, steps: nil, headsign: nil, intermediateStops: nil,
+            id: "r2"
+        )
+        func times(delay seconds: TimeInterval) -> [String: LegTimes] {
+            [
+                "r1": LegTimes(
+                    startTime: first.startTime.addingTimeInterval(seconds),
+                    endTime: first.endTime.addingTimeInterval(seconds),
+                    realTime: seconds != 0, departureDelay: Int(seconds), arrivalDelay: Int(seconds), intermediateStops: nil
+                )
+            ]
+        }
+
+        let now = base.addingTimeInterval(-60)
+
+        // Consistent plan: 300s waitingTime matches the 300s gap between rides.
+        let consistent = Itinerary(
+            duration: 1500, startTime: first.startTime, endTime: second.endTime,
+            walkTime: 0, transitTime: 1200, waitingTime: 300, walkDistance: 0,
+            walkLimitExceeded: false, elevationLost: 0, elevationGained: 0, transfers: 1,
+            legs: [first, second]
+        )
+        let consistentDelayed = consistent.updating(with: times(delay: 300), now: now)
+        let consistentRecovered = consistentDelayed.updating(with: times(delay: 0), now: now)
+        #expect(consistentDelayed.waitingTime == 0)
+        #expect(consistentRecovered.waitingTime == 300)
+
+        // Inconsistent plan: server reported 0 waitingTime despite a 300s gap.
+        let inconsistent = Itinerary(
+            duration: 1500, startTime: first.startTime, endTime: second.endTime,
+            walkTime: 0, transitTime: 1200, waitingTime: 0, walkDistance: 0,
+            walkLimitExceeded: false, elevationLost: 0, elevationGained: 0, transfers: 1,
+            legs: [first, second]
+        )
+        let closed = inconsistent.updating(with: times(delay: 300), now: now)
+        let partial = inconsistent.updating(with: times(delay: 200), now: now)
+        let recoveredFromClosed = closed.updating(with: times(delay: 0), now: now)
+        let recoveredFromPartial = partial.updating(with: times(delay: 0), now: now)
+        let direct = inconsistent.updating(with: times(delay: 0), now: now)
+
+        #expect(closed.waitingTime == 0)
+        #expect(partial.waitingTime == 100)
+        #expect(recoveredFromClosed.waitingTime == 300)
+        #expect(recoveredFromPartial.waitingTime == 300)
+        #expect(direct.waitingTime == 300)
+    }
+
     // MARK: - Keeping Times Current
 
     @Test("Every ride is fetched until it has been over for the grace period")
