@@ -17,6 +17,7 @@
 import Foundation
 import SwiftUI
 import Testing
+import ViewInspector
 @testable import OTPKit
 
 @Suite("TripOptionsSummaryView formatting")
@@ -64,10 +65,40 @@ struct TripOptionsSummaryViewTests {
         #expect(formatted.contains("2:15"))
     }
 
-    @Test("Option chips use semantic Dynamic Type fonts and a minimum bar height")
-    func optionChipsUseDynamicType() {
-        #expect(TripOptionsSummaryView.pillIconFont == .subheadline)
-        #expect(TripOptionsSummaryView.pillLabelFont == .subheadline.weight(.medium))
-        #expect(TripOptionsSummaryView.barMinHeight == 44)
+    @Test("Option chips apply semantic Dynamic Type fonts and a flexible minimum bar height")
+    @MainActor
+    func optionChipsUseDynamicType() throws {
+        let viewModel = TripPlannerViewModel(
+            config: TestFixtures.makeOTPConfiguration(),
+            apiService: TestFixtures.MockAPIService(),
+            mapCoordinator: MapCoordinator(mapProvider: MockMapProvider()),
+            notificationCenter: NotificationCenter(),
+            saveTripOptionsHandler: { _ in }
+        )
+        viewModel.timePreference = .leaveNow
+        viewModel.maxWalkingDistance = .oneMile
+        viewModel.isWheelchairAccessible = true
+        viewModel.routePreference = .fewestTransfers
+
+        let inspected = try TripOptionsSummaryView(onTapOption: {})
+            .environmentObject(viewModel)
+            .inspect()
+
+        let scrollView = try inspected.find(ViewType.ScrollView.self)
+        let frame = try scrollView.flexFrame()
+        #expect(frame.minHeight == 44)
+        #expect(frame.maxHeight.isNaN)
+
+        let images = scrollView.findAll(ViewType.Image.self)
+        try #require(images.count == 2)
+        for image in images {
+            #expect(try image.font() == .subheadline)
+        }
+
+        let texts = scrollView.findAll(ViewType.Text.self)
+        try #require(texts.count == 2)
+        for text in texts {
+            #expect(try text.attributes().font() == .subheadline.weight(.medium))
+        }
     }
 }

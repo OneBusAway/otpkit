@@ -45,12 +45,13 @@ struct SearchCompletionRowTests {
 
         let inspected = try view.inspect()
         let texts = inspected.findAll(ViewType.Text.self)
+        try #require(texts.count == 2)
         #expect(try texts.map { try $0.string() } == [title, subtitle])
         #expect(try texts[0].attributes().font() == .body.weight(.medium))
         #expect(try texts[1].attributes().font() == .subheadline)
 
         let images = inspected.findAll(ViewType.Image.self)
-        #expect(images.count == 2)
+        try #require(images.count == 2)
         #expect(try images[0].font() == .title3)
         #expect(try images[1].font() == .caption)
     }
@@ -61,7 +62,8 @@ struct SearchCompletionRowTests {
         let view = SearchCompletionRow(completion: StubCompletion(title: title, subtitle: "")) {}
 
         let texts = try view.inspect().findAll(ViewType.Text.self)
-        #expect(try texts.map { try $0.string() } == [title])
+        try #require(texts.count == 1)
+        #expect(try texts[0].string() == title)
         #expect(try texts[0].attributes().font() == .body.weight(.medium))
     }
 }
