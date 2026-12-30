@@ -15,7 +15,6 @@
  */
 
 import Foundation
-import Foundation
 import SwiftUI
 import Testing
 import ViewInspector
