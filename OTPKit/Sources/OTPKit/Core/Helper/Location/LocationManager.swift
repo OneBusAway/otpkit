@@ -28,6 +28,7 @@ public class LocationManager: NSObject, ObservableObject {
     private let requestTimeout: TimeInterval
     private let now: () -> Date
     private let requestLocationAction: (() -> Void)?
+    private let requestPermissionAction: (() -> Void)?
 
     @MainActor private var pendingRequests: [UUID: PendingLocationRequest] = [:]
 
@@ -46,6 +47,7 @@ public class LocationManager: NSObject, ObservableObject {
         self.requestTimeout = Self.defaultRequestTimeout
         self.now = Date.init
         self.requestLocationAction = nil
+        self.requestPermissionAction = nil
         super.init()
         setupLocationManager()
     }
@@ -57,13 +59,15 @@ public class LocationManager: NSObject, ObservableObject {
         maxLocationAge: TimeInterval = LocationManager.defaultMaxLocationAge,
         requestTimeout: TimeInterval = LocationManager.defaultRequestTimeout,
         now: @escaping () -> Date = Date.init,
-        requestLocationAction: (() -> Void)? = nil
+        requestLocationAction: (() -> Void)? = nil,
+        requestPermissionAction: (() -> Void)? = nil
     ) {
         self.locationManager = nil
         self.maxLocationAge = maxLocationAge
         self.requestTimeout = requestTimeout
         self.now = now
         self.requestLocationAction = requestLocationAction
+        self.requestPermissionAction = requestPermissionAction
         super.init()
         self.authorizationStatus = authorizationStatus
     }
@@ -76,7 +80,11 @@ public class LocationManager: NSObject, ObservableObject {
     }
 
     public func requestLocationPermission() {
-        locationManager?.requestWhenInUseAuthorization()
+        if let requestPermissionAction {
+            requestPermissionAction()
+        } else {
+            locationManager?.requestWhenInUseAuthorization()
+        }
     }
 
     public func startLocationUpdates() {
