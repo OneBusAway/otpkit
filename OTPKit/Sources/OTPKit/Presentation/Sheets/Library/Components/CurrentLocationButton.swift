@@ -13,9 +13,21 @@ struct CurrentLocationButton: View {
     let onLocationSelected: (Location) -> Void
 
     @Environment(\.otpTheme) private var theme
-    @StateObject private var locationManager = LocationManager.shared
+    @ObservedObject private var locationManager: LocationManager
     @State private var isGettingLocation = false
     @State private var showError = false
+    @State private var pendingPermissionRequest = false
+    @State private var locationTask: Task<Void, Never>?
+    @State private var errorResetTask: Task<Void, Never>?
+    var didAppear: ((Self) -> Void)?
+
+    init(
+        locationManager: LocationManager = .shared,
+        onLocationSelected: @escaping (Location) -> Void
+    ) {
+        self.locationManager = locationManager
+        self.onLocationSelected = onLocationSelected
+    }
 
     var body: some View {
         Button(action: handleCurrentLocationTap) {
@@ -60,9 +72,33 @@ struct CurrentLocationButton: View {
         .background(Color(.systemBackground))
         .cornerRadius(12)
         .onReceive(locationManager.$authorizationStatus) { status in
-            if status == .denied || status == .restricted {
+            switch status {
+            case .denied, .restricted:
+                pendingPermissionRequest = false
                 showError = true
-            } else {
+            case .authorizedWhenInUse, .authorizedAlways:
+                showError = false
+                if pendingPermissionRequest {
+                    pendingPermissionRequest = false
+                    startLocationLookup()
+                }
+            case .notDetermined:
+                showError = false
+            @unknown default:
+                showError = false
+            }
+        }
+        .onAppear {
+            didAppear?(self)
+        }
+        .onDisappear {
+            pendingPermissionRequest = false
+            locationTask?.cancel()
+            locationTask = nil
+            errorResetTask?.cancel()
+            errorResetTask = nil
+            isGettingLocation = false
+            if !isLocationDenied {
                 showError = false
             }
         }
@@ -101,42 +137,48 @@ struct CurrentLocationButton: View {
     // MARK: - Actions
 
     private func handleCurrentLocationTap() {
-        Task {
+        switch locationManager.authorizationStatus {
+        case .notDetermined:
+            pendingPermissionRequest = true
+            locationManager.requestLocationPermission()
+        case .denied, .restricted:
+            showError = true
+        case .authorizedWhenInUse, .authorizedAlways:
+            startLocationLookup()
+        @unknown default:
+            startLocationLookup()
+        }
+    }
+
+    private func startLocationLookup() {
+        locationTask?.cancel()
+        errorResetTask?.cancel()
+        locationTask = Task {
             await getCurrentLocation()
         }
     }
 
     @MainActor
     private func getCurrentLocation() async {
-        // Check permission status first
-        switch locationManager.authorizationStatus {
-        case .notDetermined:
-            // Request permission first
-            locationManager.requestLocationPermission()
-            return
-        case .denied, .restricted:
-            showError = true
-            return
-        case .authorizedWhenInUse, .authorizedAlways:
-            break
-        @unknown default:
-            break
-        }
-
         isGettingLocation = true
         showError = false
 
-        if let location = await locationManager.getCurrentLocation() {
+        let location = await locationManager.getCurrentLocation()
+        guard !Task.isCancelled else { return }
+
+        isGettingLocation = false
+
+        if let location {
             onLocationSelected(location)
         } else {
             showError = true
-            // Hide error after 3 seconds
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            errorResetTask?.cancel()
+            errorResetTask = Task {
+                try? await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled else { return }
                 showError = false
             }
         }
-
-        isGettingLocation = false
     }
 }
 
