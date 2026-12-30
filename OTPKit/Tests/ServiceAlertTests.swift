@@ -370,6 +370,7 @@ struct ServiceAlertTests {
     func literalAngleBracketLabelPreserved() {
         #expect(PlainText.from(html: "Board <Express> at bay 4") == "Board <Express> at bay 4")
         #expect(PlainText.from(html: "Board <Express> at bay 4\nCheck signs.") == "Board <Express> at bay 4\nCheck signs.")
+        #expect(PlainText.from(html: "Board <a-line> at bay 4") == "Board <a-line> at bay 4")
     }
 
     @Test("In markup, the source's own newlines and runs of spaces are just spaces")
@@ -381,8 +382,8 @@ struct ServiceAlertTests {
     func lineBreaksWithAttributes() {
         #expect(PlainText.from(html: "A<br>B") == "A\nB")
         #expect(PlainText.from(html: #"A<br class="line">B"#) == "A\nB")
-        #expect(PlainText.from(html: "A<break>B") == "AB")
-        #expect(PlainText.from(html: "A<br-x>B") == "AB")
+        #expect(PlainText.from(html: "<p>A<break>B</p>") == "AB")
+        #expect(PlainText.from(html: "<p>A<br-x>B</p>") == "AB")
     }
 
     @Test("Adjacent table cells stay separated")
