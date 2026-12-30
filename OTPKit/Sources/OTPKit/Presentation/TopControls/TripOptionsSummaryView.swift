@@ -24,6 +24,10 @@ struct TripOptionsSummaryView: View {
         return formatter
     }()
 
+    static let pillIconFont: Font = .subheadline
+    static let pillLabelFont: Font = .subheadline.weight(.medium)
+    static let barMinHeight: CGFloat = 44
+
     /// Formatter for time only, respects user's locale
     private static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -47,7 +51,7 @@ struct TripOptionsSummaryView: View {
                 }
                 .padding(.horizontal, 16)
             }
-            .frame(height: 44)
+            .frame(minHeight: Self.barMinHeight)
         }
     }
 
@@ -218,9 +222,9 @@ private struct OptionPillButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 14))
+                    .font(TripOptionsSummaryView.pillIconFont)
                 Text(text)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(TripOptionsSummaryView.pillLabelFont)
             }
             .foregroundStyle(.primary)
             .padding(.horizontal, 12)
