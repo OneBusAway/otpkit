@@ -20,10 +20,51 @@ import Testing
 
 @Suite("TripPlannerResultsView row identity")
 struct TripPlannerResultsViewTests {
+    private static func makeItinerary(duration: Int) -> Itinerary {
+        let start = Date(timeIntervalSince1970: 1_766_400_000)
+        let end = start.addingTimeInterval(TimeInterval(duration))
+        let leg = Leg(
+            startTime: start,
+            endTime: end,
+            mode: "WALK",
+            routeType: .nonTransit,
+            routeColor: nil,
+            routeTextColor: nil,
+            route: nil,
+            agencyName: nil,
+            from: Place(name: "A", lon: -122.0, lat: 47.0, vertexType: "NORMAL"),
+            to: Place(name: "B", lon: -122.1, lat: 47.1, vertexType: "NORMAL"),
+            legGeometry: LegGeometry(points: "", length: 0),
+            distance: 100,
+            transitLeg: false,
+            duration: duration,
+            realTime: nil,
+            streetNames: nil,
+            pathway: nil,
+            steps: nil,
+            headsign: nil,
+            intermediateStops: nil
+        )
+        return Itinerary(
+            duration: duration,
+            startTime: start,
+            endTime: end,
+            walkTime: duration,
+            transitTime: 0,
+            waitingTime: 0,
+            walkDistance: 100,
+            walkLimitExceeded: false,
+            elevationLost: 0,
+            elevationGained: 0,
+            transfers: 0,
+            legs: [leg]
+        )
+    }
+
     @Test("Identical initial itineraries receive distinct stable per-occurrence IDs")
     func duplicateItinerariesGetUniqueStableIDs() {
-        let repeated = TestHelpers.itinerary(duration: 900)
-        let earlier = TestHelpers.itinerary(duration: 600)
+        let repeated = Self.makeItinerary(duration: 900)
+        let earlier = Self.makeItinerary(duration: 600)
 
         let initial = TripPlannerResultsView.rowItems(for: [repeated, repeated])
         #expect(initial.count == 2)
