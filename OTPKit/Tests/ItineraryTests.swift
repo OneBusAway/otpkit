@@ -730,6 +730,34 @@ struct ItineraryTests {
         }
     }
 
+    @Test("decodePolyline returns nil for truncated varints ending on a continuation byte")
+    func testDecodePolylineRejectsTruncatedContinuationVarint() {
+        let truncatedSingle: [CLLocationCoordinate2D]? = OTPKit.decodePolyline("?~")
+        #expect(truncatedSingle == nil)
+
+        let validEncoded = encodeCoordinates([
+            CLLocationCoordinate2D(latitude: 47.6062, longitude: -122.3321),
+            CLLocationCoordinate2D(latitude: 47.6205, longitude: -122.3493)
+        ])
+        let truncatedMulti: [CLLocationCoordinate2D]? = OTPKit.decodePolyline(String(validEncoded.dropLast()))
+        #expect(truncatedMulti == nil)
+
+        let validGeometry = LegGeometry(points: "??", length: 1)
+        let truncatedGeometry = LegGeometry(points: "?~", length: 1)
+
+        let validFirst = Leg.mergeLegs(
+            leg1: makeTransitLeg(route: "10", fromStopId: "1", toStopId: "2", geometry: validGeometry),
+            leg2: makeTransitLeg(route: "10", fromStopId: "2", toStopId: "3", geometry: truncatedGeometry)
+        )
+        #expect(validFirst.legGeometry == validGeometry)
+
+        let validSecond = Leg.mergeLegs(
+            leg1: makeTransitLeg(route: "10", fromStopId: "1", toStopId: "2", geometry: truncatedGeometry),
+            leg2: makeTransitLeg(route: "10", fromStopId: "2", toStopId: "3", geometry: validGeometry)
+        )
+        #expect(validSecond.legGeometry == validGeometry)
+    }
+
     @Test("relevantLegs keeps the second half's geometry on a real interlined ride")
     func testRelevantLegsPreservesSecondLegGeometryOnInterlinedFixture() throws {
         let data = Fixtures.loadData(file: "graphql_plan_stop_times.json")
