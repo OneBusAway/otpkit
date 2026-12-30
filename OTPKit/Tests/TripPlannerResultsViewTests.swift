@@ -109,4 +109,28 @@ struct TripPlannerResultsViewTests {
         #expect(selectedCount == 1)
         #expect(previewCount == 1)
     }
+
+    @Test("Preview button reads the itinerary summary and Go keeps its own text")
+    @MainActor
+    func previewAndGoHaveTheirOwnAccessibilityText() throws {
+        let itinerary = TestHelpers.itinerary()
+
+        let row = ItineraryPreviewView(
+            itinerary: itinerary,
+            onItinerarySelected: { _ in },
+            onItineraryPreview: { _ in }
+        )
+
+        let stack = try row.inspect().hStack()
+        let previewButton = try stack.button(0)
+        let goButton = try stack.button(1)
+
+        #expect(try previewButton.accessibilityLabel().string()
+            == PlannerSpeech.itineraryRow(itinerary, wheelchairRouting: false))
+
+        // Go has no label of its own, so VoiceOver reads its text.
+        #expect(throws: (any Error).self) { try goButton.accessibilityLabel() }
+        let goTitle = OTPLoc("trip_planner.go", comment: "")
+        #expect(try goButton.labelView().find(text: goTitle).string() == goTitle)
+    }
 }

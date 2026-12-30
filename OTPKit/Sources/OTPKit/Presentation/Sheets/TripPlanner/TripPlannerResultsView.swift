@@ -79,8 +79,6 @@ public struct TripPlannerResultsView: View {
                     onItinerarySelected: onItinerarySelected,
                     onItineraryPreview: onItineraryPreview
                 )
-                // One label for the row; the Go button inside stays a named action.
-                .accessibilityLabel(PlannerSpeech.itineraryRow(itinerary, wheelchairRouting: tripPlannerVM.isWheelchairAccessible))
                 .foregroundStyle(.foreground)
                 .background(
                     RoundedRectangle(cornerRadius: 8)
