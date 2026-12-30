@@ -41,7 +41,7 @@ public final class PanelHostingController<Content: View>: UIHostingController<Co
         modalPresentationStyle = .popover
         if let popover = popoverPresentationController {
             popover.sourceView = sourceView
-            popover.sourceRect = sourceView.frame
+            popover.sourceRect = sourceView.bounds
 
             let sheet = popover.adaptiveSheetPresentationController
             sheet.detents = [
