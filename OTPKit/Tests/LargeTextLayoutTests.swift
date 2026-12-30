@@ -105,6 +105,16 @@ struct LargeTextLayoutTests {
         #expect(try label.attributes().fontWeight() == .medium)
     }
 
+    @Test("Recents row height grows with Dynamic Type and enables scrolling at accessibility sizes")
+    func recentsRowHeightAndScrolling() {
+        #expect(RecentsSectionView.rowHeight(for: .large) >= 60)
+        #expect(RecentsSectionView.rowHeight(for: .accessibility3) > RecentsSectionView.rowHeight(for: .large))
+        #expect(RecentsSectionView.disablesScrolling(at: .large))
+        #expect(RecentsSectionView.disablesScrolling(at: .xxxLarge))
+        #expect(!RecentsSectionView.disablesScrolling(at: .accessibility1))
+        #expect(!RecentsSectionView.disablesScrolling(at: .accessibility5))
+    }
+
     private func gutterWidth(_ size: DynamicTypeSize) -> CGFloat {
         RailRowView<EmptyView>.gutterWidth(for: size)
     }

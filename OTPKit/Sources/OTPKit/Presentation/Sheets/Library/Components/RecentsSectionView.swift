@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 import OSLog
 
 /// A section that displays user's recent locations in a native List format
@@ -18,11 +19,24 @@ struct RecentsSectionView: View {
     var didAppear: ((Self) -> Void)?
 
     @Environment(\.otpTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var recentLocations: [Location] = []
     @State private var isLoading = true
     @State private var errorMessage: String?
 
     private let maxDisplayCount = 6
+
+    /// Scales the per-row height budget with Dynamic Type so wrapped entries stay visible.
+    static func rowHeight(for size: DynamicTypeSize) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+        return max(60, UIFontMetrics(forTextStyle: .body).scaledValue(for: 60, compatibleWith: traits))
+    }
+
+    /// Disables nested scrolling at standard text sizes while allowing scrolling at accessibility sizes
+    /// so every recent entry remains reachable even with long localized subtitles.
+    static func disablesScrolling(at size: DynamicTypeSize) -> Bool {
+        size < .accessibility1
+    }
 
     init(
         selectedMode: LocationMode,
@@ -147,22 +161,23 @@ struct RecentsSectionView: View {
                 }) {
                     HStack(spacing: 12) {
                         Image(systemName: "clock.fill")
-                            .font(.system(size: 16))
+                            .font(.subheadline)
                             .foregroundColor(theme.secondaryColor)
-                            .frame(width: 20)
+                            .frame(minWidth: 20)
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(location.title)
                                 .font(.headline)
                                 .foregroundColor(.primary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
 
                             if !location.subTitle.isEmpty {
                                 Text(location.subTitle)
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .lineLimit(1)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
 
@@ -182,8 +197,8 @@ struct RecentsSectionView: View {
             }
         }
         .listStyle(.plain)
-        .frame(height: CGFloat(min(recentLocations.count, maxDisplayCount)) * 60)
-        .scrollDisabled(true)
+        .frame(height: CGFloat(min(recentLocations.count, maxDisplayCount)) * Self.rowHeight(for: dynamicTypeSize))
+        .scrollDisabled(Self.disablesScrolling(at: dynamicTypeSize))
     }
 
     // MARK: - Private Methods
