@@ -40,14 +40,16 @@ struct DirectionLegViewTests {
         #expect(throws: Never.self) { try view.inspect().find(DirectionLegUnknownView.self) }
     }
 
-    @Test("Walk and bicycle legs keep their own views")
+    @Test("Walk and bicycle legs keep their own views and share DirectionLegSummaryView")
     func walkAndBikeViewsAreUnchanged() throws {
         let walk = DirectionLegView(leg: Self.leg(mode: "WALK"))
-        #expect(throws: Never.self) { try walk.inspect().find(DirectionLegWalkView.self) }
+        let walkView = try walk.inspect().find(DirectionLegWalkView.self)
+        #expect(try walkView.find(DirectionLegSummaryView.self).actualView().instruction == "Walk to South Station")
 
         for mode in ["BICYCLE", "BIKE"] {
             let bike = DirectionLegView(leg: Self.leg(mode: mode))
-            #expect(throws: Never.self) { try bike.inspect().find(DirectionLegBikeView.self) }
+            let bikeView = try bike.inspect().find(DirectionLegBikeView.self)
+            #expect(try bikeView.find(DirectionLegSummaryView.self).actualView().instruction == "Bike to South Station")
         }
     }
 
