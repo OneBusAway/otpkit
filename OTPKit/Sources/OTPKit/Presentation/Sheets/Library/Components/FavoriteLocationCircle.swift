@@ -6,12 +6,26 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct FavoriteLocationCircle: View {
     let location: Location
     let action: () -> Void
 
     @Environment(\.otpTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Scales the label width with Dynamic Type while keeping horizontal scrolling compact.
+    static func labelWidth(for size: DynamicTypeSize) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+        let scaled = UIFontMetrics(forTextStyle: .caption1).scaledValue(for: 70, compatibleWith: traits)
+        return min(max(70, scaled), 160)
+    }
+
+    /// Reads both title and subtitle when present so similarly named favorites remain distinguishable.
+    static func accessibilityLabel(for location: Location) -> String {
+        location.subTitle.isEmpty ? location.title : "\(location.title), \(location.subTitle)"
+    }
 
     var body: some View {
         Button(action: action) {
@@ -32,12 +46,14 @@ struct FavoriteLocationCircle: View {
                     .font(.caption)
                     .fontWeight(.medium)
                     .foregroundColor(.primary)
-                    .lineLimit(2)
+                    .lineLimit(3)
+                    .truncationMode(.middle)
                     .multilineTextAlignment(.center)
-                    .frame(width: 70)
+                    .frame(width: Self.labelWidth(for: dynamicTypeSize))
             }
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel(Self.accessibilityLabel(for: location))
     }
 }
 
