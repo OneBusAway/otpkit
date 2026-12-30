@@ -1,0 +1,79 @@
+/*
+ * Copyright (C) Open Transit Software Foundation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import Foundation
+import Testing
+@testable import OTPKit
+
+@Suite("TripPlannerResultsView row identity")
+struct TripPlannerResultsViewTests {
+    private static func makeItinerary(duration: Int) -> Itinerary {
+        let start = Date(timeIntervalSince1970: 1_766_400_000)
+        let end = start.addingTimeInterval(TimeInterval(duration))
+        let leg = Leg(
+            startTime: start,
+            endTime: end,
+            mode: "WALK",
+            routeType: .nonTransit,
+            routeColor: nil,
+            routeTextColor: nil,
+            route: nil,
+            agencyName: nil,
+            from: Place(name: "A", lon: -122.0, lat: 47.0, vertexType: "NORMAL"),
+            to: Place(name: "B", lon: -122.1, lat: 47.1, vertexType: "NORMAL"),
+            legGeometry: LegGeometry(points: "", length: 0),
+            distance: 100,
+            transitLeg: false,
+            duration: duration,
+            realTime: nil,
+            streetNames: nil,
+            pathway: nil,
+            steps: nil,
+            headsign: nil,
+            intermediateStops: nil
+        )
+        return Itinerary(
+            duration: duration,
+            startTime: start,
+            endTime: end,
+            walkTime: duration,
+            transitTime: 0,
+            waitingTime: 0,
+            walkDistance: 100,
+            walkLimitExceeded: false,
+            elevationLost: 0,
+            elevationGained: 0,
+            transfers: 0,
+            legs: [leg]
+        )
+    }
+
+    @Test("Identical initial itineraries receive distinct stable per-occurrence IDs")
+    func duplicateItinerariesGetUniqueStableIDs() {
+        let repeated = Self.makeItinerary(duration: 900)
+        let earlier = Self.makeItinerary(duration: 600)
+
+        let initial = TripPlannerResultsView.rowItems(for: [repeated, repeated])
+        #expect(initial.count == 2)
+        #expect(Set(initial.map(\.id)).count == 2)
+
+        let withEarlier = TripPlannerResultsView.rowItems(for: [earlier, repeated, repeated])
+        #expect(withEarlier.count == 3)
+        #expect(Set(withEarlier.map(\.id)).count == 3)
+        #expect(withEarlier[1].id == initial[0].id)
+        #expect(withEarlier[2].id == initial[1].id)
+    }
+}
