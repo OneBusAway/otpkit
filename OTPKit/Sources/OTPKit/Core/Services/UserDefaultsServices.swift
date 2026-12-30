@@ -8,7 +8,7 @@
 import Foundation
 import OSLog
 
-/// Manages data persistance
+/// Manages data persistence
 /// Each CRUD features divided by `MARK` comment
 public final class UserDefaultsServices {
     public static let shared = UserDefaultsServices()
