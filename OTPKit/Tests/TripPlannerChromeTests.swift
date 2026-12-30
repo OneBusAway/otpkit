@@ -290,4 +290,39 @@ struct TripPlannerChromeTests {
         let invalidatedView = planner.createTripPlannerView(chrome: .embedded)
         #expect(throws: (any Error).self) { try invalidatedView.inspect().find(TripPlannerResultsView.self) }
     }
+
+    @Test("Direct TripPlannerView injects MapCoordinator into its environment for DirectionsSheetView")
+    func directTripPlannerViewInjectsMapCoordinatorForDirectionsSheet() async throws {
+        let mapProvider = MockMapProvider()
+        let planner = makePlanner(mapProvider: mapProvider)
+        await planTrip(on: planner)
+        planner.viewModel.handleTripStarted(TestHelpers.itinerary())
+
+        // Host TripPlannerView directly (without an external .environmentObject(mapCoordinator))
+        // while `.directions` is active. Without `.environmentObject(mapCoordinator)` on
+        // TripPlannerView, SwiftUI traps on DirectionsSheetView's `@EnvironmentObject mapCoordinator`
+        // as soon as the sheet mounts.
+        defer { ViewHosting.expel() }
+
+        await withCheckedContinuation { continuation in
+            var hasResumed = false
+            let hosted = TripPlannerView(
+                viewModel: planner.viewModel,
+                mapCoordinator: planner.mapCoordinator,
+                chrome: .embedded
+            )
+            .onAppear {
+                guard !hasResumed else { return }
+                hasResumed = true
+                DispatchQueue.main.async {
+                    continuation.resume()
+                }
+            }
+            ViewHosting.host(view: hosted)
+        }
+
+        if case .directions = planner.viewModel.activeSheet {} else {
+            Issue.record("Expected .directions sheet to remain active")
+        }
+    }
 }
