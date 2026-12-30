@@ -371,6 +371,14 @@ struct ServiceAlertTests {
         #expect(PlainText.from(html: "<p>Buses will\n   use   the\talternate stop.</p>") == "Buses will use the alternate stop.")
     }
 
+    @Test("Line breaks with attributes keep their break")
+    func lineBreaksWithAttributes() {
+        #expect(PlainText.from(html: "A<br>B") == "A\nB")
+        #expect(PlainText.from(html: #"A<br class="line">B"#) == "A\nB")
+        #expect(PlainText.from(html: "A<break>B") == "AB")
+        #expect(PlainText.from(html: "A<br-x>B") == "AB")
+    }
+
     @Test("Adjacent table cells stay separated")
     func tableCellsStaySeparated() {
         #expect(PlainText.from(html: "<table><tr><td>Route 7</td><td>Cancelled</td></tr></table>") == "Route 7 Cancelled")
