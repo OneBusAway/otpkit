@@ -290,6 +290,54 @@ struct ItineraryMergeTests {
         #expect(merge.added == 1)
         #expect(merge.itineraries == [first, second])
     }
+
+    @Test("Express and local rides stay distinct while delay-only updates still collapse")
+    func expressAndLocalStayDistinct() {
+        let scheduled = PagingFixtures.base.addingTimeInterval(600)
+        func transitTrip(
+            endOffset: TimeInterval,
+            stops: [Place],
+            departureDelay: Int = 0,
+            arrivalDelay: Int? = nil
+        ) -> Itinerary {
+            let start = scheduled.addingTimeInterval(TimeInterval(departureDelay))
+            let end = scheduled.addingTimeInterval(endOffset + TimeInterval(arrivalDelay ?? departureDelay))
+            let ride = Leg(
+                startTime: start, endTime: end,
+                mode: "BUS", routeType: .bus, routeColor: nil, routeTextColor: nil, route: "40", agencyName: "Metro",
+                from: PagingFixtures.place("3rd & Pike", stop: "kcm:100"),
+                to: PagingFixtures.place("Madison & 9th", stop: "kcm:200"),
+                legGeometry: LegGeometry(points: "", length: 0), distance: 2000, transitLeg: true,
+                duration: Int(end.timeIntervalSince(start)), realTime: departureDelay != 0,
+                streetNames: nil, pathway: nil, steps: nil, headsign: "Downtown",
+                intermediateStops: stops, departureDelay: departureDelay, arrivalDelay: arrivalDelay
+            )
+            return Itinerary(
+                duration: ride.duration, startTime: start, endTime: end, walkTime: 0, transitTime: ride.duration,
+                waitingTime: 0, walkDistance: 0, walkLimitExceeded: false, elevationLost: 0, elevationGained: 0,
+                transfers: 0, legs: [ride]
+            )
+        }
+
+        let express = transitTrip(endOffset: 900, stops: [PagingFixtures.place("Stop B", stop: "kcm:150")])
+        let local = transitTrip(
+            endOffset: 1500,
+            stops: [PagingFixtures.place("Stop A", stop: "kcm:120"), PagingFixtures.place("Stop C", stop: "kcm:180")]
+        )
+        let delayedExpress = transitTrip(
+            endOffset: 900,
+            stops: [PagingFixtures.place("Stop B", stop: "kcm:150")],
+            departureDelay: 120,
+            arrivalDelay: 180
+        )
+
+        #expect(ItinerarySignature(express) != ItinerarySignature(local))
+        #expect(ItinerarySignature(express) == ItinerarySignature(delayedExpress))
+
+        let merge = ItineraryPaging.merged([express], page: [local, delayedExpress], direction: .later, arriveBy: false)
+        #expect(merge.added == 1)
+        #expect(merge.itineraries == [express, local])
+    }
 }
 
 // MARK: - View model
