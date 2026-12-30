@@ -42,7 +42,7 @@ enum PlainText {
             .replacingOccurrences(of: "\n", with: " ")
             .replacing(#/(?is)<script\b[^>]*>.*?<\/script\s*>/#, with: "")
             .replacing(#/(?is)<style\b[^>]*>.*?<\/style\s*>/#, with: "")
-            .replacing(#/(?i)<br\s*\/?>/#, with: "\n")
+            .replacing(#/(?i)<br(?=[\s\/>])[^>]*>/#, with: "\n")
             .replacing(#/(?i)<li\b[^>]*>/#, with: "\n• ")
             .replacing(#/(?i)<\/?(p|div|ul|ol|li|h[1-6]|table|tr|blockquote|section|article|address)\b[^>]*>/#, with: "\n")
             .replacing(#/(?i)<\/?(td|th)\b[^>]*>/#, with: " ")
