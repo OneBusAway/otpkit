@@ -21,7 +21,7 @@ import UIKit
 import ViewInspector
 @testable import OTPKit
 
-@Suite("MKMapViewAdapter Tests")
+@Suite("MKMapViewAdapter Tests", .serialized)
 @MainActor
 struct MKMapViewAdapterTests {
 
@@ -103,58 +103,79 @@ struct MKMapViewAdapterTests {
         #expect(readyCoordinators.count == 1)
     }
 
-    @Test("OTPMapView does not invoke onMapReady a second time when reappearing")
-    func otpMapViewDoesNotDuplicateCoordinatorOnReappear() async {
-        final class HostModel: ObservableObject {
-            @Published var tab = 0
-        }
-
-        struct TabHost: View {
-            @ObservedObject var model: HostModel
-            let region: MKCoordinateRegion
-            let onReady: (MapCoordinator) -> Void
-
-            var body: some View {
-                TabView(selection: $model.tab) {
-                    OTPMapView(initialRegion: region, onMapReady: onReady)
-                        .tag(0)
-                    Text("Other")
-                        .tag(1)
+    private func waitUntil(
+        _ condition: @MainActor () -> Bool,
+        maxTurns: Int = 500,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async {
+        var turns = 0
+        while !condition() {
+            if turns >= maxTurns {
+                Issue.record("Condition not met after \(maxTurns) main-queue turns", sourceLocation: sourceLocation)
+                return
+            }
+            turns += 1
+            await withCheckedContinuation { continuation in
+                DispatchQueue.main.async {
+                    continuation.resume()
                 }
             }
         }
+    }
 
+    @Test("OTPMapView does not invoke onMapReady a second time when reappearing")
+    func otpMapViewDoesNotDuplicateCoordinatorOnReappear() async {
         let region = MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: 47.6062, longitude: -122.3321),
             span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
         )
-        let model = HostModel()
         var readyCount = 0
+        var appearCount = 0
+        var disappearCount = 0
 
-        defer { ViewHosting.expel() }
+        let mapHost = UIHostingController(
+            rootView: OTPMapView(initialRegion: region) { _ in
+                readyCount += 1
+            }
+            .onAppear { appearCount += 1 }
+            .onDisappear { disappearCount += 1 }
+        )
+        let otherViewController = UIViewController()
 
-        await withCheckedContinuation { continuation in
-            var hasResumed = false
-            ViewHosting.host(
-                view: TabHost(model: model, region: region) { _ in
-                    readyCount += 1
-                }
-                .onAppear {
-                    guard !hasResumed else { return }
-                    hasResumed = true
-                    DispatchQueue.main.async {
-                        model.tab = 1
-                        DispatchQueue.main.async {
-                            model.tab = 0
-                            DispatchQueue.main.async {
-                                continuation.resume()
-                            }
-                        }
-                    }
-                }
-            )
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = mapHost
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
         }
 
+        // 1. Wait for initial mount and verify onMapReady fired once before detaching.
+        await waitUntil { appearCount == 1 && readyCount == 1 }
+        #expect(appearCount == 1)
+        #expect(disappearCount == 0)
+        #expect(readyCount == 1)
+
+        // 2. Replace the root view controller (keeping mapHost alive) and wait for real disappear.
+        window.rootViewController = otherViewController
+        window.layoutIfNeeded()
+        await waitUntil { disappearCount == 1 }
+        #expect(disappearCount == 1)
+
+        // 3. Re-attach the same mapHost and wait for real second appear.
+        window.rootViewController = mapHost
+        window.layoutIfNeeded()
+        await waitUntil { appearCount == 2 }
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async {
+                continuation.resume()
+            }
+        }
+
+        // 4. Confirm the reappear occurred without invoking onMapReady a second time.
+        #expect(appearCount == 2)
+        #expect(disappearCount == 1)
         #expect(readyCount == 1)
     }
 }
