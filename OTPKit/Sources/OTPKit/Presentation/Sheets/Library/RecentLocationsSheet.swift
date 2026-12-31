@@ -33,7 +33,7 @@ struct RecentLocationsSheet: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack {
                 if isLoading {
                     ProgressView(OTPLoc("recents.loading", comment: "Shown while recent locations load"))

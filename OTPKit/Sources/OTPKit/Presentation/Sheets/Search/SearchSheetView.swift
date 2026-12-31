@@ -29,6 +29,7 @@ struct SearchSheetView: View {
 
     @State private var searchText = ""
     @State private var searchResults: [Location] = []
+    /// Exposed internally so `SearchSheetViewTests` can assert which sheet is active.
     @State var activeSheet: Sheet?
 
     // MapKit search - initialized lazily with region from environment
@@ -47,7 +48,7 @@ struct SearchSheetView: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     headerLayout {
