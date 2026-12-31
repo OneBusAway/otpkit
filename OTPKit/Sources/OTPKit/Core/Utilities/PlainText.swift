@@ -64,7 +64,7 @@ enum PlainText {
     /// Returns true only when `text` contains a recognized HTML element so plain-text
     /// labels such as `<Express>` pass through untouched.
     private static func containsKnownHTMLTag(_ text: String) -> Bool {
-        text.matches(of: #/<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/#).contains { match in
+        text.matches(of: #/<\/?([a-zA-Z][a-zA-Z0-9]*)(?=[\s\/>])[^>]*>/#).contains { match in
             knownHTMLTags.contains(match.output.1.lowercased())
         }
     }
