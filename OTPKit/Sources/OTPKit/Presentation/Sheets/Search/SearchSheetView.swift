@@ -101,7 +101,7 @@ struct SearchSheetView: View {
         .sheet(item: $activeSheet, content: sheetView)
         .onAppear {
             if searchManager == nil {
-                searchManager = SearchManager(region: searchRegion)
+                searchManager = SearchManager(region: searchRegion, userDefaultsServices: userDefaultsServices)
             }
             didAppear?(self)
         }
