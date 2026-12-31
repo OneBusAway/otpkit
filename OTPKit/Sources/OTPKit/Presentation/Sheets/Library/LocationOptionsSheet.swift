@@ -23,6 +23,7 @@ struct LocationOptionsSheet: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.otpTheme) private var theme
     @ObservedObject private var locationManager: LocationManager
+    /// Exposed internally so `LocationOptionsSheetTests` can assert which sheet is active.
     @State var activeSheet: Sheet?
     @State private var isGettingLocation = false
     @State private var showLocationError = false

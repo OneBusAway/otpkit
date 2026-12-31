@@ -336,4 +336,34 @@ struct SearchSheetViewTests {
         #expect(selection.0 == recent)
         #expect(selection.1 == .destination)
     }
+
+    @Test("Search, Favorites, and Recents sheets use NavigationStack instead of deprecated NavigationView")
+    func locationSheetsUseNavigationStack() throws {
+        let (services, cleanup) = makeIsolatedServices()
+        defer { cleanup() }
+
+        let searchBody = try SearchSheetView(
+            selectedMode: .origin,
+            userDefaultsServices: services,
+            onLocationSelected: { _, _ in }
+        ).inspect()
+        #expect(throws: Never.self) { try searchBody.find(ViewType.NavigationStack.self) }
+        #expect(throws: (any Error).self) { try searchBody.find(ViewType.NavigationView.self) }
+
+        let favoritesBody = try FavouriteLocationsSheet(
+            selectedMode: .origin,
+            userDefaultsServices: services,
+            onLocationSelected: { _, _ in }
+        ).inspect()
+        #expect(throws: Never.self) { try favoritesBody.find(ViewType.NavigationStack.self) }
+        #expect(throws: (any Error).self) { try favoritesBody.find(ViewType.NavigationView.self) }
+
+        let recentsBody = try RecentLocationsSheet(
+            selectedMode: .destination,
+            userDefaultsServices: services,
+            onLocationSelected: { _, _ in }
+        ).inspect()
+        #expect(throws: Never.self) { try recentsBody.find(ViewType.NavigationStack.self) }
+        #expect(throws: (any Error).self) { try recentsBody.find(ViewType.NavigationView.self) }
+    }
 }

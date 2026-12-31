@@ -33,7 +33,7 @@ struct FavouriteLocationsSheet: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack {
                 if isLoading {
                     ProgressView(OTPLoc("favorites.loading", comment: "Shown while favorite locations load"))
