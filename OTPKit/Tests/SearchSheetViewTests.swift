@@ -103,8 +103,9 @@ struct SearchSheetViewTests {
             }
         )
 
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
+        let viewID = "\(Self.self).\(#function)"
+        ViewHosting.host(view: sut, function: viewID)
+        defer { ViewHosting.expel(function: viewID) }
 
         if let inspectionError {
             throw inspectionError
@@ -149,8 +150,9 @@ struct SearchSheetViewTests {
             }
         )
 
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
+        let viewID = "\(Self.self).\(#function)"
+        ViewHosting.host(view: sut, function: viewID)
+        defer { ViewHosting.expel(function: viewID) }
 
         if let inspectionError {
             throw inspectionError
@@ -235,8 +237,9 @@ struct SearchSheetViewTests {
             }
         }
 
-        ViewHosting.host(view: sheetView)
-        defer { ViewHosting.expel() }
+        let viewID = "\(Self.self).\(#function)"
+        ViewHosting.host(view: sheetView, function: viewID)
+        defer { ViewHosting.expel(function: viewID) }
 
         if let inspectionError {
             throw inspectionError
@@ -324,8 +327,9 @@ struct SearchSheetViewTests {
             }
         }
 
-        ViewHosting.host(view: sheetView)
-        defer { ViewHosting.expel() }
+        let viewID = "\(Self.self).\(#function)"
+        ViewHosting.host(view: sheetView, function: viewID)
+        defer { ViewHosting.expel(function: viewID) }
 
         if let inspectionError {
             throw inspectionError

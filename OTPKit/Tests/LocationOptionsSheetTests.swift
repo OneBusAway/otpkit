@@ -139,8 +139,9 @@ struct LocationOptionsSheetTests {
             }
         )
 
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
+        let viewID = "\(Self.self).\(#function)"
+        ViewHosting.host(view: sut, function: viewID)
+        defer { ViewHosting.expel(function: viewID) }
 
         if let tapError {
             throw tapError
@@ -197,8 +198,9 @@ struct LocationOptionsSheetTests {
             }
         )
 
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
+        let viewID = "\(Self.self).\(#function)"
+        ViewHosting.host(view: sut, function: viewID)
+        defer { ViewHosting.expel(function: viewID) }
 
         if let tapError {
             throw tapError
@@ -248,16 +250,17 @@ struct LocationOptionsSheetTests {
             }
         )
 
-        ViewHosting.host(view: sut)
+        let viewID = "\(Self.self).\(#function)"
+        ViewHosting.host(view: sut, function: viewID)
         if let tapError {
-            ViewHosting.expel()
+            ViewHosting.expel(function: viewID)
             throw tapError
         }
 
         await waitUntil { manager.pendingRequestCount == 1 }
         #expect(requestCount == 1)
 
-        ViewHosting.expel()
+        ViewHosting.expel(function: viewID)
         await waitUntil { manager.pendingRequestCount == 0 }
 
         manager.locationManager(CLLocationManager(), didUpdateLocations: [makeCLLocation()])
@@ -302,8 +305,9 @@ struct LocationOptionsSheetTests {
             }
         )
 
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
+        let viewID = "\(Self.self).\(#function)"
+        ViewHosting.host(view: sut, function: viewID)
+        defer { ViewHosting.expel(function: viewID) }
 
         if let tapError {
             throw tapError
