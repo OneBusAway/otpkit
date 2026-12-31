@@ -38,7 +38,7 @@ class IntermediateStopAnnotationView: MKAnnotationView {
 
         addSubview(label)
 
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Self, _: UITraitCollection) in
+        registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (view: Self, _: UITraitCollection) in
             view.updateColors()
         }
     }
