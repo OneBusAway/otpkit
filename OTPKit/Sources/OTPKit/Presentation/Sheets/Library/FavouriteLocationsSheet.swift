@@ -16,7 +16,21 @@ struct FavouriteLocationsSheet: View {
     @State private var errorMessage: String?
 
     let selectedMode: LocationMode
+    let userDefaultsServices: UserDefaultsServices
     let onLocationSelected: OnLocationSelectedHandler
+    var didAppear: ((Self) -> Void)?
+
+    init(
+        selectedMode: LocationMode,
+        userDefaultsServices: UserDefaultsServices = .shared,
+        onLocationSelected: @escaping OnLocationSelectedHandler,
+        didAppear: ((Self) -> Void)? = nil
+    ) {
+        self.selectedMode = selectedMode
+        self.userDefaultsServices = userDefaultsServices
+        self.onLocationSelected = onLocationSelected
+        self.didAppear = didAppear
+    }
 
     var body: some View {
         NavigationView {
@@ -43,6 +57,7 @@ struct FavouriteLocationsSheet: View {
             }
             .onAppear {
                 loadFavouriteLocations()
+                didAppear?(self)
             }
         }
     }
@@ -81,7 +96,7 @@ struct FavouriteLocationsSheet: View {
     private func loadFavouriteLocations() {
         isLoading = true
 
-        switch UserDefaultsServices.shared.getFavoriteLocationsData() {
+        switch userDefaultsServices.getFavoriteLocationsData() {
         case .success(let locations):
             favouriteLocations = locations
             errorMessage = nil
