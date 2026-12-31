@@ -67,14 +67,14 @@ struct LocationRowViewTests {
 
         let inspected = try view.inspect()
         let images = inspected.findAll(ViewType.Image.self)
-        #expect(images.count == 2)
+        try #require(images.count == 2)
         #expect(try images[0].actualImage().name() == expectedIcon)
         #expect(try images[0].font() == .title3)
         #expect(try images[1].actualImage().name() == "chevron.right")
         #expect(try images[1].font() == .subheadline.weight(.medium))
 
         let texts = inspected.findAll(ViewType.Text.self)
-        #expect(texts.count == 2)
+        try #require(texts.count == 2)
         #expect(try texts[0].attributes().font() == .headline)
         #expect(try texts[0].attributes().fontWeight() == .semibold)
         #expect(try texts[1].attributes().font() == .subheadline)
