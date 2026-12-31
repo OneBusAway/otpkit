@@ -10,19 +10,41 @@ import MapKit
 /// A sheet that allows users to search for a location.
 /// Integrates with MapKit to fetch and display search suggestions and details.
 struct SearchSheetView: View {
+    enum Sheet: Identifiable, Equatable {
+        case favorites
+        case recents
+
+        var id: Self { self }
+    }
+
     @Environment(\.otpTheme) private var theme
     @Environment(\.otpSearchRegion) private var searchRegion
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let selectedMode: LocationMode
+    let userDefaultsServices: UserDefaultsServices
     let onLocationSelected: OnLocationSelectedHandler
+    var didAppear: ((Self) -> Void)?
 
     @State private var searchText = ""
     @State private var searchResults: [Location] = []
+    @State var activeSheet: Sheet?
 
     // MapKit search - initialized lazily with region from environment
     @State private var searchManager: SearchManager?
+
+    init(
+        selectedMode: LocationMode,
+        userDefaultsServices: UserDefaultsServices = .shared,
+        onLocationSelected: @escaping OnLocationSelectedHandler,
+        didAppear: ((Self) -> Void)? = nil
+    ) {
+        self.selectedMode = selectedMode
+        self.userDefaultsServices = userDefaultsServices
+        self.onLocationSelected = onLocationSelected
+        self.didAppear = didAppear
+    }
 
     var body: some View {
         NavigationView {
@@ -76,10 +98,12 @@ struct SearchSheetView: View {
             .toolbar(.hidden, for: .navigationBar)
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
+        .sheet(item: $activeSheet, content: sheetView)
         .onAppear {
             if searchManager == nil {
-                searchManager = SearchManager(region: searchRegion)
+                searchManager = SearchManager(region: searchRegion, userDefaultsServices: userDefaultsServices)
             }
+            didAppear?(self)
         }
         .onDisappear {
             searchManager?.cancel()
@@ -94,13 +118,27 @@ struct SearchSheetView: View {
                     onLocationSelected(location, selectedMode)
                 }
 
-                FavoritesSectionView(selectedMode: selectedMode) { loc in
-                    onLocationSelected(loc, selectedMode)
-                } onMoreTapped: { }
+                FavoritesSectionView(
+                    selectedMode: selectedMode,
+                    userDefaultsServices: userDefaultsServices,
+                    onLocationSelected: { loc in
+                        onLocationSelected(loc, selectedMode)
+                    },
+                    onMoreTapped: {
+                        activeSheet = .favorites
+                    }
+                )
 
-                RecentsSectionView(selectedMode: selectedMode) { loc in
-                    onLocationSelected(loc, selectedMode)
-                } onMoreTapped: { }
+                RecentsSectionView(
+                    selectedMode: selectedMode,
+                    userDefaultsServices: userDefaultsServices,
+                    onLocationSelected: { loc in
+                        onLocationSelected(loc, selectedMode)
+                    },
+                    onMoreTapped: {
+                        activeSheet = .recents
+                    }
+                )
             }
             .padding(.top, 20)
         }
@@ -150,6 +188,24 @@ struct SearchSheetView: View {
             .listRowSeparator(.hidden)
         }
         .listStyle(PlainListStyle())
+    }
+
+    @ViewBuilder
+    func sheetView(for sheet: Sheet) -> some View {
+        switch sheet {
+        case .favorites:
+            FavouriteLocationsSheet(
+                selectedMode: selectedMode,
+                userDefaultsServices: userDefaultsServices,
+                onLocationSelected: onLocationSelected
+            )
+        case .recents:
+            RecentLocationsSheet(
+                selectedMode: selectedMode,
+                userDefaultsServices: userDefaultsServices,
+                onLocationSelected: onLocationSelected
+            )
+        }
     }
 
     /// The title centred with Cancel over its trailing end. At the accessibility sizes

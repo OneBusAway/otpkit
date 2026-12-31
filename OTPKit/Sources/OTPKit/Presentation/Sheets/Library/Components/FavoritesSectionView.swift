@@ -12,8 +12,10 @@ import SwiftUI
 /// Shows loading state, empty state, and a "More" button when there are favorites
 struct FavoritesSectionView: View {
     let selectedMode: LocationMode
+    let userDefaultsServices: UserDefaultsServices
     let onLocationSelected: (Location) -> Void
     let onMoreTapped: () -> Void
+    var didAppear: ((Self) -> Void)?
 
     @Environment(\.otpTheme) private var theme
     @State private var favoriteLocations: [Location] = []
@@ -21,6 +23,20 @@ struct FavoritesSectionView: View {
     @State private var errorMessage: String?
 
     private let maxDisplayCount = 4
+
+    init(
+        selectedMode: LocationMode,
+        userDefaultsServices: UserDefaultsServices = .shared,
+        onLocationSelected: @escaping (Location) -> Void,
+        onMoreTapped: @escaping () -> Void,
+        didAppear: ((Self) -> Void)? = nil
+    ) {
+        self.selectedMode = selectedMode
+        self.userDefaultsServices = userDefaultsServices
+        self.onLocationSelected = onLocationSelected
+        self.onMoreTapped = onMoreTapped
+        self.didAppear = didAppear
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -32,6 +48,7 @@ struct FavoritesSectionView: View {
         .cornerRadius(12)
         .onAppear {
             loadFavoriteLocations()
+            didAppear?(self)
         }
     }
 
@@ -149,7 +166,7 @@ struct FavoritesSectionView: View {
     private func loadFavoriteLocations() {
         isLoading = true
 
-        switch UserDefaultsServices.shared.getFavoriteLocationsData() {
+        switch userDefaultsServices.getFavoriteLocationsData() {
         case .success(let locations):
             favoriteLocations = locations
             errorMessage = nil

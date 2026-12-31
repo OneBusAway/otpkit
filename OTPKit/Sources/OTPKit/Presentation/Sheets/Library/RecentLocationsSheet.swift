@@ -16,7 +16,21 @@ struct RecentLocationsSheet: View {
     @State private var errorMessage: String?
 
     let selectedMode: LocationMode
+    let userDefaultsServices: UserDefaultsServices
     let onLocationSelected: OnLocationSelectedHandler
+    var didAppear: ((Self) -> Void)?
+
+    init(
+        selectedMode: LocationMode,
+        userDefaultsServices: UserDefaultsServices = .shared,
+        onLocationSelected: @escaping OnLocationSelectedHandler,
+        didAppear: ((Self) -> Void)? = nil
+    ) {
+        self.selectedMode = selectedMode
+        self.userDefaultsServices = userDefaultsServices
+        self.onLocationSelected = onLocationSelected
+        self.didAppear = didAppear
+    }
 
     var body: some View {
         NavigationView {
@@ -43,6 +57,7 @@ struct RecentLocationsSheet: View {
             }
             .onAppear {
                 loadRecentLocations()
+                didAppear?(self)
             }
         }
     }
@@ -52,7 +67,7 @@ struct RecentLocationsSheet: View {
             Button(action: {
                 onLocationSelected(location, selectedMode)
                 // Update the recent location date when selected
-                if case let .failure(error) = UserDefaultsServices.shared.updateRecentLocations(location) {
+                if case let .failure(error) = userDefaultsServices.updateRecentLocations(location) {
                     Logger.main.error("Failed to update recent location: \(error.localizedDescription)")
                 }
                 dismiss()
@@ -84,7 +99,7 @@ struct RecentLocationsSheet: View {
 
     private func loadRecentLocations() {
         isLoading = true
-        let state = UserDefaultsServices.shared.loadRecentLocationsState()
+        let state = userDefaultsServices.loadRecentLocationsState()
         recentLocations = state.locations
         errorMessage = state.errorMessage
         isLoading = false
