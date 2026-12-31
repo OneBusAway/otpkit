@@ -106,4 +106,34 @@ struct IntermediateStopAnnotationViewTests {
         #expect(darkStroke == UIColor.black)
         #expect(view.dotView.layer.borderColor == UIColor.systemBlue.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)).cgColor)
     }
+
+    @Test("Re-resolves dynamic borderColor when accessibilityContrast changes between normal and high")
+    func updatesBorderColorOnAccessibilityContrastChange() throws {
+        let view = IntermediateStopAnnotationView(annotation: nil, reuseIdentifier: "IntermediateStopAnnotation")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        window.overrideUserInterfaceStyle = .light
+        window.traitOverrides.accessibilityContrast = .normal
+        window.addSubview(view)
+        view.configure(title: "Westlake Station", borderColor: .systemBlue)
+        window.layoutIfNeeded()
+
+        let normalTraits = UITraitCollection(traitsFrom: [
+            UITraitCollection(userInterfaceStyle: .light),
+            UITraitCollection(accessibilityContrast: .normal)
+        ])
+        let highContrastTraits = UITraitCollection(traitsFrom: [
+            UITraitCollection(userInterfaceStyle: .light),
+            UITraitCollection(accessibilityContrast: .high)
+        ])
+        let normalColor = UIColor.systemBlue.resolvedColor(with: normalTraits).cgColor
+        let highContrastColor = UIColor.systemBlue.resolvedColor(with: highContrastTraits).cgColor
+        try #require(normalColor != highContrastColor)
+
+        #expect(view.dotView.layer.borderColor == normalColor)
+
+        window.traitOverrides.accessibilityContrast = .high
+        window.layoutIfNeeded()
+
+        #expect(view.dotView.layer.borderColor == highContrastColor)
+    }
 }
