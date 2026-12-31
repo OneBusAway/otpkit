@@ -37,9 +37,15 @@ class IntermediateStopAnnotationView: MKAnnotationView {
         addSubview(dotView)
 
         addSubview(label)
+
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Self, _: UITraitCollection) in
+            view.updateColors()
+        }
     }
 
-    private func updateLabelColors() {
+    private func updateColors() {
+        dotView.layer.borderColor = (currentBorderColor ?? .gray).resolvedColor(with: traitCollection).cgColor
+
         guard let title = currentTitle, !title.isEmpty else {
             label.attributedText = nil
             return
@@ -60,18 +66,10 @@ class IntermediateStopAnnotationView: MKAnnotationView {
         label.attributedText = NSAttributedString(string: title, attributes: attributes)
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
-            updateLabelColors()
-        }
-    }
-
     func configure(title: String?, borderColor: UIColor?) {
         currentTitle = title
         currentBorderColor = borderColor
-        dotView.layer.borderColor = (borderColor ?? .gray).cgColor
-        updateLabelColors()
+        updateColors()
         label.sizeToFit()
         updateLabelVisibility(showLabel: true)
     }

@@ -79,4 +79,31 @@ struct IntermediateStopAnnotationViewTests {
         #expect(view.bounds.size == CGSize(width: 10, height: 10))
         #expect(view.centerOffset == .zero)
     }
+
+    @Test("Updates label foreground and stroke colors when userInterfaceStyle changes between light and dark")
+    func updatesLabelColorsOnUserInterfaceStyleChange() throws {
+        let view = IntermediateStopAnnotationView(annotation: nil, reuseIdentifier: "IntermediateStopAnnotation")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        window.overrideUserInterfaceStyle = .light
+        window.addSubview(view)
+        view.configure(title: "Westlake Station", borderColor: .systemBlue)
+        window.layoutIfNeeded()
+
+        let lightAttributes = try #require(view.label.attributedText?.attributes(at: 0, effectiveRange: nil))
+        let lightForeground = try #require(lightAttributes[.foregroundColor] as? UIColor)
+        let lightStroke = try #require(lightAttributes[.strokeColor] as? UIColor)
+        #expect(lightForeground == UIColor.black.withAlphaComponent(0.9))
+        #expect(lightStroke == UIColor.white)
+        #expect(view.dotView.layer.borderColor == UIColor.systemBlue.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).cgColor)
+
+        window.overrideUserInterfaceStyle = .dark
+        window.layoutIfNeeded()
+
+        let darkAttributes = try #require(view.label.attributedText?.attributes(at: 0, effectiveRange: nil))
+        let darkForeground = try #require(darkAttributes[.foregroundColor] as? UIColor)
+        let darkStroke = try #require(darkAttributes[.strokeColor] as? UIColor)
+        #expect(darkForeground == UIColor.white.withAlphaComponent(0.9))
+        #expect(darkStroke == UIColor.black)
+        #expect(view.dotView.layer.borderColor == UIColor.systemBlue.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)).cgColor)
+    }
 }
