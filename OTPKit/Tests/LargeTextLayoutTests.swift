@@ -88,6 +88,23 @@ struct LargeTextLayoutTests {
         #expect(timeWidth * 0.8 <= gutterWidth(size))
     }
 
+    @Test("FavoriteLocationCircle widens labels for larger text, caps at 160pt, and includes subtitle for VoiceOver")
+    func favoriteCircleWidthAndVoiceOver() throws {
+        #expect(FavoriteLocationCircle.labelWidth(for: .large) == 70)
+        #expect(FavoriteLocationCircle.labelWidth(for: .accessibility3) > FavoriteLocationCircle.labelWidth(for: .large))
+        #expect(FavoriteLocationCircle.labelWidth(for: .accessibility5) == 160)
+
+        let withSubtitle = Location(title: "Downtown Station", subTitle: "North Platform", latitude: 0, longitude: 0)
+        let withoutSubtitle = Location(title: "Home", subTitle: "", latitude: 0, longitude: 0)
+        #expect(FavoriteLocationCircle.accessibilityLabel(for: withSubtitle) == "Downtown Station, North Platform")
+        #expect(FavoriteLocationCircle.accessibilityLabel(for: withoutSubtitle) == "Home")
+
+        let circle = FavoriteLocationCircle(location: withSubtitle) {}
+        let label = try circle.inspect().find(ViewType.Text.self)
+        #expect(try label.attributes().font() == .caption)
+        #expect(try label.attributes().fontWeight() == .medium)
+    }
+
     private func gutterWidth(_ size: DynamicTypeSize) -> CGFloat {
         RailRowView<EmptyView>.gutterWidth(for: size)
     }

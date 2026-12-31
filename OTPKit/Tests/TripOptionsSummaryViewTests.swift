@@ -15,6 +15,7 @@
  */
 
 import Foundation
+import SwiftUI
 import Testing
 @testable import OTPKit
 
@@ -61,5 +62,12 @@ struct TripOptionsSummaryViewTests {
 
         #expect(formatted.contains("Mar 10"))
         #expect(formatted.contains("2:15"))
+    }
+
+    @Test("Option chips use semantic Dynamic Type fonts and a minimum bar height")
+    func optionChipsUseDynamicType() {
+        #expect(TripOptionsSummaryView.pillIconFont == .subheadline)
+        #expect(TripOptionsSummaryView.pillLabelFont == .subheadline.weight(.medium))
+        #expect(TripOptionsSummaryView.barMinHeight == 44)
     }
 }

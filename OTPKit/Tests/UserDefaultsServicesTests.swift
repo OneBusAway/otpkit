@@ -222,6 +222,25 @@ struct UserDefaultsServicesTests {
         #expect(try services.getFavoriteLocationsData().get().isEmpty)
     }
 
+    @Test("loadRecentLocationsState returns saved locations on success and error message on unreadable data")
+    func loadRecentLocationsStateSuccessAndFailure() throws {
+        let (defaults, cleanup) = makeIsolatedDefaults()
+        defer { cleanup() }
+        let services = UserDefaultsServices(userDefaults: defaults)
+
+        let place = makeLocation(title: "Pike Place", subTitle: "85 Pike St", lat: 47.6097, lon: -122.3421, date: Date(timeIntervalSince1970: 1_000))
+        _ = try services.saveRecentLocations(data: place).get()
+
+        let loaded = services.loadRecentLocationsState()
+        #expect(loaded.locations.map(\.title) == ["Pike Place"])
+        #expect(loaded.errorMessage == nil)
+
+        defaults.set(Data("corrupt".utf8), forKey: "RecentLocations")
+        let failed = services.loadRecentLocationsState()
+        #expect(failed.locations.isEmpty)
+        #expect(failed.errorMessage != nil)
+    }
+
     @Test("Present non-Data values fail on read instead of reading as empty")
     func nonDataStoredValuesFailOnRead() {
         let (defaults, cleanup) = makeIsolatedDefaults()

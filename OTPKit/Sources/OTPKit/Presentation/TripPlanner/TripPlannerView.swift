@@ -91,6 +91,7 @@ public struct TripPlannerView: View {
         )
         .sheet(item: $tripPlannerVM.activeSheet, content: sheetView)
         .environmentObject(tripPlannerVM)
+        .environmentObject(mapCoordinator)
         .onReceive(LocationManager.shared.$authorizationStatus) { status in
             let previousStatus = lastAuthorizationStatus
             lastAuthorizationStatus = status

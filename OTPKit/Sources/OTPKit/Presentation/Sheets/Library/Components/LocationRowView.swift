@@ -13,25 +13,26 @@ struct LocationRowView: View {
     var showClock: Bool = false
 
     @Environment(\.otpTheme) private var theme
+    @ScaledMetric(relativeTo: .headline) private var iconWidth: CGFloat = 30
 
     var body: some View {
         HStack(spacing: 16) {
             // Icon
             if showHeart {
                 Image(systemName: "heart.fill")
-                    .font(.system(size: 20))
+                    .font(.title3)
                     .foregroundColor(.red)
-                    .frame(width: 30)
+                    .frame(width: iconWidth)
             } else if showClock {
                 Image(systemName: "clock.fill")
-                    .font(.system(size: 20))
+                    .font(.title3)
                     .foregroundColor(theme.primaryColor)
-                    .frame(width: 30)
+                    .frame(width: iconWidth)
             } else {
                 Image(systemName: "mappin.circle.fill")
-                    .font(.system(size: 20))
+                    .font(.title3)
                     .foregroundColor(theme.primaryColor)
-                    .frame(width: 30)
+                    .frame(width: iconWidth)
             }
 
             // Location info
@@ -53,7 +54,7 @@ struct LocationRowView: View {
 
             // Arrow
             Image(systemName: "chevron.right")
-                .font(.system(size: 14, weight: .medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundColor(theme.secondaryColor)
         }
         .padding(.vertical, 8)

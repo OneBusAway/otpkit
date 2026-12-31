@@ -74,11 +74,11 @@ public struct TripPlannerResultsView: View {
         LazyVStack(spacing: 8) {
             ForEach(Self.rowItems(for: availableItineraries)) { item in
                 let itinerary = item.itinerary
-                Button(action: {
-                    onItineraryPreview(itinerary)
-                }, label: {
-                    ItineraryPreviewView(itinerary: itinerary, onItinerarySelected: onItinerarySelected)
-                })
+                ItineraryPreviewView(
+                    itinerary: itinerary,
+                    onItinerarySelected: onItinerarySelected,
+                    onItineraryPreview: onItineraryPreview
+                )
                 // One label for the row; the Go button inside stays a named action.
                 .accessibilityLabel(PlannerSpeech.itineraryRow(itinerary, wheelchairRouting: tripPlannerVM.isWheelchairAccessible))
                 .foregroundStyle(.foreground)

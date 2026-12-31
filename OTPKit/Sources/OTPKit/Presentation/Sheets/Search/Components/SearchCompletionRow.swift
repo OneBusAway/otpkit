@@ -12,28 +12,29 @@ struct SearchCompletionRow: View {
     let onTap: () -> Void
 
     @Environment(\.otpTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
 
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 // Location icon
                 Image(systemName: iconForCompletion(completion))
-                    .font(.system(size: 20))
+                    .font(.title3)
                     .foregroundColor(theme.primaryColor)
-                    .frame(width: 24)
+                    .frame(width: iconWidth)
 
                 // Location details
                 VStack(alignment: .leading, spacing: 2) {
                     Text(completion.title)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.body.weight(.medium))
                         .foregroundColor(.primary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if !completion.subtitle.isEmpty {
                         Text(completion.subtitle)
-                            .font(.system(size: 14))
+                            .font(.subheadline)
                             .foregroundColor(theme.secondaryColor)
-                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
@@ -41,7 +42,7 @@ struct SearchCompletionRow: View {
 
                 // Arrow icon
                 Image(systemName: "arrow.up.left")
-                    .font(.system(size: 12))
+                    .font(.caption)
                     .foregroundColor(theme.secondaryColor)
             }
             .padding(.horizontal, 16)

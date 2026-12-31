@@ -190,17 +190,9 @@ struct RecentsSectionView: View {
 
     private func loadRecentLocations() {
         isLoading = true
-
-        switch userDefaultsServices.getRecentLocations() {
-        case .success(let locations):
-            recentLocations = locations
-            errorMessage = nil
-        case .failure(let error):
-            recentLocations = []
-            errorMessage = error.localizedDescription
-            Logger.main.error("Failed to load recent locations: \(error.localizedDescription)")
-        }
-
+        let state = userDefaultsServices.loadRecentLocationsState()
+        recentLocations = state.locations
+        errorMessage = state.errorMessage
         isLoading = false
     }
 
