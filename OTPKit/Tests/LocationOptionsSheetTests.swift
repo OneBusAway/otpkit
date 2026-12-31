@@ -18,6 +18,7 @@ import CoreLocation
 import Foundation
 import SwiftUI
 import Testing
+import UIKit
 import ViewInspector
 @testable import OTPKit
 
@@ -56,6 +57,21 @@ struct LocationOptionsSheetTests {
             }
             yields += 1
             await Task.yield()
+        }
+    }
+
+    private func waitForCondition(
+        _ condition: @MainActor () -> Bool,
+        timeoutSeconds: Double = 2.0,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async {
+        let deadline = Date().addingTimeInterval(timeoutSeconds)
+        while !condition() {
+            if Date() >= deadline {
+                Issue.record("Condition not met within \(timeoutSeconds)s", sourceLocation: sourceLocation)
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(20))
         }
     }
 
@@ -326,8 +342,8 @@ struct LocationOptionsSheetTests {
         #expect(optionButton.isDisabled() == true)
     }
 
-    @Test("Favorites and Recents rows present their corresponding sheets")
-    func favoritesAndRecentsRowsPresentSheets() throws {
+    @Test("Favorites row presents a modal FavouriteLocationsSheet")
+    func favoritesRowPresentsFavoritesSheet() async throws {
         let manager = LocationManager(
             authorizationStatus: .authorizedWhenInUse,
             requestTimeout: Self.neverTimesOut,
@@ -341,39 +357,100 @@ struct LocationOptionsSheetTests {
             locationManager: manager,
             onLocationSelected: { _, _ in },
             didAppear: { view in
+                guard hostedView == nil else { return }
+                hostedView = view
                 do {
                     #expect(view.activeSheet == nil)
                     let favoritesButton = try view.inspect().find(ViewType.Button.self) { button in
                         (try? button.find(text: OTPLoc("location_picker.favorites_title", comment: ""))) != nil
                     }
                     try favoritesButton.tap()
-                    #expect(view.activeSheet == .favorites)
-                    #expect(throws: Never.self) {
-                        try Container { view.sheetView(for: .favorites) }.inspect().find(FavouriteLocationsSheet.self)
-                    }
-
-                    let recentsButton = try view.inspect().find(ViewType.Button.self) { button in
-                        (try? button.find(text: OTPLoc("location_picker.recents_title", comment: ""))) != nil
-                    }
-                    try recentsButton.tap()
-                    #expect(view.activeSheet == .recents)
-                    #expect(throws: Never.self) {
-                        try Container { view.sheetView(for: .recents) }.inspect().find(RecentLocationsSheet.self)
-                    }
-
-                    hostedView = view
                 } catch {
                     inspectionError = error
                 }
             }
         )
 
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let host = UIHostingController(rootView: sut)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        defer {
+            host.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
 
+        await waitForCondition { hostedView != nil }
         if let inspectionError {
             throw inspectionError
         }
-        _ = try #require(hostedView)
+
+        let view = try #require(hostedView)
+        #expect(view.activeSheet == .favorites)
+        #expect(throws: Never.self) {
+            try Container { view.sheetView(for: .favorites) }.inspect().find(FavouriteLocationsSheet.self)
+        }
+
+        await waitForCondition { host.presentedViewController != nil }
+        let presented = try #require(host.presentedViewController)
+        #expect(presented.isBeingDismissed == false)
+    }
+
+    @Test("Recents row presents a modal RecentLocationsSheet")
+    func recentsRowPresentsRecentsSheet() async throws {
+        let manager = LocationManager(
+            authorizationStatus: .authorizedWhenInUse,
+            requestTimeout: Self.neverTimesOut,
+            now: { Self.referenceDate }
+        )
+        var hostedView: LocationOptionsSheet?
+        var inspectionError: Error?
+
+        let sut = LocationOptionsSheet(
+            selectedMode: .destination,
+            locationManager: manager,
+            onLocationSelected: { _, _ in },
+            didAppear: { view in
+                guard hostedView == nil else { return }
+                hostedView = view
+                do {
+                    #expect(view.activeSheet == nil)
+                    let recentsButton = try view.inspect().find(ViewType.Button.self) { button in
+                        (try? button.find(text: OTPLoc("location_picker.recents_title", comment: ""))) != nil
+                    }
+                    try recentsButton.tap()
+                } catch {
+                    inspectionError = error
+                }
+            }
+        )
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let host = UIHostingController(rootView: sut)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        defer {
+            host.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+
+        await waitForCondition { hostedView != nil }
+        if let inspectionError {
+            throw inspectionError
+        }
+
+        let view = try #require(hostedView)
+        #expect(view.activeSheet == .recents)
+        #expect(throws: Never.self) {
+            try Container { view.sheetView(for: .recents) }.inspect().find(RecentLocationsSheet.self)
+        }
+
+        await waitForCondition { host.presentedViewController != nil }
+        let presented = try #require(host.presentedViewController)
+        #expect(presented.isBeingDismissed == false)
     }
 }
