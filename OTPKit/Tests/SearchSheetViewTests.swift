@@ -18,6 +18,7 @@ import Foundation
 import MapKit
 import SwiftUI
 import Testing
+import UIKit
 import ViewInspector
 @testable import OTPKit
 
@@ -49,6 +50,21 @@ struct SearchSheetViewTests {
         )
         location.date = Date(timeIntervalSince1970: 1_700_000_000)
         return location
+    }
+
+    private func waitUntil(
+        _ condition: @MainActor () -> Bool,
+        timeoutSeconds: Double = 2.0,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async {
+        let deadline = Date().addingTimeInterval(timeoutSeconds)
+        while !condition() {
+            if Date() >= deadline {
+                Issue.record("Condition not met within \(timeoutSeconds)s", sourceLocation: sourceLocation)
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
     }
 
     @Test("Tapping More in FavoritesSectionView invokes its onMoreTapped closure")
@@ -143,8 +159,8 @@ struct SearchSheetViewTests {
         #expect(moreTapCount == 1)
     }
 
-    @Test("Favorites onMoreTapped in SearchSheetView opens FavouriteLocationsSheet and forwards selection")
-    func tappingFavoritesMorePresentsFavoritesSheet() throws {
+    @Test("Favorites onMoreTapped in SearchSheetView presents FavouriteLocationsSheet and forwards selection")
+    func tappingFavoritesMorePresentsFavoritesSheet() async throws {
         let (services, cleanup) = makeIsolatedServices()
         defer { cleanup() }
 
@@ -167,26 +183,40 @@ struct SearchSheetViewTests {
                 selected.append((location, mode))
             },
             didAppear: { view in
+                guard hostedSearchView == nil else { return }
+                hostedSearchView = view
                 do {
                     #expect(view.activeSheet == nil)
                     let favoritesSection = try view.inspect().find(FavoritesSectionView.self).actualView()
                     favoritesSection.onMoreTapped()
-                    hostedSearchView = view
                 } catch {
                     inspectionError = error
                 }
             }
         )
 
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let host = UIHostingController(rootView: sut)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        defer {
+            host.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
 
+        await waitUntil { hostedSearchView != nil }
         if let inspectionError {
             throw inspectionError
         }
 
         let searchView = try #require(hostedSearchView)
         #expect(searchView.activeSheet == .favorites)
+
+        await waitUntil { host.presentedViewController != nil }
+        let presented = try #require(host.presentedViewController)
+        #expect(presented.isBeingDismissed == false)
 
         var sheetView = try Container { searchView.sheetView(for: .favorites) }
             .inspect()
@@ -205,8 +235,8 @@ struct SearchSheetViewTests {
             }
         }
 
-        ViewHosting.expel()
         ViewHosting.host(view: sheetView)
+        defer { ViewHosting.expel() }
 
         if let inspectionError {
             throw inspectionError
@@ -218,8 +248,8 @@ struct SearchSheetViewTests {
         #expect(selection.1 == .origin)
     }
 
-    @Test("Recents onMoreTapped in SearchSheetView opens RecentLocationsSheet and forwards selection")
-    func tappingRecentsMorePresentsRecentsSheet() throws {
+    @Test("Recents onMoreTapped in SearchSheetView presents RecentLocationsSheet and forwards selection")
+    func tappingRecentsMorePresentsRecentsSheet() async throws {
         let (services, cleanup) = makeIsolatedServices()
         defer { cleanup() }
 
@@ -242,26 +272,40 @@ struct SearchSheetViewTests {
                 selected.append((location, mode))
             },
             didAppear: { view in
+                guard hostedSearchView == nil else { return }
+                hostedSearchView = view
                 do {
                     #expect(view.activeSheet == nil)
                     let recentsSection = try view.inspect().find(RecentsSectionView.self).actualView()
                     recentsSection.onMoreTapped()
-                    hostedSearchView = view
                 } catch {
                     inspectionError = error
                 }
             }
         )
 
-        ViewHosting.host(view: sut)
-        defer { ViewHosting.expel() }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let host = UIHostingController(rootView: sut)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        defer {
+            host.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
 
+        await waitUntil { hostedSearchView != nil }
         if let inspectionError {
             throw inspectionError
         }
 
         let searchView = try #require(hostedSearchView)
         #expect(searchView.activeSheet == .recents)
+
+        await waitUntil { host.presentedViewController != nil }
+        let presented = try #require(host.presentedViewController)
+        #expect(presented.isBeingDismissed == false)
 
         var sheetView = try Container { searchView.sheetView(for: .recents) }
             .inspect()
@@ -280,8 +324,8 @@ struct SearchSheetViewTests {
             }
         }
 
-        ViewHosting.expel()
         ViewHosting.host(view: sheetView)
+        defer { ViewHosting.expel() }
 
         if let inspectionError {
             throw inspectionError
