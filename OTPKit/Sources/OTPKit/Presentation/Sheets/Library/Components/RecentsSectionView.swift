@@ -170,6 +170,7 @@ struct RecentsSectionView: View {
                                 .font(.headline)
                                 .foregroundColor(.primary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                                .lineLimit(Self.disablesScrolling(at: dynamicTypeSize) ? 1 : nil)
                                 .fixedSize(horizontal: false, vertical: true)
 
                             if !location.subTitle.isEmpty {
@@ -177,6 +178,7 @@ struct RecentsSectionView: View {
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
+                                    .lineLimit(Self.disablesScrolling(at: dynamicTypeSize) ? 1 : nil)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
