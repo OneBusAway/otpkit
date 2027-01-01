@@ -61,6 +61,23 @@ enum PlainText {
         "wbr"
     ]
 
+    private struct ParsedTag {
+        let name: String
+        let isClosing: Bool
+        let isDeclaration: Bool
+        let endIndex: String.Index
+    }
+
+    private static let blockTags: Set<String> = [
+        "p", "div", "ul", "ol", "li",
+        "h1", "h2", "h3", "h4", "h5", "h6",
+        "table", "tr", "blockquote",
+        "section", "article", "address"
+    ]
+
+    private static let cellTags: Set<String> = ["td", "th"]
+    private static let rawTextTags: Set<String> = ["script", "style"]
+
     /// Returns true only when `text` contains a recognized HTML element so plain-text
     /// labels such as `<Express>` pass through untouched.
     private static func containsKnownHTMLTag(_ text: String) -> Bool {
@@ -69,18 +86,151 @@ enum PlainText {
         }
     }
 
+    /// Walks markup with a quote-aware tag reader so `>` inside attributes never ends a tag.
     /// Line breaks in markup come from its tags, except inside `<pre>` blocks.
     private static func textFromMarkup(_ html: String) -> String {
-        let withoutRawText = html
-            .replacing(#/(?is)<script\b[^>]*>.*?<\/script\s*>/#, with: "")
-            .replacing(#/(?is)<style\b[^>]*>.*?<\/style\s*>/#, with: "")
-        return collapseMarkupNewlines(in: withoutRawText)
-            .replacing(#/(?i)<br(?=[\s\/>])[^>]*>/#, with: "\n")
-            .replacing(#/(?i)<li\b[^>]*>/#, with: "\n• ")
-            .replacing(#/(?i)<\/?(p|div|ul|ol|li|h[1-6]|table|tr|blockquote|section|article|address)\b[^>]*>/#, with: "\n")
-            .replacing(#/(?i)<\/?(td|th)\b[^>]*>/#, with: " ")
-            .replacing(#/<\/?[a-zA-Z][^>]*>/#, with: "")
-            .replacing(#/<![^>]*>/#, with: "")
+        let collapsed = collapseMarkupNewlines(in: html)
+        var output = ""
+        var index = collapsed.startIndex
+
+        while index < collapsed.endIndex {
+            let char = collapsed[index]
+            if char == "<", let tag = scanTag(in: collapsed, from: index) {
+                index = advance(past: tag, in: collapsed, output: &output)
+            } else {
+                output.append(char)
+                index = collapsed.index(after: index)
+            }
+        }
+        return output
+    }
+
+    private static func advance(
+        past tag: ParsedTag,
+        in html: String,
+        output: inout String
+    ) -> String.Index {
+        if tag.isDeclaration {
+            return tag.endIndex
+        }
+        if !tag.isClosing, rawTextTags.contains(tag.name),
+           let closeEnd = findClosingTagEnd(named: tag.name, in: html, from: tag.endIndex) {
+            return closeEnd
+        }
+        appendReplacement(for: tag, to: &output)
+        return tag.endIndex
+    }
+
+    private static func appendReplacement(for tag: ParsedTag, to output: inout String) {
+        switch tag.name {
+        case "br":
+            if !tag.isClosing { output.append("\n") }
+        case "li":
+            output.append(tag.isClosing ? "\n" : "\n• ")
+        case _ where cellTags.contains(tag.name):
+            output.append(" ")
+        case _ where blockTags.contains(tag.name):
+            output.append("\n")
+        default:
+            break
+        }
+    }
+
+    private static func scanTag(in text: String, from start: String.Index) -> ParsedTag? {
+        let afterOpen = text.index(after: start)
+        guard afterOpen < text.endIndex else { return nil }
+
+        if text[afterOpen] == "!" {
+            guard let end = findTagEnd(in: text, from: text.index(after: afterOpen)) else { return nil }
+            return ParsedTag(name: "", isClosing: false, isDeclaration: true, endIndex: end)
+        }
+
+        let isClosing = text[afterOpen] == "/"
+        let nameStart = isClosing ? text.index(after: afterOpen) : afterOpen
+        guard let nameEnd = scanTagNameEnd(in: text, from: nameStart),
+              let end = findTagEnd(in: text, from: nameEnd) else {
+            return nil
+        }
+
+        return ParsedTag(
+            name: text[nameStart..<nameEnd].lowercased(),
+            isClosing: isClosing,
+            isDeclaration: false,
+            endIndex: end
+        )
+    }
+
+    private static func scanTagNameEnd(in text: String, from start: String.Index) -> String.Index? {
+        guard start < text.endIndex, isASCIIAlpha(text[start]) else { return nil }
+        var end = text.index(after: start)
+        while end < text.endIndex, isTagNameChar(text[end]) {
+            end = text.index(after: end)
+        }
+        guard end < text.endIndex, isTagBoundary(text[end]) else { return nil }
+        return end
+    }
+
+    private static func findTagEnd(in text: String, from start: String.Index) -> String.Index? {
+        var index = start
+        var quote: Character?
+
+        while index < text.endIndex {
+            let char = text[index]
+            if let activeQuote = quote {
+                if char == activeQuote {
+                    quote = nil
+                }
+            } else if (char == "\"" || char == "'") && isQuoteStart(in: text, before: index) {
+                quote = char
+            } else if char == ">" {
+                return text.index(after: index)
+            }
+            index = text.index(after: index)
+        }
+        return nil
+    }
+
+    private static func findClosingTagEnd(
+        named name: String,
+        in text: String,
+        from start: String.Index
+    ) -> String.Index? {
+        var index = start
+        while index < text.endIndex {
+            if text[index] == "<",
+               let tag = scanTag(in: text, from: index),
+               tag.isClosing,
+               tag.name == name {
+                return tag.endIndex
+            }
+            index = text.index(after: index)
+        }
+        return nil
+    }
+
+    private static func isQuoteStart(in text: String, before index: String.Index) -> Bool {
+        var cursor = index
+        while cursor > text.startIndex {
+            cursor = text.index(before: cursor)
+            let char = text[cursor]
+            if char == " " || char == "\t" || char == "\n" || char == "\r" {
+                continue
+            }
+            return char == "="
+        }
+        return false
+    }
+
+    private static func isASCIIAlpha(_ char: Character) -> Bool {
+        char.isASCII && char.isLetter
+    }
+
+    private static func isTagNameChar(_ char: Character) -> Bool {
+        char.isASCII && (char.isLetter || char.isNumber || char == "-" || char == ":" || char == "_")
+    }
+
+    private static func isTagBoundary(_ char: Character) -> Bool {
+        char == ">" || char == "/" || char == " " || char == "\t" || char == "\n"
     }
 
     /// Replaces source newlines with spaces outside `<pre>` while keeping row boundaries inside it.

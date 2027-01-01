@@ -392,6 +392,12 @@ struct ServiceAlertTests {
                 == "Temp schedule:\n\n10:00 Stop A\n10:15 Stop B")
     }
 
+    @Test("Quoted greater-than signs inside attributes stay inside the tag")
+    func quotedGreaterThanInAttribute() {
+        #expect(PlainText.from(html: #"<span title="A > B">Detour</span>"#) == "Detour")
+        #expect(PlainText.from(html: "<span title='A > B'>Detour</span>") == "Detour")
+    }
+
     @Test("Adjacent table cells stay separated")
     func tableCellsStaySeparated() {
         #expect(PlainText.from(html: "<table><tr><td>Route 7</td><td>Cancelled</td></tr></table>") == "Route 7 Cancelled")
