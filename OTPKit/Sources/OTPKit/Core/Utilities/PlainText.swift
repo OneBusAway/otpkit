@@ -126,7 +126,7 @@ enum PlainText {
         case "br":
             if !tag.isClosing { output.append("\n") }
         case "li":
-            output.append(tag.isClosing ? "\n" : "\n? ")
+            output.append(tag.isClosing ? "\n" : "\n• ")
         case _ where cellTags.contains(tag.name):
             output.append(" ")
         case _ where blockTags.contains(tag.name):
