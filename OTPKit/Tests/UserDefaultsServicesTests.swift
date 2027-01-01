@@ -354,7 +354,7 @@ struct UserDefaultsServicesTests {
 
         let eastOfDateLine = makeLocation(title: "Stop", subTitle: "A", lat: 0, lon: 179.99999, date: Date(timeIntervalSince1970: 1_000))
         let westOfDateLine = makeLocation(title: "Stop", subTitle: "A", lat: 0, lon: -179.99999, date: Date(timeIntervalSince1970: 2_000))
-        let fartherWest = makeLocation(title: "Stop", subTitle: "B", lat: 0, lon: -179.9999, date: Date(timeIntervalSince1970: 3_000))
+        let fartherWest = makeLocation(title: "Stop", subTitle: "A", lat: 0, lon: -179.9999, date: Date(timeIntervalSince1970: 3_000))
 
         _ = try services.saveFavoriteLocationData(data: eastOfDateLine).get()
         _ = try services.saveFavoriteLocationData(data: westOfDateLine).get()
