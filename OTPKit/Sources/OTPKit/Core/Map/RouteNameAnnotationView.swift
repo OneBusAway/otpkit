@@ -57,8 +57,8 @@ class RouteNameAnnotationView: MKAnnotationView {
         badgeView.frame = CGRect(x: 0, y: 0, width: width, height: height)
         label.frame = CGRect(x: padding, y: 0, width: width - padding * 2, height: height)
 
-        // Center the badge in the annotation view
-        frame = CGRect(x: 0, y: 0, width: width, height: height)
+        // Resize bounds around MapKit's placed center without clobbering `center`.
+        bounds.size = CGSize(width: width, height: height)
         centerOffset = CGPoint(x: 0, y: 0)
     }
 }
