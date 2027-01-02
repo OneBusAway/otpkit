@@ -133,4 +133,38 @@ struct TripPlannerResultsViewTests {
         let goTitle = OTPLoc("trip_planner.go", comment: "")
         #expect(try goButton.labelView().find(text: goTitle).string() == goTitle)
     }
+
+    @Test("Public TripPlannerResultsView renders itineraries without a TripPlannerViewModel in the environment")
+    @MainActor
+    func rendersStandaloneWithoutTripPlannerViewModelEnvironmentObject() throws {
+        let itinerary = TestHelpers.itinerary()
+        let view = TripPlannerResultsView(availableItineraries: [itinerary])
+
+        let preview = try view.inspect().find(ItineraryPreviewView.self)
+        #expect(try preview.actualView().itinerary == itinerary)
+    }
+
+    @Test("PagedTripResults propagates viewModel.isWheelchairAccessible into wheelchairRouting environment")
+    @MainActor
+    func pagedTripResultsPropagatesWheelchairRoutingEnvironment() throws {
+        let itinerary = TestHelpers.itinerary()
+        let config = TestFixtures.makeOTPConfiguration()
+        let viewModel = TripPlannerViewModel(
+            config: config,
+            apiService: TestFixtures.MockAPIService(),
+            mapCoordinator: MapCoordinator(mapProvider: MockMapProvider()),
+            notificationCenter: NotificationCenter()
+        )
+        viewModel.isWheelchairAccessible = true
+        viewModel.tripPlanResponse = TestHelpers.response(with: [itinerary])
+
+        let enabledView = PagedTripResults(viewModel: viewModel)
+        let enabledResults = try enabledView.inspect().find(TripPlannerResultsView.self)
+        #expect(try enabledResults.environment(\.wheelchairRouting) == true)
+
+        viewModel.isWheelchairAccessible = false
+        let disabledView = PagedTripResults(viewModel: viewModel)
+        let disabledResults = try disabledView.inspect().find(TripPlannerResultsView.self)
+        #expect(try disabledResults.environment(\.wheelchairRouting) == false)
+    }
 }
