@@ -1198,78 +1198,78 @@ struct TripPlannerViewModelTests {
 
     // MARK: - Trip Options Persistence Tests
 
-    @Test("Rapid trip option changes save in order so the final combination wins")
-    func tripOptionSavesAreSerialized() async {
-        final class SaveGate: @unchecked Sendable {
-            private let lock = NSLock()
-            private var saved: [TripOptions] = []
-            private var startedFirst = false
-            private var firstStartedContinuation: CheckedContinuation<Void, Never>?
-            private var releaseFirstContinuation: CheckedContinuation<Void, Never>?
-            private var releasedFirst = false
+    private final class SaveGate: @unchecked Sendable {
+        private let lock = NSLock()
+        private var saved: [TripOptions] = []
+        private var startedFirst = false
+        private var firstStartedContinuation: CheckedContinuation<Void, Never>?
+        private var releaseFirstContinuation: CheckedContinuation<Void, Never>?
+        private var releasedFirst = false
 
-            var savedSnapshots: [TripOptions] {
-                lock.withLock { saved }
+        var savedSnapshots: [TripOptions] {
+            lock.withLock { saved }
+        }
+
+        func waitUntilFirstStarted() async {
+            await withCheckedContinuation { continuation in
+                let alreadyStarted = lock.withLock {
+                    if startedFirst {
+                        return true
+                    }
+                    firstStartedContinuation = continuation
+                    return false
+                }
+                if alreadyStarted {
+                    continuation.resume()
+                }
+            }
+        }
+
+        func releaseFirst() {
+            let continuation: CheckedContinuation<Void, Never>? = lock.withLock {
+                releasedFirst = true
+                let pending = releaseFirstContinuation
+                releaseFirstContinuation = nil
+                return pending
+            }
+            continuation?.resume()
+        }
+
+        func record(_ options: TripOptions) async {
+            let isFirst = lock.withLock {
+                if !startedFirst {
+                    startedFirst = true
+                    let started = firstStartedContinuation
+                    firstStartedContinuation = nil
+                    started?.resume()
+                    return true
+                }
+                return false
             }
 
-            func waitUntilFirstStarted() async {
+            if isFirst {
                 await withCheckedContinuation { continuation in
-                    let alreadyStarted = lock.withLock {
-                        if startedFirst {
+                    let alreadyReleased = lock.withLock {
+                        if releasedFirst {
                             return true
                         }
-                        firstStartedContinuation = continuation
+                        releaseFirstContinuation = continuation
                         return false
                     }
-                    if alreadyStarted {
+                    if alreadyReleased {
                         continuation.resume()
                     }
                 }
             }
 
-            func releaseFirst() {
-                let continuation: CheckedContinuation<Void, Never>? = lock.withLock {
-                    releasedFirst = true
-                    let pending = releaseFirstContinuation
-                    releaseFirstContinuation = nil
-                    return pending
-                }
-                continuation?.resume()
-            }
-
-            func record(_ options: TripOptions) async {
-                let isFirst = lock.withLock {
-                    if !startedFirst {
-                        startedFirst = true
-                        let started = firstStartedContinuation
-                        firstStartedContinuation = nil
-                        started?.resume()
-                        return true
-                    }
-                    return false
-                }
-
-                if isFirst {
-                    await withCheckedContinuation { continuation in
-                        let alreadyReleased = lock.withLock {
-                            if releasedFirst {
-                                return true
-                            }
-                            releaseFirstContinuation = continuation
-                            return false
-                        }
-                        if alreadyReleased {
-                            continuation.resume()
-                        }
-                    }
-                }
-
-                lock.withLock {
-                    saved.append(options)
-                }
+            lock.withLock {
+                saved.append(options)
             }
         }
+    }
 
+    @Test("Rapid trip option changes save in order so the final combination wins")
+    func tripOptionSavesAreSerialized() async {
         let gate = SaveGate()
         let viewModel = createViewModel { options in
             await gate.record(options)
@@ -1291,6 +1291,47 @@ struct TripPlannerViewModelTests {
         #expect(final?.isWheelchairAccessible == true)
         #expect(final?.maxWalkingDistance == .halfMile)
         #expect(final?.routePreference == .fewestTransfers)
+    }
+
+    @Test("resetTripPlanner does not trigger redundant trip option saves")
+    func resetTripPlannerDoesNotTriggerSpuriousSaves() async {
+        final class Counter: @unchecked Sendable {
+            private let lock = NSLock()
+            private var count = 0
+            func increment() { lock.withLock { count += 1 } }
+            var value: Int { lock.withLock { count } }
+        }
+
+        let saves = Counter()
+        let viewModel = createViewModel { _ in
+            saves.increment()
+        }
+
+        viewModel.resetTripPlanner()
+        await viewModel.saveTripOptionsTask?.value
+
+        #expect(saves.value == 0)
+    }
+
+    @Test("resetTripPlanner preserves in-flight trip option saves instead of overwriting them with stale defaults")
+    func resetTripPlannerPreservesInFlightTripOptionsSave() async {
+        let gate = SaveGate()
+        let viewModel = createViewModel { options in
+            await gate.record(options)
+        }
+
+        viewModel.isWheelchairAccessible = true
+        await gate.waitUntilFirstStarted()
+
+        // Reset before the detached save completes; UserDefaults still has no saved options.
+        viewModel.resetTripPlanner()
+
+        gate.releaseFirst()
+        await viewModel.saveTripOptionsTask?.value
+
+        #expect(viewModel.isWheelchairAccessible == true)
+        #expect(gate.savedSnapshots.count == 1)
+        #expect(gate.savedSnapshots.last?.isWheelchairAccessible == true)
     }
 
     // MARK: - Fallback Request Clock Tests
