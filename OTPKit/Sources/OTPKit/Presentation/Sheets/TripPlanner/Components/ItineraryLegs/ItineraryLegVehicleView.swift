@@ -16,7 +16,7 @@ struct ItineraryLegVehicleView: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            Text(leg.routeName ?? "?")
+            Text(leg.riderFacingRouteName)
                 .padding(.horizontal, 4)
                 .padding(.vertical, 1)
                 .background(backgroundColor)
@@ -25,8 +25,10 @@ struct ItineraryLegVehicleView: View {
                 .fontWeight(.semibold)
                 .clipShape(RoundedRectangle(cornerRadius: 4))
 
-            Image(systemName: imageName)
-                .foregroundStyle(.primary)
+            if !imageName.isEmpty {
+                Image(systemName: imageName)
+                    .foregroundStyle(.primary)
+            }
         }.frame(minHeight: 40)
     }
 
@@ -41,7 +43,16 @@ struct ItineraryLegVehicleView: View {
         case .cableCar: return "cablecar.fill"
         case .gondola: return ""
         case .funicular: return ""
-        default: return ""
+        case nil:
+            switch LegMode(otpMode: leg.mode) {
+            case .subway: return "lightrail.fill"
+            case .tram, .rail, .monorail: return "tram.fill"
+            case .bus, .trolleybus: return "bus.fill"
+            case .ferry: return "ferry.fill"
+            case .cableCar: return "cablecar.fill"
+            case .airplane: return "airplane"
+            default: return ""
+            }
         }
     }
 

@@ -18,7 +18,7 @@ enum LegChipKind {
             self = .walk
         } else if leg.isRentalRide || LegMode(otpMode: leg.mode) == .bicycle {
             self = .bike
-        } else if let routeType = leg.routeType, routeType != .nonTransit {
+        } else if leg.isTransitRide {
             self = .vehicle
         } else {
             self = .unknown
