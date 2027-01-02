@@ -16,6 +16,8 @@
 
 import Testing
 import Foundation
+import SwiftUI
+import ViewInspector
 @testable import OTPKit
 
 /// The VoiceOver labels composed for the planner. The test runner's language is
@@ -94,6 +96,41 @@ struct PlannerSpeechTests {
         #expect(PlannerSpeech.legChip(Self.leg(mode: "HOVERCRAFT", routeType: nil, duration: 600)) == "Hovercraft: 10 minutes")
     }
 
+    @Test("Extended-GTFS and nil-routeType transit legs classify as vehicle chips with icons")
+    @MainActor
+    func extendedGTFSTransitLegsUseVehicleChipsAndFallbackIcons() async throws {
+        // Real Seattle Center Monorail leg (GTFS extended route_type 12 -> routeType == nil).
+        let loader = MockDataLoader(testName: "monorail-chip")
+        loader.mockResponse(data: Fixtures.loadData(file: "graphql_plan_success.json"))
+        let service = GraphQLAPIService(baseURL: URL(string: "https://otp.example.com/otp/")!, dataLoader: loader)
+        let itineraries = try #require(try await service.fetchPlan(TestFixtures.makeTripPlanRequest()).plan?.itineraries)
+        let monorailItinerary = try #require(itineraries.first { $0.legs.contains { $0.mode == "MONORAIL" } })
+        let monorailLeg = try #require(monorailItinerary.legs.first { $0.mode == "MONORAIL" })
+
+        #expect(monorailLeg.routeType == nil)
+        #expect(monorailLeg.isTransitRide == true)
+        #expect(LegChipKind(monorailLeg) == .vehicle)
+
+        let monorailPreview = ItineraryPreviewView(itinerary: monorailItinerary) { _ in }
+        let monorailChip = try monorailPreview.inspect().find(ItineraryLegVehicleView.self)
+        #expect(try monorailChip.find(ViewType.Image.self).actualImage().name() == "tram.fill")
+        #expect(throws: (any Error).self) { try monorailPreview.inspect().find(ItineraryLegUnknownView.self) }
+
+        // Extended-GTFS bus leg (e.g., GTFS route_type 700 -> routeType == nil) with route short name.
+        let extendedBusLeg = Self.leg(mode: "BUS", routeType: nil, route: "702", transitLeg: true)
+        #expect(LegChipKind(extendedBusLeg) == .vehicle)
+        #expect(PlannerSpeech.legChip(extendedBusLeg) == "Bus 702")
+
+        let busChip = ItineraryLegVehicleView(leg: extendedBusLeg)
+        #expect(try busChip.inspect().find(ViewType.Text.self).string() == "702")
+        #expect(try busChip.inspect().find(ViewType.Image.self).actualImage().name() == "bus.fill")
+
+        // Unnamed transit leg falls back to riderFacingRouteName instead of "?".
+        let unnamedBusLeg = Self.leg(mode: "BUS", routeType: nil, route: nil, transitLeg: true)
+        let unnamedChip = ItineraryLegVehicleView(leg: unnamedBusLeg)
+        #expect(try unnamedChip.inspect().find(ViewType.Text.self).string() == unnamedBusLeg.riderFacingRouteName)
+    }
+
     @Test("A trip result reads its length, times, then each leg in order")
     func itineraryRow() {
         let itinerary = Self.itinerary(legs: [
@@ -165,6 +202,7 @@ struct PlannerSpeechTests {
         routeType: RouteType?,
         route: String? = nil,
         duration: Int = 600,
+        transitLeg: Bool? = nil,
         // The vehicle and both stops; a part left out would make the trip's access unknown.
         wheelchair: WheelchairAccess? = nil,
         alerts: [ServiceAlert] = []
@@ -182,7 +220,7 @@ struct PlannerSpeechTests {
             to: Place(name: "B", lon: -122.1, lat: 47.1, vertexType: "NORMAL", wheelchairBoarding: wheelchair),
             legGeometry: LegGeometry(points: "", length: 0),
             distance: 100,
-            transitLeg: routeType.map { $0 != .nonTransit } ?? false,
+            transitLeg: transitLeg ?? (routeType.map { $0 != .nonTransit } ?? false),
             duration: duration,
             realTime: nil,
             streetNames: nil,
