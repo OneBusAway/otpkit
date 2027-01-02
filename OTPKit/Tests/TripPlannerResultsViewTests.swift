@@ -153,7 +153,8 @@ struct TripPlannerResultsViewTests {
             config: config,
             apiService: TestFixtures.MockAPIService(),
             mapCoordinator: MapCoordinator(mapProvider: MockMapProvider()),
-            notificationCenter: NotificationCenter()
+            notificationCenter: NotificationCenter(),
+            saveTripOptionsHandler: { _ in }
         )
         viewModel.isWheelchairAccessible = true
         viewModel.tripPlanResponse = TestHelpers.response(with: [itinerary])
