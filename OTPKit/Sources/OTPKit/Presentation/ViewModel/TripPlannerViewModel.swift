@@ -141,6 +141,10 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
     /// Handle to the latest scheduled trip-options save so writes stay serialized in change order.
     private(set) var saveTripOptionsTask: Task<Void, Never>?
 
+    /// Latest trip options snapshot still being written off the main thread.
+    private var pendingTripOptions: TripOptions?
+    private var pendingTripOptionsGeneration: UInt64 = 0
+
     /// Flag to prevent saving during initialization
     private var isInitializationComplete = false
 
@@ -461,12 +465,19 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
             maxWalkingDistance: maxWalkingDistance,
             routePreference: routePreference
         )
+        pendingTripOptionsGeneration &+= 1
+        let generation = pendingTripOptionsGeneration
+        pendingTripOptions = options
         let previousTask = saveTripOptionsTask
         let handler = saveTripOptionsHandler
         // Serialize detached writes so an older snapshot can never finish after a newer one.
-        saveTripOptionsTask = Task.detached(priority: .background) {
+        saveTripOptionsTask = Task.detached(priority: .background) { [weak self] in
             await previousTask?.value
             await handler(options)
+            await MainActor.run {
+                guard let self, self.pendingTripOptionsGeneration == generation else { return }
+                self.pendingTripOptions = nil
+            }
         }
     }
 
@@ -519,8 +530,11 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
         departureTime = nil
         departureDate = nil
 
-        // Reload persisted options from UserDefaults (or use factory defaults if none saved)
-        if let savedOptions = UserDefaultsServices.shared.loadTripOptions() {
+        // Reload persisted options (preferring any in-flight save over stale UserDefaults)
+        // without re-triggering didSet saves.
+        let wasInitializationComplete = isInitializationComplete
+        isInitializationComplete = false
+        if let savedOptions = pendingTripOptions ?? UserDefaultsServices.shared.loadTripOptions() {
             isWheelchairAccessible = savedOptions.isWheelchairAccessible
             maxWalkingDistance = savedOptions.maxWalkingDistance
             routePreference = savedOptions.routePreference
@@ -530,6 +544,7 @@ public class TripPlannerViewModel: ObservableObject { // swiftlint:disable:this 
             maxWalkingDistance = .oneMile
             routePreference = .fastestTrip
         }
+        isInitializationComplete = wasInitializationComplete
 
         // Dismiss any active sheets
         activeSheet = nil
