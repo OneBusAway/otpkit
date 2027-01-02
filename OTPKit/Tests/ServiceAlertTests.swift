@@ -398,6 +398,28 @@ struct ServiceAlertTests {
         #expect(PlainText.from(html: "<span title='A > B'>Detour</span>") == "Detour")
     }
 
+    @Test("Custom tag names with periods are stripped without matching shorter tag names")
+    func tagNamesWithPeriods() {
+        #expect(PlainText.from(html: "<p><otp-alert.v2>Detour</otp-alert.v2></p>") == "Detour")
+        #expect(PlainText.from(html: "<p>A<br.v2>B</p>") == "AB")
+        #expect(PlainText.from(html: "<p>A<p.v2>B</p.v2></p>") == "AB")
+    }
+
+    @Test("Form feed acts as whitespace at tag boundaries and before attribute quotes")
+    func formFeedTagBoundary() {
+        #expect(PlainText.from(html: "A<br\u{000C}class=\"line\">B") == "A\nB")
+        #expect(PlainText.from(html: "<span\u{000C}title=\u{000C}\"A > B\">Detour</span>") == "Detour")
+    }
+
+    @Test("Unterminated attribute quotes fall back to the first greater-than sign")
+    func unterminatedQuotedAttribute() {
+        #expect(PlainText.from(html: #"<span title="x>Detour"#) == "Detour")
+        #expect(PlainText.from(html: #"<span title="x>Detour</span>"#) == "Detour")
+        #expect(PlainText.from(html: "<span title='x>Detour</span>") == "Detour")
+        #expect(PlainText.from(html: #"<span title="A > B" data-x="unclosed>Detour</span>"#) == "Detour")
+        #expect(PlainText.from(html: #"<p>Text</p><span title="unclosed"#) == "Text\n<span title=\"unclosed")
+    }
+
     @Test("Adjacent table cells stay separated")
     func tableCellsStaySeparated() {
         #expect(PlainText.from(html: "<table><tr><td>Route 7</td><td>Cancelled</td></tr></table>") == "Route 7 Cancelled")

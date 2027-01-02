@@ -173,12 +173,16 @@ enum PlainText {
     private static func findTagEnd(in text: String, from start: String.Index) -> String.Index? {
         var index = start
         var quote: Character?
+        var fallbackEnd: String.Index?
 
         while index < text.endIndex {
             let char = text[index]
             if let activeQuote = quote {
                 if char == activeQuote {
                     quote = nil
+                    fallbackEnd = nil
+                } else if fallbackEnd == nil, char == ">" {
+                    fallbackEnd = text.index(after: index)
                 }
             } else if (char == "\"" || char == "'") && isQuoteStart(in: text, before: index) {
                 quote = char
@@ -187,7 +191,7 @@ enum PlainText {
             }
             index = text.index(after: index)
         }
-        return nil
+        return quote != nil ? fallbackEnd : nil
     }
 
     private static func findClosingTagEnd(
@@ -213,7 +217,7 @@ enum PlainText {
         while cursor > text.startIndex {
             cursor = text.index(before: cursor)
             let char = text[cursor]
-            if char == " " || char == "\t" || char == "\n" || char == "\r" {
+            if char == " " || char == "\t" || char == "\n" || char == "\r" || char == "\u{000C}" {
                 continue
             }
             return char == "="
@@ -226,11 +230,12 @@ enum PlainText {
     }
 
     private static func isTagNameChar(_ char: Character) -> Bool {
-        char.isASCII && (char.isLetter || char.isNumber || char == "-" || char == ":" || char == "_")
+        guard char.isASCII else { return false }
+        return char.isLetter || char.isNumber || char == "-" || char == ":" || char == "_" || char == "."
     }
 
     private static func isTagBoundary(_ char: Character) -> Bool {
-        char == ">" || char == "/" || char == " " || char == "\t" || char == "\n"
+        char == ">" || char == "/" || char == " " || char == "\t" || char == "\n" || char == "\u{000C}"
     }
 
     /// Replaces source newlines with spaces outside `<pre>` while keeping row boundaries inside it.
