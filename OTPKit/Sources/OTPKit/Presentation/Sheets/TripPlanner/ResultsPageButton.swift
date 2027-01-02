@@ -32,6 +32,7 @@ struct PagedTripResults: View {
                 onItinerarySelected: viewModel.handleTripStarted,
                 onItineraryPreview: viewModel.handleItineraryPreview
             )
+            .environment(\.wheelchairRouting, viewModel.isWheelchairAccessible)
             pageButton(bottom)
         }
     }
