@@ -244,15 +244,13 @@ public class MapCoordinator: ObservableObject { // swiftlint:disable:this type_b
     // MARK: - Private Methods
 
     private func colorForTransportMode(_ mode: String) -> Color {
-        switch mode.uppercased() {
-        case "WALK":
+        switch LegMode(otpMode: mode) {
+        case .walk, nil:
             return .gray
-        case "BUS", "TRAM", "TRAIN", "SUBWAY", "FERRY":
-            return .blue
-        // OTP 2.x spells bicycle legs "BICYCLE" (rental rides included); "BIKE" is
-        // the OTP 1.x REST spelling.
-        case "BIKE", "BICYCLE", "CAR":
+        case .bicycle, .car:
             return .orange
+        case let legMode? where legMode.isTransit:
+            return .blue
         default:
             return .gray
         }
@@ -293,8 +291,7 @@ public class MapCoordinator: ObservableObject { // swiftlint:disable:this type_b
     private func addTransportModeAnnotation(for leg: Leg, index: Int, coordinates: [CLLocationCoordinate2D]) {
         // Only add route legends for transit legs with route names
         guard leg.transitLeg == true,
-              let routeName = leg.route,
-              !routeName.isEmpty,
+              let routeName = leg.routeName,
               coordinates.count >= 4 else {
             return
         }
