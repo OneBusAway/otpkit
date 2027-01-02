@@ -9,7 +9,6 @@ import SwiftUI
 
 public struct TripPlannerResultsView: View {
     @Environment(\.otpTheme) private var theme
-    @EnvironmentObject private var tripPlannerVM: TripPlannerViewModel
 
     let availableItineraries: [Itinerary]
     let onItinerarySelected: (Itinerary) -> Void
@@ -88,7 +87,6 @@ public struct TripPlannerResultsView: View {
             }
         }
         .padding(.horizontal, 16)
-        .environment(\.wheelchairRouting, tripPlannerVM.isWheelchairAccessible)
     }
 
     // MARK: - Helper Methods
